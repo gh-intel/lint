@@ -20,13 +20,7 @@
     <aside class="docs-outline" aria-label="On this page">
       <div class="docs-outline-inner">
         <div class="docs-outline-heading">On this page</div>
-        {{- $outline := .TableOfContents -}}
-        {{- if eq .Path "/docs/rules" -}}
-          {{- $outline = replace (string $outline) "<ul>" "<ul><li><a href=\"#rule-explorer\">Find a rule</a></li>" 1 | safeHTML -}}
-        {{- else if or (eq .Path "/docs/case-studies") (in (slice "/docs/ghsl" "/docs/advisory" "/docs/goat") .Path) -}}
-          {{- $outline = replace (string $outline) "<ul>" "<ul><li><a href=\"#case-explorer\">Browse cases</a></li>" 1 | safeHTML -}}
-        {{- end -}}
-        {{ $outline }}
+        {{ partial "docs/outline.html" . }}
         <div class="docs-outline-footer"><a href="#main-content">Back to top <span aria-hidden="true">↑</span></a></div>
       </div>
     </aside>

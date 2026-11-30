@@ -20,7 +20,7 @@ Output goes to `public/`. Current content uses ordinary links and does not call 
 - `content/docs/rules/` contains current rule documentation and hidden legacy migration pages that preserve existing URLs.
 - `data/rules.json` is the versioned catalog used by the landing page for counts and links.
 - `data/rule_categories.json` groups current rules for the landing page, rule guide, and sidebar. These categories are reading aids, not CLI aliases.
-- `layouts/_default/` and `layouts/partials/docs/` provide the documentation shell, page metadata, sidebar, rule explorer, and case explorer. Keep exactly one page H1 and one `TableOfContents`; preserve source heading IDs when promoting a title into the header.
+- `layouts/_default/` and `layouts/partials/docs/` provide the documentation shell, page metadata, sidebar, rule explorer, and case explorer. Keep exactly one nonempty page H1 and one desktop `TableOfContents`; the responsive copy uses `MobileTableOfContents` and identical targets. Preserve source heading IDs when promoting a title into the header. Use the shared `docs/title.html` fallback for pages without explicit titles.
 - `layouts/partials/docs/menu-filetree.html` organizes the sidebar while preserving the existing content URLs. Rule tutorials retain the complete registry reference inside a native disclosure.
 - `layouts/index.search.json` builds a local search index for visible documentation. Use the same page metadata as the rendered UI; retain old rule IDs as aliases of current rules.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` contain case studies; `blog/` contains dated analysis.
@@ -30,7 +30,7 @@ Output goes to `public/`. Current content uses ordinary links and does not call 
 
 ## Accuracy requirements
 
-Keep the site a continuously maintained reference for the rewritten engine. Document the verification baseline declared by the site, currently **v0.4.2**, using public tagged source and the official binary. Keep generic headings release-neutral and identify version-specific results explicitly. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
+Keep the site a continuously maintained reference for the rewritten engine. Document the verification baseline declared by the site, currently **v0.4.2**, using public tagged source and the official binary. Keep generic headings release-neutral and identify version-specific results explicitly. A preserved page URL is not a guarantee that every pre-rewrite fragment URL is still present; add migration links for important historical anchors and state the comparison baseline for anchor checks. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
 
 Each current rule page should describe its scope, default selection, finding kinds, severity where applicable, fixes with safety and side effects, declared limits, and versioned source/fixture links. Quality rules have no security severity. Legacy rule IDs need migration explanations.
 

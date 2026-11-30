@@ -1,6 +1,7 @@
 ---
 title: "SonarQube Scan: Windows argument bypass"
 weight: 6
+caseExampleLabel: "Historical fixture reproduced"
 ---
 
 # GHSA-5xq9-5g24-4g6f: SonarQube Scan: Windows argument bypass
@@ -29,7 +30,24 @@ Determine whether external data can reach `args`, and include the runner platfor
 
 ## Documentation example
 
-This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+The following illustrative excerpt shows the relevant conditions together: a Windows runner, an action release in the advisory's affected range, and a pull-request title flowing into the scanner's `args` input. It is **not a complete reproduction or a tested exploit**. It omits checkout, project setup, and scanner configuration; do not deploy it. No scan result is asserted for this excerpt.
+
+```yaml
+on: pull_request
+jobs:
+  scan:
+    runs-on: windows-latest
+    steps:
+      - uses: SonarSource/sonarqube-scan-action@v5.3.1
+        with:
+          args: ${{ github.event.pull_request.title }}
+```
+
+A real workflow must also reach the affected action implementation with suitable input. The version and platform alone do not demonstrate command execution. The fix is to upgrade to v6.0.0 or later, pin the reviewed release by full commit SHA, and avoid passing arbitrary external text as scanner options.
+
+### Historical scanner fixture (not an advisory reproduction)
+
+The older site scanned the YAML below. It uses `@v2`, outside this advisory's listed affected range, and reads `github.event.issue.title` in a pull-request event, which does not provide that field. It is retained only to make the previously recorded static-analysis result reproducible. **It does not demonstrate the advisory's vulnerable conditions.** The report below refers exclusively to this historical fixture, not to the illustrative excerpt above.
 
 <!-- sisakulint-case-example:start -->
 ```yaml
@@ -48,7 +66,7 @@ jobs:
 
 ## Reproduced result with v0.4.2
 
-This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
+This is the recorded offline scan of the marked historical fixture immediately above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
 ```sh
 sisakulint --root example-root --format json
@@ -77,7 +95,7 @@ These have no security severity and set no exit-code bit. The empty example dire
 
 ## Relationship to the advisory
 
-The affected implementation is inside an action or reusable workflow. An offline scan of a caller does not read that external implementation. [argument-injection]({{< ref "docs/rules/argument-injection.md" >}}), [code-injection]({{< ref "docs/rules/code-injection.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
+The affected implementation is inside the SonarQube Scan Action. The historical fixture is outside the affected version range and does not model an attacker-controlled PR title; its findings are general workflow hardening results, not evidence for this CVE. An offline scan of a caller does not read that external implementation. [argument-injection]({{< ref "docs/rules/argument-injection.md" >}}), [code-injection]({{< ref "docs/rules/code-injection.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
 
 The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 

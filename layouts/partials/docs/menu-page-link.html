@@ -4,7 +4,7 @@
 {{- $humanRuleTitle := .humanRuleTitle -}}
 {{- with $current.Site.GetPage $path -}}
   {{- if $humanRuleTitle -}}{{- $label = (partial "docs/page-meta.html" .).title -}}{{- end -}}
-<a href="{{ .RelPermalink }}" class="docs-nav-link{{ if eq . $current }} active{{ end }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ default .Title $label }}</a>
+<a href="{{ .RelPermalink }}" class="docs-nav-link{{ if eq . $current }} active{{ end }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ default (partial "docs/title.html" .) $label }}</a>
 {{- else -}}
   {{- errorf "Documentation navigation refers to missing page %q" $path -}}
 {{- end -}}

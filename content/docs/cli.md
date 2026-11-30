@@ -112,12 +112,12 @@ Failures outside that bitset use these standalone statuses:
 | Status | Meaning |
 |---|---|
 | `64` | Invalid arguments or usage. |
-| `66` | An input, configuration, facts or acceptance file cannot be read or is invalid, or remote repository/ref/PR retrieval fails. |
+| `66` | Input preparation or retrieval fails before a report can be emitted: for example, a missing explicitly requested file, an inaccessible repository root, unreadable or invalid configuration/facts/acceptances, or failed remote repository/ref/PR retrieval. |
 | `70` | Not all requested fixes could be written. |
 | `74` | A requested output could not be written. |
 | `75` | The PR head differs from `--pull-request-head`. |
 
-Statuses 64, 66, and 75 write no report to stdout. Do not interpret these standalone statuses as a report bitset.
+Statuses 64, 66, and 75 write no report to stdout. Do not interpret these standalone statuses as a report bitset. In particular, distinguish a preparation failure (66) from an input that reaches analysis and is recorded as unreadable or invalid (bit 16). For example, an explicitly requested nonexistent workflow returns 66, whereas a collected workflow containing malformed YAML can produce a report with bit 16. A bitset can contain other bits as well.
 
 A CI command that fails on every nonzero status preserves conditional, inconclusive, and operational failures. Raising `--fail-on` affects security bits 1, 2, and 8; it does not suppress unreadable inputs or internal errors. If you intentionally accept conditional findings, define the remaining failure policy explicitly rather than checking only `status & 1`.
 

@@ -38,12 +38,12 @@ The landing page retains its Tokyo/neon identity. DEF CON 34 Demo Labs is featur
 
 The documentation uses its own layouts in `layouts/_default/` and `layouts/partials/docs/`, styled by `static/css/docs.css`. The pinned Hugo Book module still supplies shortcodes and rendering helpers. The site adds no frontend package build step.
 
-- Search opens with **Ctrl/Cmd + K** and loads `search.json` only when needed. Its index covers visible documentation, includes heading links, and maps old rule names to current rules.
-- The rule explorer filters the 48 current rules by text and Security / Quality. The case explorer filters by project, mechanism, advisory ID, and collection, showing 12 matches at a time.
-- Rule lessons precede the complete, expandable reference. Direct links into the reference open the required disclosures. Code-copy controls preserve the rendered example text.
-- Mobile navigation uses the same 820px breakpoint in CSS and JavaScript. Keep keyboard focus, Escape, accessible names, and the current-page indicator working when changing the shell.
+- Search opens with **Ctrl/Cmd + K** and loads `search.json` only when needed. Its index covers the full text of visible documentation, includes heading links, and maps old rule names to current rules. The index is loaded on demand; do not truncate rule limitations or finding/fix descriptions.
+- The rule explorer filters the 48 current rules by text and Security / Quality. The case explorer filters by project, mechanism, advisory ID, and collection, showing 12 matches at a time. Filter text, selected tab and visible case count are restored together on history navigation.
+- Rule lessons precede the complete, expandable reference. Direct links into the reference open the required disclosures. Printing expands article disclosures and restores their prior state afterward. Code-copy controls preserve the rendered example text.
+- Mobile navigation uses the same 820px breakpoint in CSS and JavaScript. Keep keyboard focus, Escape, accessible names, and the current-page indicator working when changing the shell. At widths up to 1190px, a collapsible on-page outline replaces the desktop outline; keep its IDs distinct and the target links equivalent.
 
-When changing the interface, build first, then check a guide, a rule, both explorers, and the landing page at desktop and mobile widths. Verify search with a current rule name and an old ID, combination filters and empty results, code copying, reference deep links, and mobile navigation. Preserve existing content anchors, example text, and measured result manifests.
+When changing the interface, build first, then check a guide, a rule, both explorers, and the landing page at desktop and mobile widths. Verify search with a current rule name, an old ID, and a phrase near the end of a long reference; author names and links must be nonempty. Check combination filters and empty results, history restoration with and without BFCache, code copying, reference deep links, print expansion/restoration, and mobile navigation with the active link visible. Preserve existing content anchors, example text, and measured result manifests.
 
 ## Reproduce the case examples
 

@@ -30,7 +30,7 @@ Each case first explains the failure mechanism, then identifies the exact input 
 | [GHSA-2c6m-6gqh-6qg3]({{< ref "GHSA-2c6m-6gqh-6qg3.md" >}}) | actions/runner | Fragment; not run |
 | [GHSA-4mgv-m5cm-f9h7]({{< ref "GHSA-4mgv-m5cm-f9h7.md" >}}) | hashicorp/vault-action | Offline example reproduced |
 | [GHSA-4xqx-pqpj-9fqw]({{< ref "GHSA-4xqx-pqpj-9fqw.md" >}}) | atlassian/gajira-create | Offline example reproduced |
-| [GHSA-5xq9-5g24-4g6f]({{< ref "GHSA-5xq9-5g24-4g6f.md" >}}) | SonarSource/sonarqube-scan-action | Offline example reproduced |
+| [GHSA-5xq9-5g24-4g6f]({{< ref "GHSA-5xq9-5g24-4g6f.md" >}}) | SonarSource/sonarqube-scan-action | Historical fixture reproduced; corrected excerpt not run |
 | [GHSA-5xr6-xhww-33m4]({{< ref "GHSA-5xr6-xhww-33m4.md" >}}) | dawidd6/action-download-artifact | Offline example reproduced |
 | [GHSA-634p-93h9-92vh]({{< ref "GHSA-634p-93h9-92vh.md" >}}) | some-natalie/ghas-to-csv | Fragment; not run |
 | [GHSA-65rg-554r-9j5x]({{< ref "GHSA-65rg-554r-9j5x.md" >}}) | lycheeverse/lychee-action | Offline example reproduced |

@@ -30,7 +30,7 @@
     {{- $kind := "" -}}
     {{- $severity := "" -}}
     {{- $summary := .Description | default (.Summary | plainify | htmlUnescape) -}}
-    {{- $title := .Title -}}
+    {{- $title := partial "docs/title.html" . -}}
     {{- if $rule -}}
       {{- $type = "Rule" -}}
       {{- $kind = $rule.kind -}}
@@ -58,7 +58,7 @@
       {{- $headings = $headings | append (dict "id" $anchor "title" $label) -}}
     {{- end -}}
     {{- $plain := .Plain | htmlUnescape | replaceRE `\s+` " " -}}
-    {{- $searchText := printf "%s %s" (truncate 8000 "" $plain | htmlUnescape) (delimit (apply $headings "index" "." "title") " ") -}}
+    {{- $searchText := printf "%s %s" $plain (delimit (apply $headings "index" "." "title") " ") -}}
     {{- $record := dict "id" $id "title" $title "url" .RelPermalink "type" $type "category" $category "kind" $kind "severity" $severity "summary" (truncate 280 "" $summary | htmlUnescape) "text" $searchText "headings" $headings "aliases" (default (slice) ($aliasesByID.Get $id)) "priority" (default 0 (index $priorities $id)) -}}
     {{- $records = $records | append $record -}}
   {{- end -}}

@@ -63,9 +63,21 @@
     return matches.sort((a, b) => b.score - a.score || a.record.title.localeCompare(b.record.title)).slice(0, limit);
   }
 
-  // The same search implementation can be checked with Node against the built index.
+  // Persist directory state per history entry, not globally across visits.
+  function restoreFilterState(saved, allowed, pageSize, cardCount) {
+    if (!saved || typeof saved.query !== "string") return null;
+    return {
+      query: saved.query,
+      selected: allowed.includes(saved.selected) ? saved.selected : "all",
+      limit: Number.isFinite(pageSize)
+        ? Math.max(pageSize, Math.min(cardCount, Number.isSafeInteger(saved.limit) ? saved.limit : pageSize))
+        : Infinity,
+    };
+  }
+
+  // The same search and state validation can be checked with Node against the built index.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { normalize, prepareRecord, rankRecords };
+    module.exports = { normalize, prepareRecord, rankRecords, restoreFilterState };
   }
   if (typeof document === "undefined") return;
 
@@ -125,10 +137,14 @@
     let trigger = buttons[0];
     function showCurrentPage() {
       const current = one("a[aria-current='page']", sidebar);
-      if (!current || mobile.matches) return;
+      if (!current || (mobile.matches && !document.body.classList.contains("docs-nav-open"))) return;
       const item = current.getBoundingClientRect();
       const rail = sidebar.getBoundingClientRect();
-      if (item.bottom > rail.bottom - 30) sidebar.scrollTop += item.bottom - rail.bottom + 60;
+      if (item.bottom > rail.bottom - 24) {
+        sidebar.scrollTop += item.bottom - rail.bottom + 24;
+      } else if (item.top < rail.top + 24) {
+        sidebar.scrollTop -= rail.top + 24 - item.top;
+      }
     }
     requestAnimationFrame(showCurrentPage);
     function setOpen(open, restoreFocus = true) {
@@ -141,6 +157,8 @@
       if (backdrop) backdrop.hidden = !next;
       if (next) {
         requestAnimationFrame(() => {
+          if (!document.body.classList.contains("docs-nav-open")) return;
+          showCurrentPage();
           (one("a[aria-current='page']", sidebar) || one("a, button, summary", sidebar))?.focus({ preventScroll: true });
         });
       } else if (restoreFocus) trigger?.focus({ preventScroll: true });
@@ -478,40 +496,92 @@
         more.textContent = `Show ${Math.min(pageSize, matches.length - visible.size)} more cases ↓`;
       }
     }
-    function reset() { limit = pageSize; update(); }
+    const stateKey = "sisakulintDocsFilters";
+    const allowed = ["all", ...buttons.map((button) => button.dataset[key])];
+    function saveState() {
+      try {
+        const existing = history.state || {};
+        history.replaceState({
+          ...existing,
+          [stateKey]: {
+            ...existing[stateKey],
+            [prefix]: { query: input.value, selected, limit: Number.isFinite(limit) ? limit : null },
+          },
+        }, "");
+      } catch (_) { /* Filtering still works when history storage is unavailable. */ }
+    }
+    function restore() {
+      const saved = restoreFilterState(history.state?.[stateKey]?.[prefix], allowed, pageSize, cards.length);
+      if (saved) {
+        input.value = saved.query;
+        selected = saved.selected;
+        limit = saved.limit;
+      }
+      update();
+    }
+    function restoreAfterNavigation() {
+      // Form values can be restored after pageshow/popstate. Reconcile afterward.
+      setTimeout(restore, 0);
+    }
+    window.addEventListener("pageshow", restoreAfterNavigation);
+    window.addEventListener("popstate", restoreAfterNavigation);
+    function reset() { limit = pageSize; update(); saveState(); }
     input.addEventListener("input", reset);
     buttons.forEach((button) => button.addEventListener("click", () => { selected = button.dataset[key]; reset(); }));
     more?.addEventListener("click", () => {
       const firstNewCard = matches[limit];
       limit += pageSize;
       update();
+      saveState();
       firstNewCard?.focus({ preventScroll: true });
       firstNewCard?.scrollIntoView({ block: "nearest", behavior: "auto" });
     });
     all(`[data-${prefix}-clear]`).forEach((button) => button.addEventListener("click", () => {
       selected = "all"; input.value = ""; reset(); input.focus();
     }));
-    update();
+    restore();
+  }
+
+  function setupPrinting() {
+    let saved = null;
+    window.addEventListener("beforeprint", () => {
+      if (saved) return;
+      saved = all(".docs-article details").map((element) => ({ element, open: element.open }));
+      saved.forEach(({ element }) => { element.open = true; });
+    });
+    window.addEventListener("afterprint", () => {
+      if (!saved) return;
+      saved.forEach(({ element, open }) => { element.open = open; });
+      saved = null;
+    });
   }
 
   function setupReading() {
     const article = one(".docs-article");
-    const outline = one(".docs-outline");
     const progress = one("[data-reading-progress]");
     if (!article) return;
-    const targets = all("#TableOfContents a[href*='#']", outline || document.createElement("div")).map((link) => {
+    const targetMap = new Map();
+    all("#TableOfContents a[href*='#'], #MobileTableOfContents a[href*='#']").forEach((link) => {
       let hash;
-      try { hash = decodeURIComponent(new URL(link.href, location.href).hash.slice(1)); } catch (_) { return null; }
+      try { hash = decodeURIComponent(new URL(link.href, location.href).hash.slice(1)); } catch (_) { return; }
       const heading = document.getElementById(hash);
-      return heading ? { link, heading } : null;
-    }).filter(Boolean);
+      if (!heading) return;
+      if (!targetMap.has(hash)) targetMap.set(hash, { links: [], heading });
+      targetMap.get(hash).links.push(link);
+    });
+    const targets = [...targetMap.values()];
     let active = null;
     function setActive(item) {
       if (!item || active === item) return;
-      if (active) { active.link.classList.remove("is-active"); active.link.removeAttribute("aria-current"); }
+      if (active) active.links.forEach((link) => {
+        link.classList.remove("is-active");
+        link.removeAttribute("aria-current");
+      });
       active = item;
-      item.link.classList.add("is-active");
-      item.link.setAttribute("aria-current", "location");
+      item.links.forEach((link) => {
+        link.classList.add("is-active");
+        link.setAttribute("aria-current", "location");
+      });
     }
     function nearestHeading() {
       const visible = targets.filter((item) => item.heading.getClientRects().length);
@@ -522,7 +592,7 @@
       const observer = new IntersectionObserver(nearestHeading, { rootMargin: "-96px 0px -65% 0px", threshold: 0 });
       targets.forEach(({ heading }) => observer.observe(heading));
     }
-    targets.forEach((item) => item.link.addEventListener("click", () => setActive(item)));
+    targets.forEach((item) => item.links.forEach((link) => link.addEventListener("click", () => setActive(item))));
     let frame = false;
     function updateProgress() {
       frame = false;
@@ -552,6 +622,7 @@
     setupFilter("rule", "kind");
     setupFilter("case", "collection");
     setupReading();
+    setupPrinting();
     // Native anchors retain their normal behavior; only reveal hidden ancestors.
     if (reducedMotion.matches) document.documentElement.classList.add("docs-reduced-motion");
   }

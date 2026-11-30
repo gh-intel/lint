@@ -1,6 +1,6 @@
 {{- $id := "" -}}
 {{- with .File -}}{{- $id = .ContentBaseName -}}{{- end -}}
-{{- $title := .Title -}}
+{{- $title := partial "docs/title.html" . -}}
 {{- $kind := "Guide" -}}
 {{- $description := "Explore the mechanisms, examples, and analysis contract behind sisakulint." -}}
 {{- $rule := false -}}

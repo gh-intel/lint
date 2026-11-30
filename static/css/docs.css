@@ -107,6 +107,15 @@ body.docs-body {
 .docs-outline-footer { margin-top: 24px; padding: 20px 0 0 15px; border-top: 1px solid var(--docs-line-soft); font-size: 11px; }
 .docs-nav-backdrop { display: none; }
 
+/* A compact on-page outline replaces the desktop rail at narrower widths. */
+.docs-mobile-outline { display: none; margin: 0 0 28px; border: 1px solid var(--docs-line); border-radius: 8px; background: var(--docs-panel); }
+.docs-mobile-outline > summary { cursor: pointer; padding: 12px 16px; color: var(--docs-ink); font-weight: 550; font-size: 13px; }
+.docs-mobile-outline nav { padding: 0 16px 14px; }
+.docs-mobile-outline ul { list-style: none; padding: 0; margin: 0; }
+.docs-mobile-outline ul ul { padding-left: 16px; border-left: 1px solid var(--docs-line); margin-left: 8px; }
+.docs-mobile-outline a { display: block; padding: 6px 4px; color: var(--docs-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.docs-mobile-outline a.is-active { color: var(--docs-accent); font-weight: 600; }
+
 /* A title tells the reader what kind of page they have reached. */
 .docs-page-header { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--docs-line); }
 .docs-breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 32px; font-size: 11px; color: var(--docs-faint); }
@@ -350,6 +359,7 @@ body.docs-body {
   .docs-layout { grid-template-columns: 224px minmax(0,1fr); max-width: 1120px; }
   .docs-main { padding: 34px 42px 65px; }
   .docs-outline { display: none; }
+  .docs-mobile-outline { display: block; }
   .docs-header-inner { padding: 0 24px; gap: 24px; }
   .docs-header-nav { gap: 20px; }
   .docs-brand small, .docs-brand-label { display: none; }
@@ -412,10 +422,18 @@ body.docs-body {
 }
 @media print {
   body.docs-body { color-scheme: light; color: #182334; background: #fff; }
-  .docs-header, .docs-sidebar, .docs-outline, .docs-reading-progress, .docs-page-tools, .docs-copy-button, .docs-page-footer, .docs-directory-controls { display: none !important; }
+  .docs-header, .docs-sidebar, .docs-outline, .docs-mobile-outline, .docs-reading-progress, .docs-page-tools, .docs-copy-button, .docs-page-footer, .docs-directory-controls, .docs-nav-backdrop, .docs-toast, .docs-search-dialog { display: none !important; }
   .docs-layout { display: block; }
   .docs-main { padding: 0; }
-  .docs-page-header h1, .docs-article h2, .docs-article h3, .docs-article strong { color: #111; }
-  .docs-article a, .docs-breadcrumbs a { color: #13614a; }
-  .docs-article pre { white-space: pre-wrap; }
+  .docs-page-header, .docs-page-lead, .docs-breadcrumbs, .docs-article,
+  .docs-article :is(h1,h2,h3,h4,strong,em,th,td,summary,small,li,p) { color: #182334 !important; }
+  .docs-article a, .docs-breadcrumbs a { color: #13614a !important; }
+  .docs-article :not(pre) > code, .docs-rule-id, .docs-badge { color: #182334 !important; background: #fff !important; border-color: #adb6c2 !important; }
+  .docs-article :is(details,blockquote,table,th,td,.highlight,.docs-code-wrap,.docs-code-toolbar) { background: #fff !important; border-color: #adb6c2 !important; }
+  .docs-article .docs-code-label { color: #39495d !important; }
+  .docs-article pre { white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; background: #fff !important; color: #182334 !important; border-color: #adb6c2; }
+  .docs-article pre * { background: transparent !important; color: inherit !important; }
+  .docs-article table { display: table; width: 100%; overflow: visible; }
+  .docs-table-wrap { overflow: visible; }
+  .docs-article .mermaid { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

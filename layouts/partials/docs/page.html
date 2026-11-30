@@ -16,7 +16,7 @@
     <a href="{{ "docs/" | relURL }}">Docs</a>
     {{ if $meta.rule }}<span aria-hidden="true">/</span><a href="{{ "docs/rules/" | relURL }}">Rules</a>{{ with $meta.category }}<span aria-hidden="true">/</span><a href="{{ "docs/rules/" | relURL }}#category-{{ .id }}">{{ .title }}</a>{{ end }}
     {{ else if $meta.collection }}<span aria-hidden="true">/</span><a href="{{ "docs/case-studies/" | relURL }}">Case studies</a>{{ with .CurrentSection }}{{ if ne . $page }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
-    {{ else if ne .Path "/docs" }}<span aria-hidden="true">/</span><span aria-current="page">{{ .Title }}</span>{{ end }}
+    {{ else if ne .Path "/docs" }}<span aria-hidden="true">/</span><span aria-current="page">{{ partial "docs/title.html" . }}</span>{{ end }}
   </nav>
   <div class="docs-eyebrow">{{ $meta.kind }}{{ if and $meta.collection (not .IsSection) }}<span class="docs-eyebrow-divider">/</span><span>{{ $meta.id }}</span>{{ end }}</div>
   <h1 id="{{ $headingID }}">{{ $meta.title }}</h1>
@@ -37,6 +37,14 @@
     <button class="docs-copy-link" type="button" data-copy-page><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 15 6-6M7.5 10.5 5 13a4.2 4.2 0 0 0 6 6l2.5-2.5m-3-9L13 5a4.2 4.2 0 0 1 6 6l-2.5 2.5"/></svg>Copy page link</button>
   </div>
 </header>
+
+{{- $outline := partial "docs/outline.html" . -}}
+{{- if findRE "<li>" (string $outline) -}}
+<details class="docs-mobile-outline">
+  <summary>On this page</summary>
+  {{ replace (string $outline) "id=\"TableOfContents\"" "id=\"MobileTableOfContents\"" 1 | safeHTML }}
+</details>
+{{- end -}}
 
 {{- if eq .Path "/docs" -}}{{ partial "docs/start-hub.html" . }}{{- end -}}
 {{- if eq .Path "/docs/rules" -}}{{ partial "docs/rule-directory.html" . }}{{- end -}}

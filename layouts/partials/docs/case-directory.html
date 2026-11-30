@@ -23,7 +23,7 @@
             {{- end -}}
             <a class="docs-case-card" href="{{ .RelPermalink }}" data-case-card data-case-collection="{{ $collection }}" data-case-search="{{ printf "%s %s %s %s" $id .Title $summary $collection | lower }}">
               <div class="docs-case-card-top"><span class="docs-case-collection" data-collection="{{ $collection }}">{{ if eq $collection "ghsl" }}Security Lab{{ else if eq $collection "advisory" }}Security advisory{{ else }}GOAT{{ end }}</span><span class="docs-card-arrow" aria-hidden="true">→</span></div>
-              <h3>{{ .Title }}</h3><p>{{ $summary }}</p><div class="docs-case-card-bottom"><code>{{ $id }}</code><span>{{ $status }}</span></div>
+              <h3>{{ .Title }}</h3><p>{{ $summary }}</p><div class="docs-case-card-bottom"><code>{{ $id }}</code><span>{{ default $status .Params.caseExampleLabel }}</span></div>
             </a>
           {{- end -}}
         {{- end -}}
