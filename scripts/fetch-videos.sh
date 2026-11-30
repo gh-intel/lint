@@ -13,19 +13,25 @@ fetch() {
   local tmp tags tag name
   # A failed command substitution in the word list of "for" does not stop the script, so read
   # the list first.
-  tags=$(gh release list -R "$REPO" --limit 100 --json tagName --jq '.[].tagName | select(startswith("video-"))') || return 1
+  tags=$(gh release list -R "$REPO" --limit 1000 --json tagName --jq '.[].tagName | select(startswith("video-"))') || return 1
   tmp=$(mktemp -d)
   rm -rf static/videos data/videos
   mkdir -p static/videos data/videos
   for tag in $tags; do
     name=${tag#video-}
     gh release download "$tag" -R "$REPO" --dir "$tmp/$name" --pattern "$name.mp4" --pattern "$name.json" --clobber || return 1
+    # A release that lacks one of the two files (an upload that failed half way) is not fixed by
+    # trying again: stop, rather than list a video whose file is missing.
+    if [ ! -f "$tmp/$name/$name.mp4" ] || [ ! -f "$tmp/$name/$name.json" ]; then
+      echo "the release $tag lacks $name.mp4 or $name.json" >&2
+      return 2
+    fi
     if [ "$(jq -r .name "$tmp/$name/$name.json")" != "$name" ]; then
       echo "the JSON of $tag does not name the video $name" >&2
       return 2
     fi
-    mv "$tmp/$name/$name.mp4" static/videos/
-    mv "$tmp/$name/$name.json" data/videos/
+    mv "$tmp/$name/$name.mp4" static/videos/ || return 1
+    mv "$tmp/$name/$name.json" data/videos/ || return 1
     echo "fetched $tag"
   done
   rm -rf "$tmp"
