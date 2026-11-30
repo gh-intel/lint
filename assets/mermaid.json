@@ -1,0 +1,25 @@
+{
+  "theme": "dark",
+  "fontFamily": "Inter, system-ui, sans-serif",
+  "flowchart": {"useMaxWidth": true, "htmlLabels": false, "curve": "linear"},
+  "sequence": {"useMaxWidth": true},
+  "themeVariables": {
+    "background": "#101b28",
+    "primaryColor": "#193b39",
+    "primaryTextColor": "#e2f2ed",
+    "primaryBorderColor": "#6ccbad",
+    "lineColor": "#9bbbd1",
+    "secondaryColor": "#1b2b43",
+    "tertiaryColor": "#182432",
+    "mainBkg": "#193b39",
+    "nodeBorder": "#6ccbad",
+    "clusterBkg": "#142330",
+    "titleColor": "#e2f2ed",
+    "edgeLabelBackground": "#101b28",
+    "actorBkg": "#193b39",
+    "actorTextColor": "#e2f2ed",
+    "actorBorder": "#6ccbad",
+    "signalColor": "#a8c7dc",
+    "signalTextColor": "#d9e7f1"
+  }
+}

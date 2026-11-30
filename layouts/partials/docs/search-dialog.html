@@ -1,0 +1,10 @@
+<dialog class="docs-search-dialog" data-search-dialog data-search-index="{{ "search.json" | relURL }}" aria-labelledby="docs-search-title">
+  <div class="docs-search-top">
+    <label class="docs-search-label" for="docs-search-input" id="docs-search-title">Search documentation</label>
+    <button class="docs-icon-button docs-search-close" type="button" data-search-close aria-label="Close search"><span aria-hidden="true">×</span><kbd>Esc</kbd></button>
+  </div>
+  <div class="docs-search-field"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg><input id="docs-search-input" data-search-input type="search" placeholder="Search a rule, concept, or advisory…" autocomplete="off" spellcheck="false" aria-controls="docs-search-results"></div>
+  <div class="docs-search-status" data-search-status role="status" aria-live="polite">Find a rule, follow a concept, or open a case study.</div>
+  <div class="docs-search-results" id="docs-search-results" data-search-results></div>
+  <div class="docs-search-hints"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+</dialog>

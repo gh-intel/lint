@@ -1,0 +1,58 @@
+{{- $page := . -}}
+{{- $meta := partial "docs/page-meta.html" . -}}
+{{- $body := string .Content -}}
+{{- $headingID := anchorize $meta.title -}}
+{{- with findRE `(?s)<h1\b[^>]*>.*?</h1>` $body 1 -}}
+  {{- $heading := index . 0 -}}
+  {{- if findRE `id="[^"]+"` $heading -}}{{- $headingID = replaceRE `(?s).*?id="([^"]+)".*` "$1" $heading -}}{{- end -}}
+  {{- $body = replace $body $heading "" 1 -}}
+{{- end -}}
+{{- if $meta.rule -}}
+  {{- $body = replaceRE `(?s)^\s*<p><strong>(?:Security|Quality) rule</strong></p>` "" $body 1 -}}
+  {{- $body = replaceRE `(?s)^\s*<p>.*?</p>` "" $body 1 -}}
+{{- end -}}
+<header class="docs-page-header">
+  <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ "docs/" | relURL }}">Docs</a>
+    {{ if $meta.rule }}<span aria-hidden="true">/</span><a href="{{ "docs/rules/" | relURL }}">Rules</a>{{ with $meta.category }}<span aria-hidden="true">/</span><a href="{{ "docs/rules/" | relURL }}#category-{{ .id }}">{{ .title }}</a>{{ end }}
+    {{ else if $meta.collection }}<span aria-hidden="true">/</span><a href="{{ "docs/case-studies/" | relURL }}">Case studies</a>{{ with .CurrentSection }}{{ if ne . $page }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+    {{ else if ne .Path "/docs" }}<span aria-hidden="true">/</span><span aria-current="page">{{ .Title }}</span>{{ end }}
+  </nav>
+  <div class="docs-eyebrow">{{ $meta.kind }}{{ if and $meta.collection (not .IsSection) }}<span class="docs-eyebrow-divider">/</span><span>{{ $meta.id }}</span>{{ end }}</div>
+  <h1 id="{{ $headingID }}">{{ $meta.title }}</h1>
+  <p class="docs-page-lead">{{ $meta.description }}</p>
+  {{ with $meta.rule }}
+    <div class="docs-badges" aria-label="Rule summary">
+      <code class="docs-rule-id">{{ .id }}</code>
+      {{ if .severity }}<span class="docs-badge" data-tone="{{ .severity }}" title="Maximum severity; individual finding kinds may differ">Max {{ .severity }}</span>{{ else }}<span class="docs-badge" data-tone="quality">Quality · no severity</span>{{ end }}
+      <span class="docs-badge" data-tone="neutral" title="Default rule selection">Default: {{ .defaultRun }}</span>
+      {{ if .fixes }}
+        {{ $safety := slice }}{{ range .fixes }}{{ $safety = $safety | append .safety }}{{ end }}
+        <span class="docs-badge" data-tone="fix">{{ if and (in $safety "safe") (in $safety "review") }}Safe + review fixes{{ else if in $safety "review" }}Review fixes{{ else }}Safe fixes{{ end }}</span>
+      {{ else }}<span class="docs-badge" data-tone="neutral">Manual remedy</span>{{ end }}
+    </div>
+  {{ end }}
+  <div class="docs-page-tools">
+    {{ if $meta.rule }}<a class="docs-text-link" href="#rule-reference" data-reference-toggle>Open rule reference <span aria-hidden="true">→</span></a>{{ else }}<span class="docs-reading-time">{{ .ReadingTime }} min read</span>{{ end }}
+    <button class="docs-copy-link" type="button" data-copy-page><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 15 6-6M7.5 10.5 5 13a4.2 4.2 0 0 0 6 6l2.5-2.5m-3-9L13 5a4.2 4.2 0 0 1 6 6l-2.5 2.5"/></svg>Copy page link</button>
+  </div>
+</header>
+
+{{- if eq .Path "/docs" -}}{{ partial "docs/start-hub.html" . }}{{- end -}}
+{{- if eq .Path "/docs/rules" -}}{{ partial "docs/rule-directory.html" . }}{{- end -}}
+{{- if or (eq .Path "/docs/case-studies") (in (slice "/docs/ghsl" "/docs/advisory" "/docs/goat") .Path) -}}{{ partial "docs/case-directory.html" . }}{{- end -}}
+
+<article class="docs-article{{ if $meta.rule }} docs-rule-article{{ end }}" id="docs-content">
+  {{- $scopeHeadings := findRE `<h2\b[^>]*id="scope-and-selection"[^>]*>` $body 1 -}}
+  {{- if and $meta.rule $scopeHeadings -}}
+    {{- $scope := index $scopeHeadings 0 -}}
+    {{- $parts := split $body $scope -}}
+    <div class="docs-lesson">{{ index $parts 0 | safeHTML }}</div>
+    <details class="docs-reference" id="rule-reference" data-reference>
+      <summary><span class="docs-reference-icon" aria-hidden="true">{ }</span><span><strong>Rule reference</strong><small>Selection, finding kinds, fixes, and declared limits</small></span><span class="docs-reference-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="docs-reference-content">{{ $scope | safeHTML }}{{ index $parts 1 | safeHTML }}</div>
+    </details>
+  {{- else -}}{{ $body | safeHTML }}{{- end -}}
+</article>
+
+{{ partial "docs/page-footer.html" (dict "page" . "meta" $meta) }}

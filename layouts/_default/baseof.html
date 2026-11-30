@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-docs-theme="dark">
+<head>
+  {{ partial "docs/head.html" . }}
+</head>
+<body class="docs-body">
+  <a class="docs-skip-link" href="#main-content">Skip to content</a>
+  {{ partial "docs/header.html" . }}
+  <div class="docs-reading-track" aria-hidden="true"><div class="docs-reading-progress" data-reading-progress></div></div>
+  <div class="docs-nav-backdrop" data-nav-backdrop hidden></div>
+  <div class="docs-layout">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="docs-sidebar-intro"><a href="{{ "docs/" | relURL }}">Documentation</a><span>Learn · inspect · improve</span></div>
+      <nav>{{ partial "docs/menu-filetree.html" . }}</nav>
+      <div class="docs-sidebar-footer"><span class="docs-status-dot" aria-hidden="true"></span><a href="{{ "docs/" | relURL }}#release-sources">Reference baseline <strong>{{ hugo.Data.rules.version }}</strong></a></div>
+    </aside>
+    <main class="docs-main" id="main-content">
+      {{ partial "docs/page.html" . }}
+    </main>
+    <aside class="docs-outline" aria-label="On this page">
+      <div class="docs-outline-inner">
+        <div class="docs-outline-heading">On this page</div>
+        {{- $outline := .TableOfContents -}}
+        {{- if eq .Path "/docs/rules" -}}
+          {{- $outline = replace (string $outline) "<ul>" "<ul><li><a href=\"#rule-explorer\">Find a rule</a></li>" 1 | safeHTML -}}
+        {{- else if or (eq .Path "/docs/case-studies") (in (slice "/docs/ghsl" "/docs/advisory" "/docs/goat") .Path) -}}
+          {{- $outline = replace (string $outline) "<ul>" "<ul><li><a href=\"#case-explorer\">Browse cases</a></li>" 1 | safeHTML -}}
+        {{- end -}}
+        {{ $outline }}
+        <div class="docs-outline-footer"><a href="#main-content">Back to top <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </aside>
+  </div>
+  {{ partial "docs/search-dialog.html" . }}
+  <div class="docs-toast" data-docs-toast role="status" aria-live="polite" hidden></div>
+  <script defer src="{{ "js/docs.js" | relURL }}"></script>
+</body>
+</html>
+
+{{ define "main" }}{{ end }}

@@ -20,9 +20,13 @@ Output goes to `public/`. Current content uses ordinary links and does not call 
 - `content/docs/rules/` contains current rule documentation and hidden legacy migration pages that preserve existing URLs.
 - `data/rules.json` is the versioned catalog used by the landing page for counts and links.
 - `data/rule_categories.json` groups current rules for the landing page, rule guide, and sidebar. These categories are reading aids, not CLI aliases.
-- `layouts/partials/docs/menu-filetree.html` organizes the sidebar while preserving the existing content URLs.
+- `layouts/_default/` and `layouts/partials/docs/` provide the documentation shell, page metadata, sidebar, rule explorer, and case explorer. Keep exactly one page H1 and one `TableOfContents`; preserve source heading IDs when promoting a title into the header.
+- `layouts/partials/docs/menu-filetree.html` organizes the sidebar while preserving the existing content URLs. Rule tutorials retain the complete registry reference inside a native disclosure.
+- `layouts/index.search.json` builds a local search index for visible documentation. Use the same page metadata as the rendered UI; retain old rule IDs as aliases of current rules.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` contain case studies; `blog/` contains dated analysis.
-- `static/css/landing.css` styles the home page; `static/css/sisaku-theme.css` is shared with the documentation.
+- `static/css/landing.css` styles the home page; `static/css/sisaku-theme.css` supplies shared variables; `static/css/docs.css` styles the separate documentation surface. Preserve the landing page's Tokyo/neon/mascot identity.
+- `static/js/docs.js` adds local search, directory filtering, code copying, mobile navigation, and reference deep links. The drawer breakpoint must match `docs.css` (820px). No search or analytics service is required.
+- `layouts/shortcodes/details.html` renders disclosure contents as Markdown. `assets/mermaid.json` supplies the readable dark diagram theme. Neither override requires changing the pinned theme module.
 
 ## Accuracy requirements
 

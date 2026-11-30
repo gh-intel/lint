@@ -4,6 +4,15 @@ title = 'sisakulint'
 publishDir = './public'
 enableGitInfo = true
 
+[outputs]
+home = ['HTML', 'RSS', 'Search']
+
+[outputFormats.Search]
+baseName = 'search'
+mediaType = 'application/json'
+isPlainText = true
+notAlternative = true
+
 [params]
 BookRepo = 'https://github.com/gh-intel/lint'
 BookTheme = 'dark'

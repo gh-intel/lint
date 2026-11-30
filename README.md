@@ -32,6 +32,19 @@ The production output is `public/`. The site has no live Open Graph fetches: the
 - `data/home_comparison.json` records the same rule and fact for the original and corrected homepage examples. `static/examples/code-injection-fixed.yml` is a manually explained repair, not a transcript of an automatic fix.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` distinguish the original disclosure/scenario from results for a specific documented input.
 
+## Documentation interface
+
+The landing page retains its Tokyo/neon identity. DEF CON 34 Demo Labs is featured directly below the hero, with links to the author's presentation, demo, and recap. Historical presentation claims remain separate from the current released catalog.
+
+The documentation uses its own layouts in `layouts/_default/` and `layouts/partials/docs/`, styled by `static/css/docs.css`. The pinned Hugo Book module still supplies shortcodes and rendering helpers. The site adds no frontend package build step.
+
+- Search opens with **Ctrl/Cmd + K** and loads `search.json` only when needed. Its index covers visible documentation, includes heading links, and maps old rule names to current rules.
+- The rule explorer filters the 48 current rules by text and Security / Quality. The case explorer filters by project, mechanism, advisory ID, and collection, showing 12 matches at a time.
+- Rule lessons precede the complete, expandable reference. Direct links into the reference open the required disclosures. Code-copy controls preserve the rendered example text.
+- Mobile navigation uses the same 820px breakpoint in CSS and JavaScript. Keep keyboard focus, Escape, accessible names, and the current-page indicator working when changing the shell.
+
+When changing the interface, build first, then check a guide, a rule, both explorers, and the landing page at desktop and mobile widths. Verify search with a current rule name and an old ID, combination filters and empty results, code copying, reference deep links, and mobile navigation. Preserve existing content anchors, example text, and measured result manifests.
+
 ## Reproduce the case examples
 
 Use the official binary matching `engine_version` and `engine_commit` in `data/case-example-results.json`. The checker verifies its version/commit, each marked workflow's SHA-256, and the recorded finding kinds, certainty, conditions, locations, input states, and exit status:

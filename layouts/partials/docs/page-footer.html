@@ -1,0 +1,24 @@
+{{- $page := .page -}}{{- $meta := .meta -}}
+{{- $nextPath := "docs/coverage.md" -}}{{- $nextTitle := "Know what the result establishes" -}}{{- $nextText := "Read the coverage contract and evaluate the evidence." -}}
+{{- $previousPath := "docs/_index.md" -}}{{- $previousTitle := "Documentation overview" -}}
+{{- if $meta.rule -}}
+  {{- $previousPath = "docs/rules/_index.md" -}}{{- $previousTitle = "Explore all rules" -}}
+  {{- $nextPath = "docs/architecture.md" -}}{{- $nextTitle = "Understand the common analysis" -}}{{- $nextText = "Explore the threat model, facts, and fix verification." -}}
+{{- else if $meta.collection -}}
+  {{- $previousPath = "docs/case-studies.md" -}}{{- $previousTitle = "Back to the case library" -}}
+{{- else if eq $meta.id "getting-started" -}}
+  {{- $nextPath = "docs/ci-integration.md" -}}{{- $nextTitle = "Make the check repeatable" -}}{{- $nextText = "Pin the scanner and keep the report available in CI." -}}
+{{- else if eq $meta.id "architecture" -}}
+  {{- $nextPath = "docs/rules/_index.md" -}}{{- $nextTitle = "Put the model into practice" -}}{{- $nextText = "Choose a rule and walk through its examples." -}}
+{{- else if eq $meta.id "coverage" -}}
+  {{- $nextPath = "docs/case-studies.md" -}}{{- $nextTitle = "Inspect the measured cases" -}}{{- $nextText = "Compare the original mechanism with the exact input scanned." -}}
+{{- else if eq $page.Path "/docs" -}}
+  {{- $nextPath = "docs/getting-started.md" -}}{{- $nextTitle = "Run your first scan" -}}{{- $nextText = "Install sisakulint and read the first result." -}}
+{{- end -}}
+<footer class="docs-page-footer">
+  <div class="docs-next-links">
+    {{ with $page.Site.GetPage $previousPath }}<a class="docs-back-card" href="{{ .RelPermalink }}"><span class="docs-card-eyebrow">Explore</span><strong><span aria-hidden="true">←</span> {{ $previousTitle }}</strong></a>{{ end }}
+    {{ with $page.Site.GetPage $nextPath }}<a class="docs-next-card" href="{{ .RelPermalink }}"><span class="docs-card-eyebrow">Keep reading</span><strong>{{ $nextTitle }} <span aria-hidden="true">→</span></strong><span>{{ $nextText }}</span></a>{{ end }}
+  </div>
+  <div class="docs-page-meta"><span>sisakulint documentation</span><div>{{ with $page.File }}<a href="https://github.com/gh-intel/lint/blob/main/content/{{ .Path }}">View source</a>{{ end }}<a href="https://github.com/gh-intel/lint/issues">Report a documentation issue <span aria-hidden="true">→</span></a></div></div>
+</footer>

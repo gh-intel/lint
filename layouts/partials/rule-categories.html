@@ -1,3 +1,9 @@
+{{- if eq .Path "/docs/rules" -}}
+<nav class="docs-topic-links" aria-label="Jump to a rule topic">{{ range hugo.Data.rule_categories }}<a href="#category-{{ .id }}">{{ .title }}</a>{{ end }}</nav>
+<p><a href="#rule-explorer">Return to the rule explorer <span aria-hidden="true">↑</span></a></p>
+{{- else if not .IsHome -}}
+{{ partial "docs/rule-directory.html" . }}
+{{- else -}}
 {{- $rules := append hugo.Data.rules.security hugo.Data.rules.quality -}}
 <div class="sk-rule-categories">
   {{ range hugo.Data.rule_categories }}
@@ -14,3 +20,4 @@
   </section>
   {{ end }}
 </div>
+{{- end -}}

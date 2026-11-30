@@ -78,7 +78,7 @@
     </div>
     <div class="sk-container sk-hero-grid">
       <div>
-        <span class="sk-eyebrow">GitHub Actions security and quality</span>
+        <a class="sk-eyebrow sk-defcon-badge" href="#defcon"><span>Presented at DEF CON 34 Demo Labs</span><span aria-hidden="true">→</span></a>
         <h1>Find and explain risks<br />in your <span class="sk-accent">GitHub Actions.</span></h1>
         <p class="sk-hero-sub">An issue title becomes a shell script. A pull request crosses into a privileged job. An artifact carries credentials out of the runner. sisakulint analyzes these workflow boundaries and gives developers evidence and concrete fixes to review.</p>
         <div class="sk-cta-row">
@@ -106,6 +106,41 @@
     <div class="sk-mascot-wrap" aria-hidden="true">
       <img class="sk-mascot" src="{{ "img/sisakulint-mascot.jpeg" | relURL }}" alt="" />
       <span class="sk-mascot-tag">CI に潜む脆弱性を狩る</span>
+    </div>
+  </section>
+
+  <section class="sk-recognition" id="defcon" aria-labelledby="defcon-title">
+    <div class="sk-container">
+      <div class="sk-defcon-feature">
+        <div class="sk-defcon-mark" aria-hidden="true">
+          <span class="sk-defcon-wordmark">DEF CON</span>
+          <span class="sk-defcon-number">34</span>
+          <span class="sk-defcon-lab">DEMO LABS</span>
+          <span class="sk-defcon-location">LAS VEGAS · 2026</span>
+        </div>
+        <div class="sk-defcon-content">
+          <span class="sk-section-tag">// workflow security, demonstrated</span>
+          <h2 id="defcon-title">Presented at DEF CON 34 Demo Labs.</h2>
+          <p>sisakulint brought GitHub Actions security to Demo Labs: tracing unsafe data flow, explaining workflow risk, and demonstrating reviewable fixes. Explore the presentation and the author's recap for the ideas behind the tool.</p>
+          <div class="sk-defcon-resources">
+            <a href="https://speakerdeck.com/atsush1_sada/defcon34-demolabs-sisakulint-ci-friendly-static-linter-with-autofix-sast-semantic-analysis-for-github-actions">
+              <span class="sk-defcon-resource-label">01 · PRESENTATION</span>
+              <strong>Explore the slides <span aria-hidden="true">→</span></strong>
+              <span>Workflow risks, analysis, and fixes</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=DhgqKOmzLSk">
+              <span class="sk-defcon-resource-label">02 · DEMONSTRATION</span>
+              <strong>Watch the demo <span aria-hidden="true">→</span></strong>
+              <span>The video shared in the recap</span>
+            </a>
+            <a href="https://www.linkedin.com/posts/atsushi-sada-a07736272_defcon-defcon34-hacker-activity-7495510126418698240-xW_a">
+              <span class="sk-defcon-resource-label">03 · AUTHOR'S RECAP</span>
+              <strong>Read the story <span aria-hidden="true">→</span></strong>
+              <span>Why deterministic checks matter</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -259,9 +294,8 @@ sisakulint --root . --fix=review --dry-run</code></pre>
     <div class="sk-container">
       <span class="sk-section-tag">// talks and project history</span>
       <h2>The ideas behind sisakulint.</h2>
-      <p class="sk-section-lede">Explore the author's presentations and the project's SecHack365 origins. These are historical materials: their interfaces, rule counts, and coverage claims may describe earlier implementations. Use the current guides for the released engine.</p>
+      <p class="sk-section-lede">From the initial SecHack365 project to public security-tool demonstrations, explore the work that shaped sisakulint. The current guides cover today's CLI, rules, and analysis model.</p>
       <div class="sk-history-grid">
-        <a class="sk-achv-card" href="https://speakerdeck.com/atsush1_sada/defcon34-demolabs-sisakulint-ci-friendly-static-linter-with-autofix-sast-semantic-analysis-for-github-actions"><span class="sk-achv-tag">2026 · PRESENTATION</span><h3>DEF CON 34 Demo Labs</h3><p>The author's demonstration slides on workflow security and the role of static analysis in coding-agent workflows.</p></a>
         <a class="sk-achv-card" href="https://speakerdeck.com/atsush1_sada/sisakulint-ci-friendly-static-linter-with-sast-semantic-analysis-for-github-actions"><span class="sk-achv-tag">2025 · PRESENTATION</span><h3>Black Hat Asia Arsenal</h3><p>The earlier design, motivation, and examples that shaped the project's approach to GitHub Actions analysis.</p></a>
         <a class="sk-achv-card" href="https://sechack365.nict.go.jp/achievement/2023/"><span class="sk-achv-tag">2023 COHORT · NICT</span><h3>SecHack365</h3><p>sisakulint appears in NICT's official project archive as a CI linter combining policy and static analysis.</p></a>
       </div>

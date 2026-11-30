@@ -1,0 +1,7 @@
+{{- $summary := cond .IsNamedParams (.Get "title") (.Get 0) -}}
+<details{{ if or (.Get "open") (in .Params "open") }} open{{ end }}>
+  <summary>{{ $summary }}</summary>
+  <div class="docs-details-content markdown-inner">
+    {{ .Page.RenderString (dict "display" "block") .InnerDeindent }}
+  </div>
+</details>
