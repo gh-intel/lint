@@ -1,3 +1,7 @@
+---
+title: "Hikaru Egashira"
+---
+
 ## Self Introduction
 
 Hikaru Egashira

@@ -1,0 +1,47 @@
+{{- $id := "" -}}
+{{- with .File -}}{{- $id = .ContentBaseName -}}{{- end -}}
+{{- $title := partial "docs/title.html" . -}}
+{{- $kind := "Guide" -}}
+{{- $description := "Explore the mechanisms, examples, and analysis contract behind sisakulint." -}}
+{{- $rule := false -}}
+{{- $category := false -}}
+{{- $ruleKind := "" -}}
+{{- $collection := "" -}}
+{{- $titles := dict "cond" "Conditions" "env-var" "Environment variables" "envpath-injection" "Executable path injection" "envvar-injection" "Environment variable injection" "commit-sha" "Commit SHA pinning" "uses-path" "Action paths" "artipacked" "Checkout credentials in artifacts" "untrusted-checkout-toctou" "Checkout races (TOCTOU)" "unset-configuration-variable" "Unset configuration variables" -}}
+{{- range hugo.Data.rules.security -}}{{- if eq .id $id -}}{{- $rule = . -}}{{- $ruleKind = "security" -}}{{- end -}}{{- end -}}
+{{- range hugo.Data.rules.quality -}}{{- if eq .id $id -}}{{- $rule = . -}}{{- $ruleKind = "quality" -}}{{- end -}}{{- end -}}
+{{- if $rule -}}
+  {{- $kind = printf "%s rule" (humanize $ruleKind) -}}
+  {{- $title = default (replace (humanize (replace $id "-" " ")) "Ai action" "AI action") (index $titles $id) -}}
+  {{- $description = $rule.summary -}}
+  {{- range hugo.Data.rule_categories -}}{{- if in .rules $id -}}{{- $category = . -}}{{- end -}}{{- end -}}
+{{- else if .Params.bookHidden -}}
+  {{- $kind = "Migration reference" -}}
+  {{- $description = "This earlier rule name has changed. Follow the current rule and its updated analysis contract." -}}
+{{- else -}}
+  {{- $descriptions := dict
+    "getting-started" "Install sisakulint, scan your first repository, and understand what the result means."
+    "ci-integration" "Build a repeatable check that keeps the evidence available when a workflow needs attention."
+    "configuration" "Choose the policy explicitly. Supply facts with provenance and keep unanswered questions visible."
+    "cli" "Select the right inputs and rules, interpret exit statuses, and work with reports and fixes."
+    "architecture" "Follow the source from YAML to an explained finding, and understand the boundaries of the analysis."
+    "coverage" "Know what a scan establishes, reproduce its results, and combine the evidence with other controls."
+    "migration" "Move existing workflows and integrations to the rewritten engine with an explicit compatibility checklist."
+    "case-studies" "Follow real attack mechanisms from controlled input to consequence, remediation, and measured analysis."
+    "triage-dataset" "A historical record of reviewing findings, understanding false positives, and testing workflow changes."
+  -}}
+  {{- with index $descriptions $id -}}{{- $description = . -}}{{- end -}}
+  {{- if eq .Path "/docs" -}}{{- $kind = "Start here" -}}{{- $title = "Understand your workflows." -}}{{- $description = "Learn how GitHub Actions risks arise, follow the evidence, and make a change you can explain." -}}{{- end -}}
+  {{- if eq .Path "/docs/rules" -}}{{- $kind = "Rule explorer" -}}{{- $title = "Find the boundary. Read the rule." -}}{{- $description = "Explore 35 security rules and 13 quality rules, with concrete examples, repair patterns, and explicit limits." -}}{{- end -}}
+  {{- range (slice "ghsl" "advisory" "goat") -}}
+    {{- $name := . -}}
+    {{- with $.Site.GetPage (printf "docs/%s" .) -}}
+      {{- if or (eq . $) (.IsAncestor $) -}}
+        {{- $collection = $name -}}{{- $kind = "Case study" -}}
+        {{- $description = "Trace the original mechanism, inspect the documented example, and review what the recorded scan establishes." -}}
+        {{- if eq . $ -}}{{- $kind = "Case collection" -}}{{- $description = "Explore the attack patterns in this collection, then compare the documented inputs with their measured results." -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "id" $id "title" $title "kind" $kind "description" $description "rule" $rule "ruleKind" $ruleKind "category" $category "collection" $collection) -}}

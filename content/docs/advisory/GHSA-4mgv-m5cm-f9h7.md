@@ -1,40 +1,37 @@
 ---
-title: "GHSA-4mgv-m5cm-f9h7"
+title: "Vault Action: multiline secret masking"
 weight: 4
 ---
 
-# GHSA-4mgv-m5cm-f9h7: Multi-Line Secrets Not Properly Masked
+# GHSA-4mgv-m5cm-f9h7: Vault Action: multiline secret masking
 
-## Advisory Information
+## Advisory
 
-- **Advisory ID**: GHSA-4mgv-m5cm-f9h7
-- **Package**: hashicorp/vault-action (GitHub Action)
-- **Severity**: High (CVSS 7.5)
-- **CVE ID**: CVE-2021-32074
-- **CWE ID**: CWE-532 (Insertion of Sensitive Information into Log File)
-- **Affected Versions**: < 2.2.0
-- **Patched Version**: 2.2.0
-- **Published**: 2021
-- **URL**: https://github.com/advisories/GHSA-4mgv-m5cm-f9h7
+Vault Action failed to register complete multiline values for masking. Consequently, a secret obtained by the action could appear in workflow logs. This differs from an explicit echo of a secrets expression in a workflow.
 
-## Vulnerability Description
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-4mgv-m5cm-f9h7) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
 
-The HashiCorp `vault-action` had a critical flaw where **multi-line secrets were not correctly masked** in vault-action output. The implementation did not correctly handle the marking of multi-line variables, allowing attackers to obtain sensitive information from log files because multi-line secrets weren't properly registered with GitHub Actions' log masking feature.
+| Field | Advisory record |
+|---|---|
+| CVE | CVE-2021-32074 |
+| Advisory severity | high |
+| Database publication | 2022-05-24 |
 
-When secrets containing line breaks were retrieved from Vault and set as GitHub Actions output variables, the action failed to process each line individually for masking, resulting in **only the first line being hidden** while subsequent lines appeared in plaintext in workflow logs.
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `hashicorp/vault-action` | `< 2.2.0` | `2.2.0` |
 
-## Impact
+## How the vulnerability works
 
-This vulnerability affects secrets that commonly span multiple lines:
-- **Private Keys**: RSA, ECDSA, Ed25519 keys
-- **Certificates**: X.509 certificates, certificate chains
-- **Configuration Files**: Multi-line JSON, YAML, or other config data
-- **License Keys**: Some license keys with embedded newlines
+A multiline secret is one logical value with several physical lines. If an action registers only part of it with the runner's masking mechanism, subsequent output can disclose the remaining lines even though masking was attempted. The source of the secret is Vault, so the caller's `secrets.*` expressions do not show the complete flow.
 
-Any workflow using this action with multi-line secrets from Vault has potentially exposed those secrets in workflow logs, accessible to anyone with repository read permissions (including public repositories).
+Check the retrieval action and every consumer that might print the retrieved value. Upgrading the action repairs its masking behavior; avoiding unnecessary output reduces reliance on that behavior. When testing logging, use a synthetic multiline sentinel rather than a live key. A passing workflow scan does not establish that an opaque action's debug and error paths never disclose secret fragments.
 
-## Vulnerable Code Pattern
+## Documentation example
 
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+
+<!-- sisakulint-case-example:start -->
 ```yaml
 name: Vulnerable Vault Secrets
 
@@ -63,267 +60,52 @@ jobs:
         run: |
           echo "$PRIVATE_KEY" | head -5
 ```
+<!-- sisakulint-case-example:end -->
 
-### Example Log Output (Vulnerable)
+## Reproduced result with v0.4.2
 
-```
-Run echo "$PRIVATE_KEY" | head -5
-***                              # First line masked
-MIIEvQIBADANBgkqhkiG9w0BAQEF   # EXPOSED
-AASCBKcwggSjAgEAAoIBAQC7V    # EXPOSED
-3gFZJ8P9k2LqJ1vHxYz5rQxYw    # EXPOSED
-...                              # EXPOSED
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
+
+```sh
+sisakulint --root example-root --format json
 ```
 
-Only the first line is masked (shown as `***`), but all subsequent lines appear in plaintext.
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 11:32, 15:38 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 9:5 |
 
-## Safe Implementation
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-```yaml
-name: Safe Vault Secrets
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-on:
-  push:
-    branches: [main]
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+### Quality results
 
-      # SAFE: Version 2.2.0+ properly masks all lines
-      - name: Get Secrets from Vault
-        uses: hashicorp/vault-action@v2.2.0
-        with:
-          url: ${{ secrets.VAULT_ADDR }}
-          token: ${{ secrets.VAULT_TOKEN }}
-          secrets: |
-            secret/data/prod/app private_key | PRIVATE_KEY ;
-            secret/data/prod/app certificate | CERTIFICATE
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 11:32 |
 
-      - name: Use Secrets
-        run: |
-          echo "$PRIVATE_KEY" | head -5
-```
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-### Example Log Output (Safe)
+## Relationship to the advisory
 
-```
-Run echo "$PRIVATE_KEY" | head -5
-***                              # All lines properly masked
-***
-***
-***
-***
-```
+The affected implementation is inside an action or reusable workflow. An offline scan of a caller does not read that external implementation. [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}), [unmasked-secret-exposure]({{< ref "docs/rules/unmasked-secret-exposure.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
 
-All lines are masked correctly.
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-## Detection in sisakulint
+## Remediation
 
-### Detectability Status: ❌ NOT DIRECTLY DETECTABLE
+Upgrade the action and review logs from affected runs. Evaluate whether exposed credentials need revocation or rotation; changing YAML quoting does not fix the action’s masking implementation.
 
-This vulnerability is **NOT detectable** by static analysis because:
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
 
-1. **Runtime Masking Behavior**: The vulnerability is in how the action registers secrets with GitHub Actions' masking system
-2. **Action Internal Implementation**: The masking logic is inside the action's code, not visible in YAML
-3. **Content-Dependent**: Depends on whether secrets from Vault contain newlines (unknowable from workflow YAML)
-4. **No Syntactic Markers**: The workflow syntax is correct and gives no indication of the problem
+## Sources and reproducibility
 
-### Detection Result
-
-sisakulint **successfully detects** this vulnerability via the **KnownVulnerableActionsRule**:
-
-```
-script/actions/advisory/GHSA-4mgv-m5cm-f9h7-vulnerable.yaml:25:9: Action 'hashicorp/vault-action@v2.1.0' has a known high severity vulnerability (GHSA-4mgv-m5cm-f9h7): Vault GitHub Action did not correctly mask multi-line secrets in output. Upgrade to version 2.2.0 or later. See: https://github.com/advisories/GHSA-4mgv-m5cm-f9h7 [known-vulnerable-actions]
-```
-
-### Analysis
-
-| Expected | Detected | Rule |
-|----------|----------|------|
-| Multi-line secrets not masked | Yes | known-vulnerable-actions |
-
-sisakulint detected this vulnerability through the advisory database. While direct static analysis cannot detect this issue, matching against the known vulnerability database allows warning about the use of this specific version.
-
-### Current Rule Coverage
-
-- **KnownVulnerableActionsRule**: Detection via advisory database ✅
-- **CommitShaRule**: Recommends SHA pinning (general best practice) ✅
-
-## Mitigation Recommendations
-
-### Immediate Actions
-
-1. **Upgrade to Patched Version**
-   ```yaml
-   # Update vault-action reference
-   - uses: hashicorp/vault-action@v2.2.0  # or later
-   ```
-
-2. **Audit Historical Logs**
-   ```bash
-   # List workflow runs that used vulnerable versions
-   gh run list --workflow=deploy.yml --limit=100
-   ```
-   - Review logs from runs using versions < 2.2.0
-   - Check if multi-line secrets were retrieved
-   - Verify if logs were accessed by unauthorized users
-
-3. **Rotate Exposed Secrets**
-   - **Private Keys**: Generate new key pairs, update certificates
-   - **API Keys**: Regenerate through provider interface
-   - **Certificates**: Reissue from certificate authority
-   - **Configuration Secrets**: Update in Vault and dependent systems
-
-4. **Review Access Logs**
-   - Check Vault audit logs for unauthorized access
-   - Review GitHub repository access logs
-   - Monitor for suspicious activity using potentially compromised credentials
-
-### Long-term Hardening
-
-1. **Pin Actions by Commit SHA**
-   ```yaml
-   # Pin to specific commit for v2.2.0
-   - uses: hashicorp/vault-action@3526e1be65cf8faf42d6088bc5da8bff596c718a
-   ```
-
-2. **Implement Secret Rotation**
-   - Automate regular secret rotation in Vault
-   - Use dynamic secrets where possible
-   - Set short TTLs for sensitive credentials
-
-3. **Minimize Secret Exposure**
-   ```yaml
-   # Only retrieve secrets in steps that need them
-   - name: Deploy Application
-     env:
-       PRIVATE_KEY: ${{ steps.vault.outputs.PRIVATE_KEY }}
-     run: |
-       # Use secret only in this step
-   ```
-
-4. **Use File-Based Secrets** (when appropriate)
-   ```yaml
-   - name: Write Secret to File
-     run: |
-       echo "$PRIVATE_KEY" > /tmp/key.pem
-       chmod 600 /tmp/key.pem
-     env:
-       PRIVATE_KEY: ${{ steps.vault.outputs.PRIVATE_KEY }}
-
-   - name: Use Secret File
-     run: |
-       ssh -i /tmp/key.pem user@host
-
-   - name: Cleanup
-     if: always()
-     run: rm -f /tmp/key.pem
-   ```
-
-5. **Automated Dependency Updates**
-   ```yaml
-   # .github/dependabot.yml
-   version: 2
-   updates:
-     - package-ecosystem: "github-actions"
-       directory: "/"
-       schedule:
-         interval: "weekly"
-   ```
-
-## Risk Assessment
-
-### CVSS v4 Metrics
-- **Attack Vector**: Network (remote access to logs)
-- **Attack Complexity**: Low (simply view logs)
-- **Privileges Required**: None (for public repos)
-- **User Interaction**: None
-- **Confidentiality Impact**: High (full secret exposure)
-
-### Likelihood
-- **High**: Trivial to exploit (read public logs)
-- **Persistent**: Historical logs remain accessible
-- **Widespread**: Affects all workflows using multi-line secrets
-
-### Impact
-- **Complete Secret Compromise**: Private keys, certificates fully exposed
-- **System Access**: SSH keys enable unauthorized server access
-- **Man-in-the-Middle**: Exposed certificates enable MITM attacks
-- **Persistent Access**: Long-lived credentials remain valid until rotated
-
-## Technical Details
-
-### GitHub Actions Masking Mechanism
-
-GitHub Actions uses `::add-mask::` to register secrets:
-```
-::add-mask::secret_value
-```
-
-**Vulnerable Implementation** (< 2.2.0):
-```javascript
-// Only registers the entire multi-line string as one mask
-core.setSecret(multiLineSecret);
-// Result: Only the complete string is masked, not individual lines
-```
-
-**Fixed Implementation** (>= 2.2.0):
-```javascript
-// Splits multi-line secrets and registers each line
-const lines = multiLineSecret.split('\n');
-lines.forEach(line => {
-  if (line.trim()) {
-    core.setSecret(line);
-  }
-});
-// Result: Each line is individually masked
-```
-
-### Why This Matters
-
-GitHub's masking looks for exact matches. If only the complete multi-line string is registered, partial matches (individual lines) won't be caught.
-
-## References
-
-### GitHub Links
-- GitHub Advisory: https://github.com/advisories/GHSA-4mgv-m5cm-f9h7
-- Repository: https://github.com/hashicorp/vault-action
-- Patch Commit: https://github.com/hashicorp/vault-action/commit/3526e1be65cf8faf42d6088bc5da8bff596c718a
-- Issue #205: https://github.com/hashicorp/vault-action/issues/205
-- Pull Request #208: https://github.com/hashicorp/vault-action/pull/208
-- Changelog: https://github.com/hashicorp/vault-action/blob/master/CHANGELOG.md
-
-### External References
-- CVE-2021-32074: https://nvd.nist.gov/vuln/detail/CVE-2021-32074
-- CWE-532: Insertion of Sensitive Information into Log File
-- HashiCorp Security Advisory: https://discuss.hashicorp.com/t/hcsec-2021-13-vault-github-action-did-not-correctly-mask-multi-line-secrets-in-output/24128
-- HCSEC-2021-13
-
-### Credits
-- Analysts: @tdunlap607, @Gentoli
-
-## Timeline
-
-- **Discovered**: 2021
-- **CVE Assigned**: CVE-2021-32074
-- **Disclosed**: 2021 (HCSEC-2021-13)
-- **Patched**: Version 2.2.0 (commit 3526e1b)
-- **Public Advisory**: 2021
-
-## Lessons Learned
-
-1. **Multi-Line Secrets are Common**: Private keys, certificates often span multiple lines
-2. **Masking Must Handle All Formats**: Secret masking must account for multi-line content
-3. **Test Edge Cases**: Security features must be tested with realistic secret formats
-4. **Line-by-Line Registration**: Multi-line secrets should be split and masked individually
-5. **Default Assume Compromise**: When in doubt, rotate potentially exposed credentials
-
-## Similar Vulnerabilities
-
-Multi-line secret masking issues have affected multiple GitHub Actions:
-- Pattern: Actions that retrieve and output multi-line secrets
-- Common in: Vault, secrets management, certificate handling actions
-- Best practice: Always split and mask multi-line content line-by-line
+- [Primary advisory](https://github.com/advisories/GHSA-4mgv-m5cm-f9h7)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretinlog.go)
+- [Released unmasked-secret-exposure implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unmaskedsecretexposure.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

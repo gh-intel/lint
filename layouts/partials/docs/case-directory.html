@@ -1,0 +1,35 @@
+{{- $page := . -}}
+{{- $selected := "all" -}}
+{{- if eq .Path "/docs/ghsl" -}}{{- $selected = "ghsl" -}}{{- else if eq .Path "/docs/advisory" -}}{{- $selected = "advisory" -}}{{- else if eq .Path "/docs/goat" -}}{{- $selected = "goat" -}}{{- end -}}
+<section class="docs-directory docs-case-directory" id="case-explorer" aria-label="Case explorer">
+  <div class="docs-directory-heading"><div><span class="docs-section-label">Browse the evidence</span><h2>Case explorer</h2></div><span class="docs-directory-count" data-case-count>{{ if eq $selected "all" }}71 cases{{ else }}{{ with .Site.GetPage (printf "docs/%s" $selected) }}{{ len .RegularPages }} cases{{ end }}{{ end }}</span></div>
+  <div class="docs-directory-controls">
+    <label class="docs-filter-field"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg><span class="docs-visually-hidden">Filter case studies</span><input type="search" data-case-filter placeholder="Filter by project, mechanism, or advisory ID…" aria-label="Filter case studies"></label>
+    {{ if eq $selected "all" }}<div class="docs-filter-tabs" aria-label="Case collection"><button type="button" data-case-collection="all" aria-pressed="true">All cases</button><button type="button" data-case-collection="ghsl" aria-pressed="false">Security Lab</button><button type="button" data-case-collection="advisory" aria-pressed="false">Advisories</button><button type="button" data-case-collection="goat" aria-pressed="false">GOAT</button></div>{{ end }}
+  </div>
+  <div class="docs-case-grid">
+    {{- range (slice "ghsl" "advisory" "goat") -}}
+      {{- $collection := . -}}
+      {{- if or (eq $selected "all") (eq $selected $collection) -}}
+        {{- with $page.Site.GetPage (printf "docs/%s" $collection) -}}
+          {{- range .RegularPages -}}
+            {{- $id := .File.ContentBaseName -}}
+            {{- $summary := "Read the mechanism, the measured example, and the scope of its remediation." -}}
+            {{- with findRE `(?s)<p>.*?</p>` .Content 1 -}}{{- $summary = index . 0 | plainify | htmlUnescape | truncate 185 -}}{{- end -}}
+            {{- $status := "Training scenario" -}}
+            {{- if ne $collection "goat" -}}
+              {{- $status = "Documented example" -}}
+              {{- range (index hugo.Data "case-example-results").cases -}}{{- if eq .id $id -}}{{- $status = cond (eq .status "reproduced") "Reproduced example" "Illustrative fragment" -}}{{- end -}}{{- end -}}
+            {{- end -}}
+            <a class="docs-case-card" href="{{ .RelPermalink }}" data-case-card data-case-collection="{{ $collection }}" data-case-search="{{ printf "%s %s %s %s" $id .Title $summary $collection | lower }}">
+              <div class="docs-case-card-top"><span class="docs-case-collection" data-collection="{{ $collection }}">{{ if eq $collection "ghsl" }}Security Lab{{ else if eq $collection "advisory" }}Security advisory{{ else }}GOAT{{ end }}</span><span class="docs-card-arrow" aria-hidden="true">→</span></div>
+              <h3>{{ .Title }}</h3><p>{{ $summary }}</p><div class="docs-case-card-bottom"><code>{{ $id }}</code><span>{{ default $status .Params.caseExampleLabel }}</span></div>
+            </a>
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  </div>
+  <div class="docs-directory-more"><button type="button" class="docs-load-more" data-case-more hidden>Show more cases <span aria-hidden="true">↓</span></button></div>
+  <p class="docs-filter-empty" data-case-empty hidden>No cases match this filter. Try an advisory ID, a project, or a shorter phrase.</p>
+</section>

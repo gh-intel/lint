@@ -1,32 +1,38 @@
 ---
-title: "GHSA-7f32-hm4h-w77q"
+title: "GitHub Slug Action: legacy runner commands"
 weight: 11
 ---
 
-# GHSA-7f32-hm4h-w77q
+# GHSA-7f32-hm4h-w77q: GitHub Slug Action: legacy runner commands
 
-## Summary
-| Field | Value |
-|-------|-------|
-| CVE | N/A |
-| Affected Action | rlespinasse/github-slug-action |
-| Severity | Moderate |
-| Vulnerability Type | Environment Variable Injection (Deprecated Command) |
-| Published | 2022-10-19 |
+## Advisory
 
-## Vulnerability Description
+Older github-slug-action releases wrote set-env runner commands to stdout. The fixed releases changed to environment files. Use of a deprecated command and attacker-controlled data reaching an enabled unsafe command are separate findings in the current linter.
 
-The rlespinasse/github-slug-action used the deprecated `::set-env::` workflow command to set environment variables. This command was deprecated by GitHub in October 2020 due to security vulnerabilities that allow environment variable injection attacks.
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-7f32-hm4h-w77q) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
 
-The `::set-env` command is vulnerable because:
-1. It doesn't properly handle newline characters in values
-2. Attackers can inject additional environment variables by including newlines in their input
-3. It can lead to code injection in subsequent steps that use the poisoned environment
+| Field | Advisory record |
+|---|---|
+| CVE | Not assigned in the record |
+| Advisory severity | medium |
+| Database publication | 2024-02-03 |
 
-GitHub deprecated this command in favor of writing to the `$GITHUB_ENV` file, which requires explicit newline handling and is more secure.
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `rlespinasse/github-slug-action` | `<= 1.1.0` | `1.1.1` |
+| `rlespinasse/github-slug-action` | `>= 2.0.0, <= 2.1.0` | `2.1.1` |
 
-## Vulnerable Pattern
+## How the vulnerability works
 
+The old runner-command protocol multiplexed log text and control messages on stdout. A producer that emitted environment-changing commands created a control channel whose handling differed from ordinary logging. This explains why replacing a deprecated API and preventing an attacker from injecting control syntax are related but distinct tasks.
+
+Use a maintained action version and the runner's environment files. Writing a single-line key/value record still requires rejecting embedded newlines when the value is untrusted; changing the transport alone does not validate its record format. In sisakulint, maintenance findings from `deprecated-commands` should not be described as security findings from `unsecure-commands`.
+
+## Documentation example
+
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+
+<!-- sisakulint-case-example:start -->
 ```yaml
 on:
   pull_request_target:
@@ -40,94 +46,55 @@ jobs:
           echo "::set-env name=BRANCH_NAME::${{ github.event.pull_request.head.ref }}"
           echo "::set-env name=PR_TITLE::${{ github.event.pull_request.title }}"
 ```
+<!-- sisakulint-case-example:end -->
 
-**Attack Vector**: An attacker creates a PR with a branch name or title containing newlines:
-```
-feature-branch
-MALICIOUS_VAR=injected_value
-PATH=/tmp/evil:$PATH
-```
+## Reproduced result with v0.4.2
 
-This injects additional environment variables that will be available in subsequent workflow steps, potentially allowing code execution via PATH hijacking or other environment-based attacks.
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
-## Safe Pattern
-
-```yaml
-on:
-  pull_request_target:
-
-jobs:
-  safe:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Set environment variable
-        env:
-          BRANCH_REF: ${{ github.event.pull_request.head.ref }}
-          PR_TITLE_VALUE: ${{ github.event.pull_request.title }}
-        run: |
-          # Sanitize by removing newlines
-          SAFE_BRANCH=$(echo "$BRANCH_REF" | tr -d '\n')
-          SAFE_TITLE=$(echo "$PR_TITLE_VALUE" | tr -d '\n')
-          echo "BRANCH_NAME=$SAFE_BRANCH" >> $GITHUB_ENV
-          echo "PR_TITLE=$SAFE_TITLE" >> $GITHUB_ENV
+```sh
+sisakulint --root example-root --format json
 ```
 
-**Mitigation**:
-1. Never use the deprecated `::set-env::` command
-2. Use `$GITHUB_ENV` file for setting environment variables
-3. Sanitize untrusted input by removing newlines with `tr -d '\n'`
-4. Pass untrusted contexts through environment variables before processing
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [code-injection]({{< ref "docs/rules/code-injection.md" >}}) · `controlled` | conditional | critical | 11:46, 10:49 |
+| [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · `token-write` | conditional | high | 6:5 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 6:5 |
 
-## sisakulint Detection Result
+Exit code: **2**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-```
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:9:3: dangerous trigger (critical): workflow uses privileged trigger(s) [pull_request_target] without any security mitigations. These triggers grant write access and secrets access to potentially untrusted code. Add at least one mitigation: restrict permissions (permissions: read-all or permissions: {}), use environment protection, add label conditions, or check github.actor. See https://gh-intel.github.io/lint/docs/rules/dangeroustriggersrulecritical/ [dangerous-triggers-critical]
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:17:16: checking out untrusted code from pull request in workflow with privileged trigger 'pull_request_target' (line 9). This allows potentially malicious code from external contributors to execute with access to repository secrets. Use 'pull_request' trigger instead, or avoid checking out PR code when using 'pull_request_target'. See https://gh-intel.github.io/lint/docs/rules/untrustedcheckout/ for more details [untrusted-checkout]
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:22:14: workflow command "set-env" was deprecated. You should use `echo "{name}={value}" >> $GITHUB_ENV` reference: https://gh-intel.github.io/lint/docs/rules/deprecatedcommandsrule/ [deprecated-commands]
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:22:14: workflow command "set-env" was deprecated. You should use `echo "{name}={value}" >> $GITHUB_ENV` reference: https://gh-intel.github.io/lint/docs/rules/deprecatedcommandsrule/ [deprecated-commands]
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:23:48: code injection (critical): "github.event.pull_request.head.ref" is potentially untrusted and used in a workflow with privileged triggers. Avoid using it directly in inline scripts. Instead, pass it through an environment variable. See https://gh-intel.github.io/lint/docs/rules/codeinjectioncritical/ [code-injection-critical]
-script/actions/advisory/GHSA-7f32-hm4h-w77q-vulnerable.yaml:24:45: code injection (critical): "github.event.pull_request.title" is potentially untrusted and used in a workflow with privileged triggers. Avoid using it directly in inline scripts. Instead, pass it through an environment variable. See https://gh-intel.github.io/lint/docs/rules/codeinjectioncritical/ [code-injection-critical]
-```
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-### Analysis
+- `{"all":[{"eq":true,"query":{"kind":"repo.default-token-write"}},{"eq":true,"query":{"input_path":".github/workflows/example.yml","kind":"repo.pull-request-target-allowed"}}]}`
+- `{"eq":true,"query":{"input_path":".github/workflows/example.yml","kind":"repo.pull-request-target-allowed"}}`
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | DeprecatedCommandsRule | Yes - Perfect match |
-| Yes | CodeInjectionCriticalRule | Yes |
-| Yes | UntrustedCheckoutRule | Yes |
+### Quality results
 
-**Detection Mechanism**:
-- `DeprecatedCommandsRule` detects usage of deprecated `::set-env::` command (2 instances detected)
-- `CodeInjectionCriticalRule` detects unsafe usage of untrusted inputs in the deprecated command
-- `UntrustedCheckoutRule` detects unsafe checkout in privileged context
-- Provides correct remediation: use `echo "{name}={value}" >> $GITHUB_ENV`
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [deprecated-commands]({{< ref "docs/rules/deprecated-commands.md" >}}) · `disabled-command` | confirmed | 10:19, 11:19 |
 
-sisakulint detects deprecated GitHub Actions workflow commands including:
-- `::set-env::` (detected in this workflow)
-- `::add-path::`
-- `::set-output::`
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-These commands were deprecated due to security vulnerabilities and should be replaced with their modern equivalents.
+## Relationship to the advisory
 
-## Additional Context
+[deprecated-commands]({{< ref "docs/rules/deprecated-commands.md" >}}), [unsecure-commands]({{< ref "docs/rules/unsecure-commands.md" >}}) distinguish maintenance problems from attacker-controlled runner commands. The example’s direct expressions are also analyzed independently; they do not establish the behavior of an unread external action.
 
-This vulnerability is particularly dangerous because:
-1. The deprecated command is still functional (not removed, just deprecated)
-2. Many existing workflows and actions still use it
-3. It's easily overlooked during security reviews
-4. The attack surface is broad - any untrusted input can be exploited
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-The modern approach using `$GITHUB_ENV` requires explicit handling of multi-line values using heredoc syntax, making injection more difficult:
-```bash
-echo "VAR_NAME<<EOF" >> $GITHUB_ENV
-echo "$VALUE" >> $GITHUB_ENV
-echo "EOF" >> $GITHUB_ENV
-```
+## Remediation
 
-## References
-- [GitHub Advisory](https://github.com/advisories/GHSA-7f32-hm4h-w77q)
-- [rlespinasse/github-slug-action Security Advisory](https://github.com/rlespinasse/github-slug-action/security/advisories/GHSA-7f32-hm4h-w77q)
-- [Related Advisory GHSA-mfwh-5m23-j46w](https://github.com/advisories/GHSA-mfwh-5m23-j46w)
-- [GitHub Blog: Deprecating set-env and add-path](https://github.blog/changelog/2020-10-01-github-actions-deprecating-set-env-and-add-path-commands/)
-- [sisakulint: DeprecatedCommandsRule]({{< ref "../rules/deprecatedcommandsrule.md" >}})
+Upgrade the action. When reviewing a workflow, distinguish the quality warning for deprecated commands from the security rule that requires attacker-controlled output and ACTIONS_ALLOW_UNSECURE_COMMANDS.
+
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
+
+## Sources and reproducibility
+
+- [Primary advisory](https://github.com/advisories/GHSA-7f32-hm4h-w77q)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released deprecated-commands implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatedcommands.go)
+- [Released unsecure-commands implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsecurecommands.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

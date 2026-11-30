@@ -1,0 +1,66 @@
+{{- $records := slice -}}
+{{- $ruleByID := newScratch -}}
+{{- $categoryByID := newScratch -}}
+{{- $aliasesByID := newScratch -}}
+{{- range hugo.Data.rules.security -}}{{- $ruleByID.Set .id (merge . (dict "kind" "security")) -}}{{- end -}}
+{{- range hugo.Data.rules.quality -}}{{- $ruleByID.Set .id (merge . (dict "kind" "quality")) -}}{{- end -}}
+{{- range hugo.Data.rule_categories -}}
+  {{- $title := .title -}}
+  {{- range .rules -}}{{- $categoryByID.Set . $title -}}{{- end -}}
+{{- end -}}
+{{- range where site.RegularPages "Params.bookHidden" true -}}
+  {{- $alias := .File.ContentBaseName -}}
+  {{- range findRE `docs/rules/[A-Za-z0-9-]+\.md` .RawContent -}}
+    {{- $id := strings.TrimSuffix ".md" (strings.TrimPrefix "docs/rules/" .) -}}
+    {{- if $ruleByID.Get $id -}}
+      {{- $aliases := default (slice) ($aliasesByID.Get $id) -}}
+      {{- $aliasesByID.Set $id ($aliases | append $alias | uniq) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $priorities := dict "getting-started" 100 "architecture" 90 "rules" 80 "ci-integration" 70 "configuration" 60 "case-studies" 50 "coverage" 40 "cli" 30 -}}
+{{- range where site.Pages "Section" "docs" -}}
+  {{- if and .File (not .Params.bookHidden) -}}
+    {{- $page := . -}}
+    {{- $id := .File.ContentBaseName -}}
+    {{- if eq $id "_index" -}}{{- $id = path.Base .File.Dir -}}{{- end -}}
+    {{- $rule := $ruleByID.Get $id -}}
+    {{- $type := "Guide" -}}
+    {{- $category := "" -}}
+    {{- $kind := "" -}}
+    {{- $severity := "" -}}
+    {{- $summary := .Description | default (.Summary | plainify | htmlUnescape) -}}
+    {{- $title := partial "docs/title.html" . -}}
+    {{- if $rule -}}
+      {{- $type = "Rule" -}}
+      {{- $kind = $rule.kind -}}
+      {{- $category = $categoryByID.Get $id -}}
+      {{- $severity = default "" $rule.severity -}}
+      {{- $summary = $rule.summary -}}
+      {{- $title = (partial "docs/page-meta.html" .).title -}}
+    {{- else if strings.HasPrefix .File.Path "docs/advisory/" -}}
+      {{- $type = "Case study" -}}{{- $category = "GHSA" -}}
+    {{- else if strings.HasPrefix .File.Path "docs/ghsl/" -}}
+      {{- $type = "Case study" -}}{{- $category = "GHSL" -}}
+    {{- else if strings.HasPrefix .File.Path "docs/goat/" -}}
+      {{- $type = "Case study" -}}{{- $category = "GOAT" -}}
+    {{- else if strings.HasPrefix .File.Path "docs/blog/" -}}
+      {{- $type = "Study" -}}{{- $category = "Research" -}}
+    {{- else if strings.HasPrefix .File.Path "docs/author/" -}}
+      {{- $type = "Project" -}}{{- $category = "Authors" -}}
+    {{- else if strings.HasPrefix .File.Path "docs/legal/" -}}
+      {{- $type = "Project" -}}{{- $category = "Legal" -}}
+    {{- end -}}
+    {{- $headings := slice -}}
+    {{- range findRE `<a href="#[^"]+">.*?</a>` .TableOfContents -}}
+      {{- $anchor := replaceRE `<a href="#([^"]+)">.*` "$1" . -}}
+      {{- $label := . | plainify | htmlUnescape -}}
+      {{- $headings = $headings | append (dict "id" $anchor "title" $label) -}}
+    {{- end -}}
+    {{- $plain := .Plain | htmlUnescape | replaceRE `\s+` " " -}}
+    {{- $searchText := printf "%s %s" $plain (delimit (apply $headings "index" "." "title") " ") -}}
+    {{- $record := dict "id" $id "title" $title "url" .RelPermalink "type" $type "category" $category "kind" $kind "severity" $severity "summary" (truncate 280 "" $summary | htmlUnescape) "text" $searchText "headings" $headings "aliases" (default (slice) ($aliasesByID.Get $id)) "priority" (default 0 (index $priorities $id)) -}}
+    {{- $records = $records | append $record -}}
+  {{- end -}}
+{{- end -}}
+{{- dict "version" 1 "records" $records | jsonify -}}

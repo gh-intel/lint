@@ -1,4 +1,4 @@
-module github.com/sisaku-security/lint
+module github.com/gh-intel/lint
 
 go 1.23.0
 

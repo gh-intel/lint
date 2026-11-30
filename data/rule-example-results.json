@@ -1,0 +1,2690 @@
+{
+  "schema": "sisakulint/docs-rule-examples/v1",
+  "engine_version": "v0.4.2",
+  "engine_commit": "3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8",
+  "source_repository": "https://github.com/gh-intel/sisakulint",
+  "rules": [
+    {
+      "rule": "action-list",
+      "page": "content/docs/rules/action-list.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "unlisted.yml",
+          "workflow_sha256": "668bef6f509a7ce41419248848c8c38a93c89a49b3fa494ed30de2818006f362",
+          "facts": "actions/rules/examples/true-positive/action-list/unlisted.facts.json",
+          "facts_sha256": "c3d49aa2ee78229f5321626af169bfadd4f7dec2f52701e8a17f4f4e3244cf5b",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "unlisted.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "eq": [
+                    "actions/checkout@*",
+                    "actions/setup-go@*"
+                  ],
+                  "query": {
+                    "kind": "repo.action-list"
+                  }
+                },
+                "kind": "action-list.unlisted",
+                "severity": "high",
+                "count": 2
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "unlisted.yml",
+          "workflow_sha256": "d2c4ac3d616b5a02e0c03f4b3552c4fe35076cb9b8d271146e888e851668a309",
+          "facts": "actions/rules/examples/true-negative/action-list/unlisted.facts.json",
+          "facts_sha256": "31304a803c41e58bf10789561248af94c78d6cc5d0e7e8b5446d262fecde9551",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unlisted.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "page": "content/docs/rules/ai-action-excessive-tools.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "run-code.yml",
+          "workflow_sha256": "0d5b9291da192b13d05d23217f64c9d889f35378d90825cebf9c62d448aa74bf",
+          "facts": "actions/rules/examples/true-positive/ai-action-excessive-tools/run-code.facts.json",
+          "facts_sha256": "823301dffd3c087e4c1ad319cdc760ae7fe253ab1bff418969aadb25618b4f95",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "run-code.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "ai-action-excessive-tools.run-code",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "run-code.yml",
+          "workflow_sha256": "490336e7a3745ed7b44b380d13d85f30ac3cb22ea6cf06a4f4790884a67b4458",
+          "facts": "actions/rules/examples/true-negative/ai-action-excessive-tools/run-code.facts.json",
+          "facts_sha256": "823301dffd3c087e4c1ad319cdc760ae7fe253ab1bff418969aadb25618b4f95",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "run-code.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "ai-action-execution-order",
+      "page": "content/docs/rules/ai-action-execution-order.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "edited-code.yml",
+          "workflow_sha256": "62b7e7e35bcfadeafe15e8e39704f8462e64ab4cfaa8e9a36505c857d48c8210",
+          "facts": "actions/rules/examples/true-positive/ai-action-execution-order/edited-code.facts.json",
+          "facts_sha256": "4408b66bec4a7c169f860640e4b1ea1b309429ac7eb0889c09062a36ac4a6ad6",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "edited-code.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "ai-action-execution-order.edited-code",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "edited-code.yml",
+          "workflow_sha256": "3001f83ccf56f6a6cc0ca42e8c58f6fb89eccb5fef5775575e585efc25995a3a",
+          "facts": "actions/rules/examples/true-negative/ai-action-execution-order/edited-code.facts.json",
+          "facts_sha256": "4408b66bec4a7c169f860640e4b1ea1b309429ac7eb0889c09062a36ac4a6ad6",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "edited-code.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "ai-action-prompt-injection",
+      "page": "content/docs/rules/ai-action-prompt-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "prompt.yml",
+          "workflow_sha256": "4d386d692f69d122c3297902ddf58c448f235efc2aa3ea1b45649578ff516979",
+          "facts": "actions/rules/examples/true-positive/ai-action-prompt-injection/prompt.facts.json",
+          "facts_sha256": "224ccf6a0698c47ec9b8e60a23fda5f804a51ab5569094621f4c6492327b98f0",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "prompt.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "ai-action-prompt-injection.prompt",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "prompt.yml",
+          "workflow_sha256": "bfe01872c132674e0219fc35f618b534ef60e37eb4417aadb987996688f9a978",
+          "facts": "actions/rules/examples/true-negative/ai-action-prompt-injection/prompt.facts.json",
+          "facts_sha256": "224ccf6a0698c47ec9b8e60a23fda5f804a51ab5569094621f4c6492327b98f0",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "prompt.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "page": "content/docs/rules/ai-action-unrestricted-trigger.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "any-user.yml",
+          "workflow_sha256": "42abaa4c5fa3161697716da70df3d6dd82b9174f7289168d7db9a7a2228ca66d",
+          "facts": "actions/rules/examples/true-positive/ai-action-unrestricted-trigger/any-user.facts.json",
+          "facts_sha256": "3f6d91d6e6bbee96ecb186cd9c81f20e1135d329c7b6b7dba7efb2ccf7325267",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "any-user.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "ai-action-unrestricted-trigger.any-user",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "any-user.yml",
+          "workflow_sha256": "cfdf2fb195b0fc68eef7edd9e798678d8198d3b9669c2c3638cfe767c80245e2",
+          "facts": "actions/rules/examples/true-negative/ai-action-unrestricted-trigger/any-user.facts.json",
+          "facts_sha256": "dff972cdbda90d67cda355bbfee1fd16d49bedfbe3096c781818479490889af2",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "any-user.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "ai-action-unsafe-sandbox",
+      "page": "content/docs/rules/ai-action-unsafe-sandbox.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "commands.yml",
+          "workflow_sha256": "2093defc1b90d09941df95b9d5b75d093b53561b3541c3c9fc71d40f9055e2d6",
+          "facts": "actions/rules/examples/true-positive/ai-action-unsafe-sandbox/commands.facts.json",
+          "facts_sha256": "8f3d5e717dded363c896d5162b392b2eeeb4c25fda75635e45ced183def7b766",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "commands.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "ai-action-unsafe-sandbox.commands",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "commands.yml",
+          "workflow_sha256": "6237cab7530e240aeeb95323db05649fd48f95db19f4b0e6f1b1f959007ca532",
+          "facts": "actions/rules/examples/true-negative/ai-action-unsafe-sandbox/commands.facts.json",
+          "facts_sha256": "8f3d5e717dded363c896d5162b392b2eeeb4c25fda75635e45ced183def7b766",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "commands.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "argument-injection",
+      "page": "content/docs/rules/argument-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "option.yml",
+          "workflow_sha256": "f180866c5ef3ba840d4ea9adeaab220d76043facf902ee30e895b7b821c863a6",
+          "facts": "actions/rules/examples/true-positive/argument-injection/option.facts.json",
+          "facts_sha256": "cb614e5d14c8c7127a50a0ac89e64ce4faba7e7cd3b38dc9891476c701a11d5d",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "option.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "input_path": "option.yml",
+                    "kind": "repo.pull-request-target-allowed"
+                  }
+                },
+                "kind": "argument-injection.option",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "option.yml",
+          "workflow_sha256": "651f0cb5b9620ce0c5f85df819efa3e697d9feeef9c0120b792b8cf083cbd13b",
+          "facts": "actions/rules/examples/true-negative/argument-injection/option.facts.json",
+          "facts_sha256": "cb614e5d14c8c7127a50a0ac89e64ce4faba7e7cd3b38dc9891476c701a11d5d",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "option.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "artifact-poisoning",
+      "page": "content/docs/rules/artifact-poisoning.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "executed.yml",
+          "workflow_sha256": "d0fd906567892da6abce54cbabd9af25adbf396374ab97cc687812dd229186cc",
+          "facts": "actions/rules/examples/true-positive/artifact-poisoning/executed.facts.json",
+          "facts_sha256": "dc03ce936b1c3095a0b5ac2a006a0a59234b4dc2e5f331f8878f2485fd03a0d5",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "executed.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "artifact-poisoning.executed",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "executed.yml",
+          "workflow_sha256": "8dd0ff6f701abc0801b5cd41668c0d4cea2bc1165616da022b169867e9863f84",
+          "facts": "actions/rules/examples/true-negative/artifact-poisoning/executed.facts.json",
+          "facts_sha256": "dc03ce936b1c3095a0b5ac2a006a0a59234b4dc2e5f331f8878f2485fd03a0d5",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "executed.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "artipacked",
+      "page": "content/docs/rules/artipacked.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "github-token.yml",
+          "workflow_sha256": "32e327e9a73ccf7d209a48636065ac29d71f07cb5e3838ac801d04ed5d4373f8",
+          "facts": "actions/rules/examples/true-positive/artipacked/github-token.facts.json",
+          "facts_sha256": "830f87f7cb7f82e10cc4fd369294785a38f22e70f793a365e06ea9cec6b92980",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "github-token.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "artipacked.github-token",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "github-token.yml",
+          "workflow_sha256": "80a5802e1487a2453f8131c3cf4c1c7c93a919abe910f8f41f4ae80df6252345",
+          "facts": "actions/rules/examples/true-negative/artipacked/github-token.facts.json",
+          "facts_sha256": "830f87f7cb7f82e10cc4fd369294785a38f22e70f793a365e06ea9cec6b92980",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "github-token.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "bot-conditions",
+      "page": "content/docs/rules/bot-conditions.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "dependabot.yml",
+          "workflow_sha256": "a14c9dce94a11b16483ea1649e816e62c46a203e33f6a40dc12b8538efad1e1b",
+          "facts": "actions/rules/examples/true-positive/bot-conditions/dependabot.facts.json",
+          "facts_sha256": "2c49997e314a8db58ae14f4cfe1c048bd01e3674b9ceffc0f56e74118fc513a3",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "dependabot.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "input_path": "dependabot.yml",
+                    "kind": "repo.pull-request-target-allowed"
+                  }
+                },
+                "kind": "bot-conditions.dependabot",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "dependabot.yml",
+          "workflow_sha256": "80ae9129f71eb763be3cda1227dcb349072fc954e8ca6d151056d5173d5ef049",
+          "facts": "actions/rules/examples/true-negative/bot-conditions/dependabot.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "dependabot.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "cache-poisoning",
+      "page": "content/docs/rules/cache-poisoning.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "saved-checkout.yml",
+          "workflow_sha256": "9a1770c6cc597f3438211a9a1ca99e599407608fef6029d8a7dfa3f4c6ce2655",
+          "facts": "actions/rules/examples/true-positive/cache-poisoning/saved-checkout.facts.json",
+          "facts_sha256": "2ac8c28911e02c194f839482f84cbb9840afae7faac729f0e40285407d50a919",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "saved-checkout.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "cache-poisoning.saved-checkout",
+                "severity": "high",
+                "count": 1
+              },
+              {
+                "certainty": "confirmed",
+                "kind": "cache-poisoning.writable-job",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "saved-checkout.yml",
+          "workflow_sha256": "1cee7a42b21c63cbc2ab943146321ec0d881353fb8c3c3a42bd382dfde14a6a0",
+          "facts": "actions/rules/examples/true-negative/cache-poisoning/saved-checkout.facts.json",
+          "facts_sha256": "2ac8c28911e02c194f839482f84cbb9840afae7faac729f0e40285407d50a919",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "saved-checkout.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "code-injection",
+      "page": "content/docs/rules/code-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "c303f20335719920acd9007dd202ee22b50cc98383cddee4a6ef1e532f233d48",
+          "facts": "actions/rules/examples/true-positive/code-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "code-injection.controlled",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "28e98d8767cbd6614a62c2c1c855c15296f97ce7a5fe1a949439641e20c441de",
+          "facts": "actions/rules/examples/true-negative/code-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "commit-sha",
+      "page": "content/docs/rules/commit-sha.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "unpinned.yml",
+          "workflow_sha256": "ec4a2ded6ab96fdd5540a5d215ee8cb211cd7b776ea5327dce51e7d2c9f2e281",
+          "facts": "actions/rules/examples/true-positive/commit-sha/unpinned.facts.json",
+          "facts_sha256": "79316063707ea3b6a2b63977da693d6f3d863547cd9acf2dbc5036df2a0d15a5",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "unpinned.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "commit-sha.unpinned",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "unpinned.yml",
+          "workflow_sha256": "6aa7d3f1409071970fb6a0d4112a5ab7b50e290c283891cbb193b8fce5722883",
+          "facts": "actions/rules/examples/true-negative/commit-sha/unpinned.facts.json",
+          "facts_sha256": "5c98caa112bb38776c2deedb74658f2a3c6fe8cbd30ef65f13dcb5709d47a8d7",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unpinned.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "credentials",
+      "page": "content/docs/rules/credentials.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "configuration-variable.yml",
+          "workflow_sha256": "14e7c6cc5ebc34dc9d8e32b762aaae23562b0afd5caeb0235dd7b1c685a1a7de",
+          "facts": "actions/rules/examples/true-positive/credentials/configuration-variable.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "configuration-variable.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "credentials.configuration-variable",
+                "severity": "medium",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "configuration-variable.yml",
+          "workflow_sha256": "54689d9946cab88d3641323665880d869f31baa6d9c6629ebfdc3056dc2a7827",
+          "facts": "actions/rules/examples/true-negative/credentials/configuration-variable.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "configuration-variable.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "dangerous-triggers",
+      "page": "content/docs/rules/dangerous-triggers.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "token-write.yml",
+          "workflow_sha256": "85cdfe00b2fd420d0a928ab442e5cd9f4358251203a64d3c1bc7fbc4ff10d646",
+          "facts": "actions/rules/examples/true-positive/dangerous-triggers/token-write.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "token-write.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "dangerous-triggers.token-write",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "token-write.yml",
+          "workflow_sha256": "6a5de64f9bebf2b04e60dd9726425ea234650a6b73ba42b2e5cefd097f53886a",
+          "facts": "actions/rules/examples/true-negative/dangerous-triggers/token-write.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "token-write.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "envpath-injection",
+      "page": "content/docs/rules/envpath-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "234f134a0755dd0bb34e05a3bd0efbd83ba102c374c7400dd5e01073293a3b17",
+          "facts": "actions/rules/examples/true-positive/envpath-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "envpath-injection.controlled",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "64dd9d0265562f5f3881e3993f7c6b278352494690180d25bda08d5206d5d9f6",
+          "facts": "actions/rules/examples/true-negative/envpath-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "envvar-injection",
+      "page": "content/docs/rules/envvar-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "297b6f71fac1c874cf2d56ad4ec8f5e993df86047419ad5814dfd2bc83e4382f",
+          "facts": "actions/rules/examples/true-positive/envvar-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "envvar-injection.controlled",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "9a5d6c31994c8929fc34b246609dd21763530c5911c0051a3102901cc17ef2ef",
+          "facts": "actions/rules/examples/true-negative/envvar-injection/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "impostor-commit",
+      "page": "content/docs/rules/impostor-commit.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "fork-commit.yml",
+          "workflow_sha256": "c470c65b32c0cb95f57defd09765afb5b3a93cc145b5e7d250546f50184fb316",
+          "facts": "actions/rules/examples/true-positive/impostor-commit/fork-commit.facts.json",
+          "facts_sha256": "88be6f2b0439935fbd2b783d804639e040ec1298fb71c77ca1f2ef875a30e638",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "fork-commit.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "absent": true,
+                  "query": {
+                    "kind": "git.commit-ref",
+                    "repo": "actions/checkout",
+                    "sha": "70379aad1a8b40919ce8b382d3cd7d0315cde1d0"
+                  }
+                },
+                "kind": "impostor-commit.fork-commit",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "fork-commit.yml",
+          "workflow_sha256": "ec4a2ded6ab96fdd5540a5d215ee8cb211cd7b776ea5327dce51e7d2c9f2e281",
+          "facts": "actions/rules/examples/true-negative/impostor-commit/fork-commit.facts.json",
+          "facts_sha256": "4719b0631f1c77e173bf079d1307cb5a00900a275f03f758d2f75265f61fc540",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "fork-commit.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "known-vulnerable-actions",
+      "page": "content/docs/rules/known-vulnerable-actions.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "advisory-high.yml",
+          "workflow_sha256": "4f56efe38b358a560b1c84301eceb4ca1e0b6f26bbee383fe7b5fd35380be1c4",
+          "facts": "actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.facts.json",
+          "facts_sha256": "5cb0609b4a531288d8cd99995da3e36894041bb4d678cafe02e3804395758d67",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "advisory-high.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "known-vulnerable-actions.advisory-high",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "advisory-high.yml",
+          "workflow_sha256": "aca82f6a35eb611736e181cacb8ff3b31b43b3955180fa5a8002c4ac08731a36",
+          "facts": "actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.facts.json",
+          "facts_sha256": "fbebdc9900c6290ffcdcac6b4686964f024aa29e86699af52e51c59c9bf3b51c",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "advisory-high.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "output-clobbering",
+      "page": "content/docs/rules/output-clobbering.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "694c94d9fa8339820376614ab777964884e0a0d9d23bb6aacf3ecc78c200988e",
+          "facts": "actions/rules/examples/true-positive/output-clobbering/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "output-clobbering.controlled",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "fceae50fabceddbba2cfdf58806a608744352c8c5887b08078ab6f0bc2f36717",
+          "facts": "actions/rules/examples/true-negative/output-clobbering/controlled.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "permissions",
+      "page": "content/docs/rules/permissions.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "write-all.yml",
+          "workflow_sha256": "f9630535f2c7f79ee6a6dd2575dc412c6fa3551d4ba2b6a028e9f0392504653b",
+          "facts": "actions/rules/examples/true-positive/permissions/write-all.facts.json",
+          "facts_sha256": "55778f31da7a8e97816108699f6404c8a4ae7546d1daad60f61c6e3901feba89",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "write-all.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "permissions.write-all",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "write-all.yml",
+          "workflow_sha256": "6f4366dfd8dd9366f8dfc84fb329ce54f8a317c3933ffa7a146878fa709e62e0",
+          "facts": "actions/rules/examples/true-negative/permissions/write-all.facts.json",
+          "facts_sha256": "55778f31da7a8e97816108699f6404c8a4ae7546d1daad60f61c6e3901feba89",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "write-all.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "request-forgery",
+      "page": "content/docs/rules/request-forgery.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "credential-host.yml",
+          "workflow_sha256": "934d6d8565b56b34d21ab96b0aeb3b21f59af08ac57b54480fdf7dd873604853",
+          "facts": "actions/rules/examples/true-positive/request-forgery/credential-host.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "credential-host.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "request-forgery.credential-host",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "credential-host.yml",
+          "workflow_sha256": "f3c36617b0ef4f5fdb820aecb129d631b295d3dd8d5ea5a845f2f1e0ddd6ea9e",
+          "facts": "actions/rules/examples/true-negative/request-forgery/credential-host.facts.json",
+          "facts_sha256": "2ac59b5c72951c5e1381bab52407f0235a3d0c2f5dd87e6edb4ad3690cfcac1a",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "credential-host.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "secret-exfiltration",
+      "page": "content/docs/rules/secret-exfiltration.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "untrusted-destination.yml",
+          "workflow_sha256": "b2c83ef37e40aff12666ec3ef76cd28a37a6e425e0b534a0fe1d0aae6af2b90f",
+          "facts": "actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json",
+          "facts_sha256": "cb41579a1b55d69f68702fa07e608cc5f628416b397c4d17295493e20bb061f3",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "untrusted-destination.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": false,
+                  "query": {
+                    "destination": "www.virustotal.com",
+                    "kind": "request.destination-trusted",
+                    "secret": "API_KEY"
+                  }
+                },
+                "kind": "secret-exfiltration.untrusted-destination",
+                "severity": "medium",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "untrusted-destination.github.yml",
+          "workflow_sha256": "b6450d079982f9a9ca1057d835f884b83f93c82873a24e237265f02ebe7f94ac",
+          "facts": "actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "untrusted-destination.github.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "secret-exposure",
+      "page": "content/docs/rules/secret-exposure.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "all-secrets.yml",
+          "workflow_sha256": "f7d59244c761404f07ce914d4bb3023b6d98d7dc4e2857912aaec816101435c6",
+          "facts": "actions/rules/examples/true-positive/secret-exposure/all-secrets.facts.json",
+          "facts_sha256": "1e4c8e6905e833d8a8e357e51f96b992368acf302e5b437d2e07e3d088e1937c",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "all-secrets.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "input_path": "all-secrets.yml",
+                    "kind": "repo.pull-request-target-allowed"
+                  }
+                },
+                "kind": "secret-exposure.all-secrets",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "all-secrets.yml",
+          "workflow_sha256": "c8f13d26b67ee6f20e603826a68f12badfd0eeaea04554c442e4638cfb3efbfb",
+          "facts": "actions/rules/examples/true-negative/secret-exposure/all-secrets.facts.json",
+          "facts_sha256": "1e4c8e6905e833d8a8e357e51f96b992368acf302e5b437d2e07e3d088e1937c",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "all-secrets.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "secret-in-log",
+      "page": "content/docs/rules/secret-in-log.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "public.yml",
+          "workflow_sha256": "c21a1acfd6828317589553234d74dd682b7b6781b12e67aea6a5563e02403e35",
+          "facts": "actions/rules/examples/true-positive/secret-in-log/public.facts.json",
+          "facts_sha256": "97904003a73f78f308a9cc20817ac3b40f6f1fce230755e2c192bb990a0678aa",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "kind": "repo.public"
+                  }
+                },
+                "kind": "secret-in-log.public",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "public.yml",
+          "workflow_sha256": "b8817a58a64d91daef7f24349980e559bea7d8ffa732dbeed5c8115fd777f1af",
+          "facts": "actions/rules/examples/true-negative/secret-in-log/public.facts.json",
+          "facts_sha256": "8ad58a0a900c40f52fecc017b021835516bea3973027e1331a7e7440ada6b8f1",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "secrets-in-artifacts",
+      "page": "content/docs/rules/secrets-in-artifacts.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "lasting.yml",
+          "workflow_sha256": "ad920a70e59e93fae1b3908a0ffe67f76d7f77d6c05639c100c970806d14f324",
+          "facts": "actions/rules/examples/true-positive/secrets-in-artifacts/lasting.facts.json",
+          "facts_sha256": "65cd4cc6290e5e2d04547fee63c64eadd73627e39cc6efe00da2d5bd0b1a9ce1",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "lasting.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "secrets-in-artifacts.lasting",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "lasting.yml",
+          "workflow_sha256": "8d2d3f83a1d2d456c66c9eed2a8d1f1e27c1ef4d7dd5a5dbbdccb0814744d649",
+          "facts": "actions/rules/examples/true-negative/secrets-in-artifacts/lasting.facts.json",
+          "facts_sha256": "65cd4cc6290e5e2d04547fee63c64eadd73627e39cc6efe00da2d5bd0b1a9ce1",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "lasting.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "secrets-inherit",
+      "page": "content/docs/rules/secrets-inherit.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "remote.yml",
+          "workflow_sha256": "5a405e78ebfbc36446fef9d4490d53bbd19914b149c4321efedcaa1d84538293",
+          "facts": "actions/rules/examples/true-positive/secrets-inherit/remote.facts.json",
+          "facts_sha256": "295f6456277e22555c13bee8b1294d0b95987c3c5f7a532df6d94f1f826321cf",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "remote.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "secrets-inherit.remote",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "remote.yml",
+          "workflow_sha256": "03ae41f66421c42d2fbead77df06e09703439802a02e3c6b39b5a6ed14c34063",
+          "facts": "actions/rules/examples/true-negative/secrets-inherit/remote.facts.json",
+          "facts_sha256": "295f6456277e22555c13bee8b1294d0b95987c3c5f7a532df6d94f1f826321cf",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "remote.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "self-hosted-runner",
+      "page": "content/docs/rules/self-hosted-runner.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "public.yml",
+          "workflow_sha256": "64c37c5069ad9474c586781f6efa10ce8c1b3688afa048b3eee5cdd9daa263a7",
+          "facts": "actions/rules/examples/true-positive/self-hosted-runner/public.facts.json",
+          "facts_sha256": "aa1dc1db4e1bfc6282738af2f80e00ca66ed9c4a7c75d7a5619c92345e10dc33",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "all": [
+                    {
+                      "eq": true,
+                      "query": {
+                        "kind": "repo.public"
+                      }
+                    },
+                    {
+                      "eq": false,
+                      "query": {
+                        "kind": "repo.runner-label-trusted",
+                        "runner_label": "linux"
+                      }
+                    }
+                  ]
+                },
+                "kind": "self-hosted-runner.public",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "private+public.yml",
+          "workflow_sha256": "e657767f2d7ab3a44a7ec02c48122c45709e1c2019f83c88deafa54ce3e70f2c",
+          "facts": "actions/rules/examples/true-negative/self-hosted-runner/private+public.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "private+public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "set-output-injection",
+      "page": "content/docs/rules/set-output-injection.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "5f1c37a49411d247f14668fe2afcbd99278319a057668f61e64615afa2182ecc",
+          "facts": "actions/rules/examples/true-positive/set-output-injection/controlled.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "set-output-injection.controlled",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "5d71d4138e66ea45e1b1888814fd135bf48c30e52c12de5998fcd76a4ffe3cdb",
+          "facts": "actions/rules/examples/true-negative/set-output-injection/controlled.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "unmasked-secret-exposure",
+      "page": "content/docs/rules/unmasked-secret-exposure.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "public.yml",
+          "workflow_sha256": "671de915c03b3ac12e97e4676439f80721cfaa486ca075b670a04a277f8e5070",
+          "facts": "actions/rules/examples/true-positive/unmasked-secret-exposure/public.facts.json",
+          "facts_sha256": "97904003a73f78f308a9cc20817ac3b40f6f1fce230755e2c192bb990a0678aa",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "kind": "repo.public"
+                  }
+                },
+                "kind": "unmasked-secret-exposure.public",
+                "severity": "critical",
+                "count": 2
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "private+public.yml",
+          "workflow_sha256": "2b8150e979910aca5cac1697cad12c3b186620c80a5408928a2974c1d470c729",
+          "facts": "actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "private+public.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "unpinned-images",
+      "page": "content/docs/rules/unpinned-images.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "mutable.yml",
+          "workflow_sha256": "9781e799b5277c8b3332f2c47324277aa28e3f631bf2160d5690b72ec10f2485",
+          "facts": "actions/rules/examples/true-positive/unpinned-images/mutable.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "mutable.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "unpinned-images.mutable",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "mutable.yml",
+          "workflow_sha256": "a89d27b038e8d5ccb6b604f42c48ea65ed24a1b7f755e88249a77dca3c81ba9f",
+          "facts": "actions/rules/examples/true-negative/unpinned-images/mutable.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "mutable.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "unsecure-commands",
+      "page": "content/docs/rules/unsecure-commands.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "9e4f7c7b9ae4d46d74f22f9564341a043d6ceb66a078f0d1118e4ceeb2a3f78d",
+          "facts": "actions/rules/examples/true-positive/unsecure-commands/controlled.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "unsecure-commands.controlled",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "controlled.yml",
+          "workflow_sha256": "5d71d4138e66ea45e1b1888814fd135bf48c30e52c12de5998fcd76a4ffe3cdb",
+          "facts": "actions/rules/examples/true-negative/unsecure-commands/controlled.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "controlled.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "unsound-contains",
+      "page": "content/docs/rules/unsound-contains.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "substring.yml",
+          "workflow_sha256": "10f66f987658dd2cb0163a8a6f490f8aeb88ed8d06c000be204674b68df0897a",
+          "facts": "actions/rules/examples/true-positive/unsound-contains/substring.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 1,
+            "inputs": [
+              {
+                "name": "substring.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "unsound-contains.substring",
+                "severity": "high",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "substring.yml",
+          "workflow_sha256": "b476787ac0a66be4b2f6c5769941f1396856f6cc7920df8cce55bd8ba92f1dbf",
+          "facts": "actions/rules/examples/true-negative/unsound-contains/substring.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "substring.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "untrusted-checkout",
+      "page": "content/docs/rules/untrusted-checkout.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "executed.yml",
+          "workflow_sha256": "c6beb00e9d903b795840cdf177229ed6dd6c89e409b2421f69e64f473ab1e1b3",
+          "facts": "actions/rules/examples/true-positive/untrusted-checkout/executed.facts.json",
+          "facts_sha256": "e18d05861b0516ebdf321f408622d5f7c0623ff0c517800ba296156b4cbf8f81",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "executed.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "input_path": "executed.yml",
+                    "kind": "repo.pull-request-target-allowed"
+                  }
+                },
+                "kind": "untrusted-checkout.executed",
+                "severity": "critical",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "executed.yml",
+          "workflow_sha256": "0c514770a68e9e70fca06d91880edbfc9986a6f66e0468ad59bfaf03fdd44cef",
+          "facts": "actions/rules/examples/true-negative/untrusted-checkout/executed.facts.json",
+          "facts_sha256": "e18d05861b0516ebdf321f408622d5f7c0623ff0c517800ba296156b4cbf8f81",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "executed.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "untrusted-checkout-toctou",
+      "page": "content/docs/rules/untrusted-checkout-toctou.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "mutable-ref.yml",
+          "workflow_sha256": "3bc0293e6c7eaae404a06c97b142e49a3da88c7b28baf3df25d68ca9ff56ef26",
+          "facts": "actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.facts.json",
+          "facts_sha256": "074d1faf6231f8e77d3b75241656f91c1760c4ad34214977beea9616b583ebb1",
+          "expected": {
+            "exit_code": 2,
+            "inputs": [
+              {
+                "name": "mutable-ref.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [
+              {
+                "certainty": "conditional",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "input_path": "mutable-ref.yml",
+                    "kind": "repo.pull-request-target-allowed"
+                  }
+                },
+                "kind": "untrusted-checkout-toctou.mutable-ref",
+                "severity": "medium",
+                "count": 1
+              }
+            ],
+            "quality_findings": [],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "mutable-ref.yml",
+          "workflow_sha256": "5afda518ddb36daddbb7f64f70bcd613e42f2aa3a673997999284d8223abef9b",
+          "facts": "actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.facts.json",
+          "facts_sha256": "b9bf4d2c19efd9cf84841fad4024b9e6f312d20b46cacd9ae437dc90db167b1e",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "mutable-ref.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "allowed-actions",
+      "page": "content/docs/rules/allowed-actions.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "unpinned-action.yml",
+          "workflow_sha256": "a5e91ba7881c17f5274b5aabd633472445c0d550ced82850fb9588b94b163d3d",
+          "facts": "actions/rules/examples/true-positive/allowed-actions/unpinned-action.facts.json",
+          "facts_sha256": "4d1350cb3131b00676b75643b59006ca2e5088ee6fbf42b89a1b16ec266de982",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unpinned-action.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "eq": {
+                    "allowed_actions": "all",
+                    "sha_pinning_required": true
+                  },
+                  "query": {
+                    "kind": "repo.allowed-actions"
+                  }
+                },
+                "kind": "allowed-actions.unpinned-action",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "unpinned-action.yml",
+          "workflow_sha256": "ecb7ade2f673617315e42c45ab34b30816d5e310307f25d262f765450599abc2",
+          "facts": "actions/rules/examples/true-negative/allowed-actions/unpinned-action.facts.json",
+          "facts_sha256": "a8a5c012aca8a89374239d8ee012801d73b5df54f9b9f34e23b2993e053763be",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unpinned-action.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "archived-uses",
+      "page": "content/docs/rules/archived-uses.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "archived-repository.yml",
+          "workflow_sha256": "2f06fe34efc71183529021f30b80991e623df5f32177501ae04e05a569baab02",
+          "facts": "actions/rules/examples/true-positive/archived-uses/archived-repository.facts.json",
+          "facts_sha256": "ea9097f92402116517656c44e7567f7ff68e8dcd6f2b4a724342a762442512c5",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "archived-repository.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "eq": true,
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/create-release"
+                  }
+                },
+                "kind": "archived-uses.archived-repository",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "archived-repository.yml",
+          "workflow_sha256": "a33232193f538689c29168345267edc2e851ed88a2ece222d766a6b7fe65e241",
+          "facts": "actions/rules/examples/true-negative/archived-uses/archived-repository.facts.json",
+          "facts_sha256": "7feebe510748cd1831f4566565064c7ca3f859a4431511305621e9aebb60224a",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "archived-repository.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "cache-bloat",
+      "page": "content/docs/rules/cache-bloat.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "partial-restore.yml",
+          "workflow_sha256": "547c4e83da7f3023fad6709b3ba698352226341936a7b37095c11bd720fb851b",
+          "facts": "actions/rules/examples/true-positive/cache-bloat/partial-restore.facts.json",
+          "facts_sha256": "6ba99307d6604e18e6e9b140edd0bb6047e27e0211f3192f0f3cf59a6ceb40fd",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "partial-restore.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "cache-bloat.partial-restore",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "partial-restore.yml",
+          "workflow_sha256": "ad1e45fadc0f349f795a3398321fbc9dac56f5084ef45f81830b833617065915",
+          "facts": "actions/rules/examples/true-negative/cache-bloat/partial-restore.facts.json",
+          "facts_sha256": "9d3a4ac207c15e8ef7882c2ff2838b9fc677b7c2875587bfa8232b358580b5fb",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "partial-restore.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "cond",
+      "page": "content/docs/rules/cond.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "mixed-text.yml",
+          "workflow_sha256": "f8ec86d6c3cab3d1a31c1353e1e3605258f57267d98edfb969f272bc9064ea9b",
+          "facts": "actions/rules/examples/true-positive/cond/mixed-text.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "mixed-text.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "cond.mixed-text",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "mixed-text.yml",
+          "workflow_sha256": "fcb594c6e786a9dd39c963b0639fcfb561296a1b0bcc201c434fc1091b8d36b0",
+          "facts": "actions/rules/examples/true-negative/cond/mixed-text.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "mixed-text.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "dependabot-github-actions",
+      "page": "content/docs/rules/dependabot-github-actions.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "unversioned-sha.yml",
+          "workflow_sha256": "68cbd402473a3dc3f6ecd5db292990294841cc93bd3ef36064bd07406558dae2",
+          "facts": "actions/rules/examples/true-positive/dependabot-github-actions/unversioned-sha.facts.json",
+          "facts_sha256": "bc2a26dfbfc424518292e1d8d1e0d733709d5279f6fd811de637c3793c80d474",
+          "fact_overrides": [
+            "dependabot.version-updates[package_ecosystem=github-actions,input_path=unversioned-sha.yml]=false",
+            "renovate.manager-enabled[manager=github-actions,input_path=unversioned-sha.yml]=true"
+          ],
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unversioned-sha.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "all": [
+                    {
+                      "eq": false,
+                      "query": {
+                        "input_path": "unversioned-sha.yml",
+                        "kind": "dependabot.version-updates",
+                        "package_ecosystem": "github-actions"
+                      }
+                    },
+                    {
+                      "eq": true,
+                      "query": {
+                        "input_path": "unversioned-sha.yml",
+                        "kind": "renovate.manager-enabled",
+                        "manager": "github-actions"
+                      }
+                    }
+                  ]
+                },
+                "kind": "dependabot-github-actions.unversioned-sha",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "unversioned-sha.yml",
+          "workflow_sha256": "072ebd3a6e27153351a63025dd15fa77270fa515c0c5786bd3a3a446ec26bee6",
+          "facts": "actions/rules/examples/true-negative/dependabot-github-actions/unversioned-sha.facts.json",
+          "facts_sha256": "65eb68a671d793460882ca63bced10e4310a5e1132139df6513ec9191d3c69c0",
+          "fact_overrides": [
+            "dependabot.version-updates[package_ecosystem=github-actions,input_path=unversioned-sha.yml]=false",
+            "renovate.manager-enabled[manager=github-actions,input_path=unversioned-sha.yml]=true"
+          ],
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unversioned-sha.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "dependency-review-settings",
+      "page": "content/docs/rules/dependency-review-settings.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "vulnerability-check-off.yml",
+          "workflow_sha256": "e05360ebc49303f5d63af9eaa4551a50118a389f4e8c4cddb319eb64c767f8e1",
+          "facts": "actions/rules/examples/true-positive/dependency-review-settings/vulnerability-check-off.facts.json",
+          "facts_sha256": "6052ff92ffe630782bb901aba674fda224ac78e1ab21eb133f32d0f81e7befd3",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "vulnerability-check-off.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "dependency-review-settings.vulnerability-check-off",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "vulnerability-check-off.yml",
+          "workflow_sha256": "a131249a8092d5bd77967c656db35eb4e1997571fe6e6f35d4e0172cd9df322e",
+          "facts": "actions/rules/examples/true-negative/dependency-review-settings/vulnerability-check-off.facts.json",
+          "facts_sha256": "6052ff92ffe630782bb901aba674fda224ac78e1ab21eb133f32d0f81e7befd3",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "vulnerability-check-off.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "deprecated-commands",
+      "page": "content/docs/rules/deprecated-commands.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "deprecated-command.yml",
+          "workflow_sha256": "2babaeb08742d05c35706cae9c4d85f278bddefde0231d60e41e114e6326038a",
+          "facts": "actions/rules/examples/true-positive/deprecated-commands/deprecated-command.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "deprecated-command.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "deprecated-commands.deprecated-command",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "deprecated-command.yml",
+          "workflow_sha256": "3a29fbfdb993fdbb82bd46a3da9518cba362f071d04575e8e64616a8178c50a1",
+          "facts": "actions/rules/examples/true-negative/deprecated-commands/deprecated-command.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "deprecated-command.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "page": "content/docs/rules/deprecated-node-runtime.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "eol-node-version.yml",
+          "workflow_sha256": "af17b35fa21093c4f8896c5211e32f292c2756f65ece44a32370cb29ff3f2b83",
+          "facts": "actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.facts.json",
+          "facts_sha256": "a7333b51e46c748d2272d50ba3af0dcb900eefd7f54ef404e8dffd0890a14a9d",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "eol-node-version.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "deprecated-node-runtime.eol-node-version",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "eol-node-version.yml",
+          "workflow_sha256": "db5945e081836ebdad8be96b7fab1e834463a20acd4f60c738c8e0dde1e84f83",
+          "facts": "actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.facts.json",
+          "facts_sha256": "a7333b51e46c748d2272d50ba3af0dcb900eefd7f54ef404e8dffd0890a14a9d",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "eol-node-version.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "env-var",
+      "page": "content/docs/rules/env-var.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "runner-overwritten.yml",
+          "workflow_sha256": "23891aea03d8838ef96a62b53e9a8f0906839de14004b590a687e9cf772ca8cd",
+          "facts": "actions/rules/examples/true-positive/env-var/runner-overwritten.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "runner-overwritten.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "env-var.runner-overwritten",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "runner-overwritten.yml",
+          "workflow_sha256": "864b203c1e55d4ec0afb61b1fbc60e1b931848a17e6c4b08366d1de11a2a7523",
+          "facts": "actions/rules/examples/true-negative/env-var/runner-overwritten.facts.json",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "runner-overwritten.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "expression",
+      "page": "content/docs/rules/expression.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "failed-step.yml",
+          "workflow_sha256": "2a9c788422b53377c2f67cda354a8a55545974f448a9aba16228a0ac42d2a160",
+          "facts": "actions/rules/examples/true-positive/expression/failed-step.facts.json",
+          "facts_sha256": "9afc221c861ac1526624d39e0d44cfbddb1d281a8171f52d60ed63b36119aaf4",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "failed-step.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "expression.failed-step",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "failed-step.yml",
+          "workflow_sha256": "3741bce68d2bafd6bfb883a19fba1ce44b2d849b6e0a34e037a36110c44c2a22",
+          "facts": "actions/rules/examples/true-negative/expression/failed-step.facts.json",
+          "facts_sha256": "9afc221c861ac1526624d39e0d44cfbddb1d281a8171f52d60ed63b36119aaf4",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "failed-step.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "page": "content/docs/rules/missing-timeout-minutes.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "job.yml",
+          "workflow_sha256": "202104cc7bd9f9ae4a3186111068ebe503b7aa94fc792846b93a9ada03e9f6d3",
+          "facts": "actions/rules/examples/true-positive/missing-timeout-minutes/job.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "job.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "missing-timeout-minutes.job",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "job.yml",
+          "workflow_sha256": "30c3d5759a9380210d9d9ac59716d2a601dc1b14176db7284b6edad414057354",
+          "facts": "actions/rules/examples/true-negative/missing-timeout-minutes/job.facts.json",
+          "facts_sha256": "7706d46d80bab3a45ddbf384fc84b6440f503fd76b26685a83ab651be79d1282",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "job.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "unset-configuration-variable",
+      "page": "content/docs/rules/unset-configuration-variable.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "failed-from-json.yml",
+          "workflow_sha256": "1fedc27f113215e6514bfeb552c255619aac0a9ce13970d5cf09c3e1315b1297",
+          "facts": "actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.facts.json",
+          "facts_sha256": "3c764bf1c106900a18b6927466c3b61a5bca191db98fb53e49ad9a786f3de5f7",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "failed-from-json.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "condition": {
+                  "all": [
+                    {
+                      "eq": [
+                        "NODE_VERSION"
+                      ],
+                      "query": {
+                        "kind": "repo.configuration-variables"
+                      }
+                    }
+                  ]
+                },
+                "kind": "unset-configuration-variable.failed-from-json",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "failed-from-json.yml",
+          "workflow_sha256": "1b99f7ec90d2e8b9e9965fd37d75de1279d8e6d882e1a948c300005a2a2b80e6",
+          "facts": "actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.facts.json",
+          "facts_sha256": "3c764bf1c106900a18b6927466c3b61a5bca191db98fb53e49ad9a786f3de5f7",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "failed-from-json.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "uses-path",
+      "page": "content/docs/rules/uses-path.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "unnormalized-path.yml",
+          "workflow_sha256": "e4506ba9843fc7526fb8024427ae6d84b07a18cd52d26cbca6c5bcd73aef7203",
+          "facts": "actions/rules/examples/true-positive/uses-path/unnormalized-path.facts.json",
+          "facts_sha256": "1e7d4e1b143eb8689b36342ba3c931845e89db481fda20a28bb324fb7dbdbc1b",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unnormalized-path.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "uses-path.unnormalized-path",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "unnormalized-path.yml",
+          "workflow_sha256": "02fcd39d02636fce4057116b4789d0e5dad0ff35481ce6b63916f50c33acdf4b",
+          "facts": "actions/rules/examples/true-negative/uses-path/unnormalized-path.facts.json",
+          "facts_sha256": "1e7d4e1b143eb8689b36342ba3c931845e89db481fda20a28bb324fb7dbdbc1b",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "unnormalized-path.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,3 +2,5 @@ resources/_gen
 public
 ignore
 .venv
+__pycache__/
+*.py[cod]

@@ -1,41 +1,37 @@
 ---
-title: "GHSA-5xr6-xhww-33m4"
+title: "Download Artifact: fork-origin confusion"
 weight: 7
 ---
 
-# GHSA-5xr6-xhww-33m4
+# GHSA-5xr6-xhww-33m4: Download Artifact: fork-origin confusion
 
-## Summary
-| Field | Value |
-|-------|-------|
-| CVE | N/A |
-| Affected Action | dawidd6/action-download-artifact |
-| Severity | High |
-| CVSS Score | 8.7/10 (CVSS:4.0) |
-| Vulnerability Type | Artifact Poisoning (CWE-349) |
-| Published | 2024 |
+## Advisory
 
-## Vulnerability Description
+Older dawidd6/action-download-artifact releases searched forks by default when selecting artifacts. A fork author could supply an artifact that a privileged workflow later consumed. Whether the artifact is executed, and how the download is selected, matter separately.
 
-This is an artifact poisoning vulnerability in `dawidd6/action-download-artifact` versions before v6. The action searches repository forks by default when finding artifacts, allowing unprivileged attackers to inject malicious artifacts into privileged workflows.
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-5xr6-xhww-33m4) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
 
-**Attack Scenario:**
-- Repository `alice/foo` runs `build.yml` producing `build.exe`
-- Repository `alice/foo` runs `publish.yml` using `action-download-artifact@v5` to retrieve latest `build.exe`
-- Attacker forks `alice/foo` to `mallory/foo` and modifies `build.yml` to produce compromised `build.exe`
-- Attacker repeatedly triggers their workflow to ensure malicious artifact is "latest"
-- Alice's `publish.yml` retrieves the compromised artifact
+| Field | Advisory record |
+|---|---|
+| CVE | Not assigned in the record |
+| Advisory severity | high |
+| Database publication | 2024-11-25 |
 
-The root cause is that "GitHub's artifact storage for workflows does not natively distinguish between artifacts created by a repository and artifacts created by forks."
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `dawidd6/action-download-artifact` | `< 6` | `6` |
 
-This is particularly dangerous when the downloaded artifact contains executable code (scripts, binaries, etc.) that is executed with access to secrets or write permissions in `pull_request_target` or other privileged contexts.
+## How the vulnerability works
 
-**Affected versions:** All versions < 6 (v5 and earlier)
-**Patched versions:** Version 6 and newer
-**Mitigation for users unable to upgrade:** Set `allow_forks: false` explicitly to disable fork artifact searches.
+An artifact name identifies a requested object, not the trustworthiness of its producer. When a downloader searches forks, an attacker can create a matching object in a different trust domain. The critical transition occurs when a privileged consumer treats the returned bytes as build output it can execute, publish or use to make an authorization decision.
 
-## Vulnerable Pattern
+An upgrade addresses the action's selection behavior. The caller still needs to constrain the repository, workflow, run and commit it accepts, and to decide whether an artifact from a pull request is suitable for that use. A successful upstream run does not make all of its artifacts trusted. See the separate extraction-path issue below in [GHSA-cxww-7g56-2vh6]({{< ref "docs/advisory/GHSA-cxww-7g56-2vh6.md" >}}).
 
+## Documentation example
+
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+
+<!-- sisakulint-case-example:start -->
 ```yaml
 name: Vulnerable Pattern
 on:
@@ -62,108 +58,56 @@ jobs:
         env:
           DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
 ```
+<!-- sisakulint-case-example:end -->
 
-**Why this is vulnerable:**
-- `allow_forks` defaults to `true` in v5 and earlier
-- Attacker can create fork and upload malicious artifact
-- Downloaded artifact executes with privileged context
-- No validation of artifact source or integrity
+## Reproduced result with v0.4.2
 
-**Attack Scenario:**
-1. Attacker forks repository `victim/repo`
-2. Attacker creates workflow that uploads malicious `dist` artifact
-3. Attacker opens PR from `attacker/repo` to `victim/repo`
-4. PR triggers `pull_request_target` workflow in `victim/repo`
-5. `action-download-artifact` finds malicious artifact from `attacker/repo`
-6. Malicious `deploy.sh` executes with `DEPLOY_TOKEN` secret
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
-## Safe Pattern
-
-```yaml
-name: Safe Pattern
-on:
-  pull_request_target:
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # Safe: Explicitly disable fork search
-      - uses: dawidd6/action-download-artifact@v5
-        with:
-          workflow: build.yml
-          name: dist
-          path: ./dist
-          allow_forks: false  # Prevent downloading from forks
-
-      - name: Validate artifact integrity
-        run: |
-          # Verify checksums before execution
-          sha256sum -c ./dist/checksums.txt
-
-      - name: Execute downloaded code
-        run: |
-          chmod +x ./dist/deploy.sh
-          ./dist/deploy.sh
-        env:
-          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```sh
+sisakulint --root example-root --format json
 ```
 
-**Why this is safe:**
-- `allow_forks: false` prevents searching fork repositories
-- Artifact integrity validation with checksums
-- Only artifacts from trusted source are downloaded
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) · `executed` | conditional | critical | 13:15 |
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 9:32, 13:48 |
+| [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · `secrets` | conditional | high | 7:5 |
+| [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · `token-write` | conditional | high | 7:5 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 7:5 |
 
-## sisakulint Detection Result
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-```
-script/actions/advisory/GHSA-5xr6-xhww-33m4-vulnerable.yaml:9:3: dangerous trigger (critical): workflow uses privileged trigger(s) [pull_request_target] without any security mitigations. These triggers grant write access and secrets access to potentially untrusted code. Add at least one mitigation: restrict permissions (permissions: read-all or permissions: {}), use environment protection, add label conditions, or check github.actor. See https://gh-intel.github.io/lint/docs/rules/dangeroustriggersrulecritical/ [dangerous-triggers-critical]
-script/actions/advisory/GHSA-5xr6-xhww-33m4-vulnerable.yaml:20:9: artifact poisoning risk: third-party action "dawidd6/action-download-artifact@v5" downloads artifacts in workflow with untrusted triggers (pull_request_target) without safe extraction path. This may allow malicious artifacts to overwrite existing files. Extract to '${{ runner.temp }}/artifacts' and validate content before use. See https://gh-intel.github.io/lint/docs/rules/artifactpoisoningmedium/ [artifact-poisoning-medium]
-script/actions/advisory/GHSA-5xr6-xhww-33m4-vulnerable.yaml:20:9: Action 'dawidd6/action-download-artifact@v5' has a known high severity vulnerability (GHSA-5xr6-xhww-33m4): Artifact poisoning vulnerability in action-download-artifact v5 and earlier. Upgrade to version 6 or later. See: https://github.com/advisories/GHSA-5xr6-xhww-33m4 [known-vulnerable-actions]
-```
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-### Analysis
+- `{"all":[{"eq":true,"query":{"kind":"repo.default-token-write"}},{"eq":true,"query":{"input_path":".github/workflows/example.yml","kind":"repo.pull-request-target-allowed"}}]}`
+- `{"eq":true,"query":{"input_path":".github/workflows/example.yml","kind":"repo.pull-request-target-allowed"}}`
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | KnownVulnerableActionsRule | Yes - Exact match |
-| Yes | ArtifactPoisoningMediumRule | Yes |
-| Yes | CommitShaRule | Yes (for version pinning) |
+### Quality results
 
-**Detection Details:**
-- `KnownVulnerableActionsRule` **directly detects this specific vulnerability** (GHSA-5xr6-xhww-33m4) and warns about the vulnerable action version
-- `ArtifactPoisoningMediumRule` detects third-party artifact download actions in untrusted triggers
-- `CommitShaRule` detects use of mutable version tags
-- `DangerousTriggersRuleCritical` detects unsafe use of privileged triggers
-- Auto-fix available: Updates to safe version and adds validation steps
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 9:32 |
 
-## Reason for Partial Detection
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-Static analysis limitations:
-- Difficult to detect missing configuration options with default values
-- Action-specific behavior (default `allow_forks: true`) requires action metadata
-- Rule focuses on detecting third-party artifact downloads in general
+## Relationship to the advisory
 
-**Improvement Opportunity:**
-Add action-specific configuration checks to detect dangerous default values.
+[artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) examines artifact selection and subsequent use within its supported forms. A conditional `download.executed` result requires evidence about how the artifact is used. A separate advisory/version match may be possible with supplied facts.
 
-## Mitigation Recommendations
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-1. **Set `allow_forks: false`**: Explicitly disable fork search for all artifact downloads
-2. **Validate artifact integrity**: Use checksums or signatures before execution
-3. **Pin to commit SHA**: Use `dawidd6/action-download-artifact@<commit-sha>`
-4. **Limit workflow permissions**: Restrict `GITHUB_TOKEN` permissions
-5. **Use `workflow_run` carefully**: Download artifacts only from trusted workflow runs
-6. **Consider official action**: Use `actions/download-artifact` for same-repository artifacts
-7. **Add artifact validation step**: Verify artifact source and contents before use
+## Remediation
 
-## References
-- [GitHub Advisory: GHSA-5xr6-xhww-33m4](https://github.com/advisories/GHSA-5xr6-xhww-33m4)
-- [dawidd6 Security Advisory](https://github.com/dawidd6/action-download-artifact/security/advisories/GHSA-5xr6-xhww-33m4)
-- [Patch Commit](https://github.com/dawidd6/action-download-artifact/commit/bf251b5aa9c2f7eeb574a96ee720e24f801b7c11)
-- [sisakulint: ArtifactPoisoningMediumRule]({{< ref "../rules/artifactpoisoningmedium.md" >}})
-- [sisakulint: KnownVulnerableActionsRule]({{< ref "../rules/knownvulnerableactions.md" >}})
-- [sisakulint: CommitShaRule]({{< ref "../rules/commitsharule.md" >}})
-- [GitHub: Artifact Poisoning](https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)
+Upgrade to the patched release. If upgrading is not possible, the advisory specifies allow_forks: false. Bind the download to the intended repository, run and artifact, and inspect how the downloaded content is subsequently used.
+
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
+
+## Sources and reproducibility
+
+- [Primary advisory](https://github.com/advisories/GHSA-5xr6-xhww-33m4)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released artifact-poisoning implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artifactpoisoning.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

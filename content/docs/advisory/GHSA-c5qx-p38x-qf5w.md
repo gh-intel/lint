@@ -1,40 +1,37 @@
 ---
-title: "GHSA-c5qx-p38x-qf5w"
+title: "SteamCMD setup: post-job token disclosure"
 weight: 15
 ---
 
-# GHSA-c5qx-p38x-qf5w: Token Leakage in Post-Job Logs
+# GHSA-c5qx-p38x-qf5w: SteamCMD setup: post-job token disclosure
 
-## Advisory Information
+## Advisory
 
-- **Advisory ID**: GHSA-c5qx-p38x-qf5w
-- **Package**: RageAgainstThePixel/setup-steamcmd (GitHub Action)
-- **Severity**: High (CVSS 8.7)
-- **CVE ID**: None assigned
-- **CWE ID**: CWE-532 (Insertion of Sensitive Information into Log File)
-- **Affected Versions**: < 1.3.0
-- **Patched Version**: 1.3.0
-- **Published**: 2024
-- **URL**: https://github.com/advisories/GHSA-c5qx-p38x-qf5w
+The setup-steamcmd post-job action printed Steam configuration files containing reusable authentication tokens. Those tokens could provide account access from another machine; the problem is action-internal cleanup logging.
 
-## Vulnerability Description
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-c5qx-p38x-qf5w) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
 
-The `RageAgainstThePixel/setup-steamcmd` action's post-job cleanup phase logs the contents of `config/config.vdf`, which contains saved Steam authentication tokens capable of providing full account access on different machines. Additionally, `userdata/$user_id$/config/localconfig.vdf` may contain other sensitive user configuration data that is also exposed in public logs.
+| Field | Advisory record |
+|---|---|
+| CVE | Not assigned in the record |
+| Advisory severity | high |
+| Database publication | 2025-07-21 |
 
-**Technical Root Cause:** The action's logging mechanism in `src/logging.ts` outputs the complete contents of these configuration files during post-job cleanup without sanitization or filtering. The `config.vdf` file stores authentication tokens in the `ConnectCache` section that remain valid for extended periods, and the action inadvertently exposes this sensitive data in workflow logs.
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `RageAgainstThePixel/setup-steamcmd` | `< 1.3.0` | `1.3.0` |
 
-**Attack Impact:**
-- **Public Repository Exposure**: Anyone with a GitHub account can view public workflow logs and extract valid authentication tokens
-- **Full Account Access**: Leaked tokens provide complete Steam account access from any machine
-- **Persistent Access**: Tokens remain valid until explicitly revoked, allowing long-term unauthorized access
-- **Historical Exposure**: All previous workflow runs with vulnerable versions have leaked credentials in their archived logs
+## How the vulnerability works
 
-## Impact
+Cleanup runs after the main work, so a successful build can still disclose credentials in its post-job logs. The files involved are authentication state written by SteamCMD, not necessarily values represented as GitHub `secrets.*` expressions in the workflow. Logging their contents makes reusable account material visible to the log audience.
 
-Any workflow using this action with Steam credentials has leaked valid authentication tokens in job logs. For **public repositories**, anyone with a GitHub account can access these logs and retrieve the tokens to gain unauthorized access to Steam accounts.
+Upgrade the RageAgainstThePixel action using its own affected-version range. Inspect post-job logs from relevant runs and revoke exposed sessions or credentials where applicable. Do not substitute the patched version from the similarly named buildalon action; they are separate packages with separate release histories.
 
-## Vulnerable Code Pattern
+## Documentation example
 
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+
+<!-- sisakulint-case-example:start -->
 ```yaml
 name: Vulnerable SteamCMD Setup
 
@@ -56,196 +53,51 @@ jobs:
         run: |
           steamcmd +login ${{ secrets.WORKSHOP_USERNAME }} ${{ secrets.WORKSHOP_PASSWORD }} +quit
 ```
+<!-- sisakulint-case-example:end -->
 
-### What Gets Exposed
+## Reproduced result with v0.4.2
 
-In the post-job logs:
-```
-Post job cleanup
-...
-Contents of config/config.vdf:
-"InstallConfigStore"
-{
-	"Software"
-	{
-		"Valve"
-		{
-			"Steam"
-			{
-				"Accounts"
-				{
-					"username"
-					{
-						"SteamID"		"76561198XXXXXXXXX"
-						"AccountName"	"username"
-						"PersonaName"	"DisplayName"
-						"RememberPassword"		"1"
-						"MostRecent"		"1"
-						"Timestamp"		"1234567890"
-						"WantsOfflineMode"		"0"
-						"SkipOfflineModeWarning"		"0"
-					}
-				}
-				"ConnectCache"
-				{
-					"XXXXXX"
-					{
-						"token"		"AUTHENTICATION_TOKEN_HERE"
-						...
-					}
-				}
-			}
-		}
-	}
-}
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
+
+```sh
+sisakulint --root example-root --format json
 ```
 
-## Safe Implementation
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 11:32, 15:50 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 9:5 |
 
-```yaml
-name: Safe SteamCMD Setup
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-on:
-  push:
-    branches: [main]
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-      # SAFE: Version 1.3.0+ does not log sensitive config files
-      - name: Setup SteamCMD
-        uses: RageAgainstThePixel/setup-steamcmd@v1.3.0
+### Quality results
 
-      - name: Login to Steam
-        run: |
-          steamcmd +login ${{ secrets.WORKSHOP_USERNAME }} ${{ secrets.WORKSHOP_PASSWORD }} +quit
-```
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 11:32 |
 
-## Detection by sisakulint
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-### Detectability Status: ✅ DETECTED via KnownVulnerableActionsRule
+## Relationship to the advisory
 
-```
-script/actions/advisory/GHSA-c5qx-p38x-qf5w-vulnerable.yaml:23:9: Action 'RageAgainstThePixel/setup-steamcmd@v1.2.0' has a known high severity vulnerability (GHSA-c5qx-p38x-qf5w): RageAgainstThePixel/setup-steamcmd leaked authentication token in job output logs. Upgrade to version 1.3.0 or later. See: https://github.com/advisories/GHSA-c5qx-p38x-qf5w [known-vulnerable-actions]
-```
+The affected implementation is inside an action or reusable workflow. An offline scan of a caller does not read that external implementation. [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
 
-### Analysis
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | KnownVulnerableActionsRule | Yes |
+## Remediation
 
-sisakulint successfully detected this vulnerability using the **KnownVulnerableActionsRule**:
-- Line 23: Detects `RageAgainstThePixel/setup-steamcmd@v1.2.0` as having known vulnerability GHSA-c5qx-p38x-qf5w
-- Provides specific advisory information about token leakage
-- Recommends upgrading to version 1.3.0 or later
+Update the action, remove exposed logs where appropriate, and revoke or replace exposed Steam authentication credentials according to the provider’s procedures. A new action version does not invalidate a token already leaked.
 
-While the actual vulnerability occurs in the action's runtime behavior (post-job logging), sisakulint can detect usage of vulnerable action versions through its advisory database.
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
 
-### Detection Approach
+## Sources and reproducibility
 
-sisakulint implements a **KnownVulnerableActionsRule** that:
-- Maintains a database of action versions with known vulnerabilities
-- Checks `uses:` statements against this database
-- Warns when vulnerable versions are detected
-- Provides remediation guidance
-
-### Current Rule Coverage
-
-- **KnownVulnerableActionsRule**: Detects the vulnerable action version in the advisory database ✅
-- **CommitShaRule**: Recommends pinning to commit SHA (general best practice) ✅
-- **ActionListRule**: Can block usage if configured in allowlist/blocklist ✅
-
-## Mitigation Recommendations
-
-### Immediate Actions
-
-1. **Upgrade to Patched Version**
-   ```yaml
-   - uses: RageAgainstThePixel/setup-steamcmd@v1.3.0  # or later
-   ```
-
-2. **Revoke and Regenerate Tokens**
-   - Log into Steam accounts that were used with vulnerable versions
-   - Sign out all sessions
-   - Change account passwords
-   - Revoke any API keys or tokens
-   - Enable Steam Guard if not already enabled
-
-3. **Audit Historical Logs**
-   - Review all workflow runs that used vulnerable versions
-   - Check if logs are publicly accessible
-   - Determine if tokens were accessed by unauthorized parties
-
-### Long-term Hardening
-
-1. **Pin Actions by Commit SHA**
-   ```yaml
-   - uses: RageAgainstThePixel/setup-steamcmd@3e4e408  # v1.3.0
-   ```
-
-2. **Use Dependabot for Action Updates**
-   ```yaml
-   # .github/dependabot.yml
-   version: 2
-   updates:
-     - package-ecosystem: "github-actions"
-       directory: "/"
-       schedule:
-         interval: "weekly"
-   ```
-
-3. **Monitor for New Advisories**
-   - Subscribe to GitHub Security Advisories
-   - Regularly scan workflows with updated advisory databases
-
-4. **Principle of Least Privilege**
-   - Use dedicated Steam accounts for CI/CD with minimal permissions
-   - Implement token rotation policies
-   - Avoid using personal Steam accounts in workflows
-
-## Risk Assessment
-
-### Attack Complexity
-- **Low**: Simply view public workflow logs to extract tokens
-- **No Authentication Required**: Public repositories expose logs to all GitHub users
-- **High Impact**: Full Steam account access
-
-### Exploitation Timeline
-- Tokens remain valid indefinitely unless explicitly revoked
-- Historical logs persist unless manually deleted
-- Attacker can access months or years of leaked credentials
-
-## References
-
-### GitHub Links
-- GitHub Advisory: https://github.com/advisories/GHSA-c5qx-p38x-qf5w
-- Repository: https://github.com/RageAgainstThePixel/setup-steamcmd
-- Repository Security Advisory: https://github.com/RageAgainstThePixel/setup-steamcmd/security/advisories/GHSA-c5qx-p38x-qf5w
-- Patch Commit: https://github.com/RageAgainstThePixel/setup-steamcmd/commit/3e4e408e73bdd46822f1147b45eeeab050fd1ead
-
-### External References
-- CWE-532: Insertion of Sensitive Information into Log File
-- OWASP CI/CD Top 10: CICD-SEC-7 (Insecure System Configuration)
-
-## Similar Vulnerabilities
-
-- **GHSA-mj96-mh85-r574**: Similar issue in `buildalon/setup-steamcmd`
-- Pattern: Post-job actions logging sensitive configuration files
-
-## Timeline
-
-- **Discovered**: 2024
-- **Disclosed**: 2024
-- **Patched**: Version 1.3.0 (commit 3e4e408)
-- **Public**: 2024
-
-## Lessons Learned
-
-1. **Post-Job Actions are Dangerous**: Cleanup phases can inadvertently log sensitive data
-2. **Configuration Files Often Contain Secrets**: Files like `config.vdf` should never be logged
-3. **Public Logs are Permanent**: Once exposed, credentials should be considered compromised
-4. **Third-Party Actions Need Scrutiny**: Always review action source code before use
+- [Primary advisory](https://github.com/advisories/GHSA-c5qx-p38x-qf5w)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretinlog.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

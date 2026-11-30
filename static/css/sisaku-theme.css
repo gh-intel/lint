@@ -225,3 +225,27 @@ aside.book-menu nav {
   border: 2px solid var(--sk-bg);
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--sk-border-3); }
+
+/* Shared category navigation on the landing page and in the rule guide. */
+.sk-rule-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.sk-rule-category { background: var(--sk-bg-elev); border: 1px solid var(--sk-border); border-radius: var(--sk-radius); padding: 22px; min-width: 0; scroll-margin-top: 90px; }
+.sk-category-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sk-category-heading h3 { margin: 0; font-size: 17px; }
+.sk-category-heading > span { font-family: var(--sk-font-mono); color: var(--sk-text-muted); font-size: 12px; border: 1px solid var(--sk-border-2); border-radius: 99px; padding: 2px 8px; }
+.sk-rule-category p { margin: 12px 0 16px; color: var(--sk-text-muted); font-size: 14px; line-height: 1.65; }
+.sk-rule-category ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.sk-rule-category li { margin: 0; padding: 0; }
+.sk-rule-category a { display: inline-block; padding: 4px 9px; background: var(--sk-bg-inset); border: 1px solid var(--sk-border); border-radius: var(--sk-radius-sm); color: var(--sk-green-2); text-decoration: none; font-family: var(--sk-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.sk-rule-category a:hover { border-color: var(--sk-green); }
+.sk-docs-menu > li { margin: 14px 0; }
+.sk-docs-menu details > summary { cursor: pointer; color: var(--sk-text); padding: 5px 0; line-height: 1.5; }
+.sk-docs-menu details > ul { margin: 8px 0 14px; padding-left: 16px; }
+.sk-docs-menu .sk-menu-label { color: var(--sk-text-muted); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.06em; }
+.sk-docs-menu a { overflow-wrap: anywhere; }
+.sk-docs-menu a.active { font-weight: 600; }
+.book-page details { margin: 1em 0; }
+.book-page details > summary { cursor: pointer; }
+.book-page .mermaid { overflow-x: auto; white-space: pre; }
+@media (max-width: 900px) {
+  .sk-rule-categories { grid-template-columns: 1fr; }
+}

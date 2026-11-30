@@ -1,47 +1,43 @@
-+++
-title = 'Case 04: Supply Chain - Unpinned Actions'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 4
-+++
+---
+title: "Case 04: Unpinned Action References"
+weight: 4
+---
 
-# Case 04: Supply Chain - Unpinned Actions
+# Case 04: Unpinned Action References
 
-## Target Files
+## Checked inputs
 
-All 24 workflow files (72 findings)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+Scope: all 24 workflow inputs in that fixed repository snapshot.
 
-Using tag references (`actions/checkout@v4`) in GitHub Actions makes workflows vulnerable to supply chain attacks if the tag is redirected to a malicious commit. Pinning to a commit SHA (`actions/checkout@b4ffde65f...`) ensures an immutable reference.
+## Understanding the scenario
 
-## Detection Example
+A moving tag is a dependency update channel: the same workflow text can execute a different action commit after the tag moves. A full commit reference makes that selection explicit, which makes code review and later investigation more reproducible.
 
+Pinning still leaves two review tasks. Someone must decide that the selected commit is appropriate, and an update process must replace it when fixes are needed. A pinned malicious or outdated revision stays malicious or outdated. Nested mutable dependencies and downloaded tools also need their own review; the 72 findings enumerate visible supported references, not a complete software bill of materials.
+
+## Current behavior and interpretation
+
+The recorded scan has **72 confirmed `commit-sha` findings**. The rule concerns remote action or reusable workflow references that are not full commit SHAs. A tag called `latest` has no special immutability guarantee and need not point to the most recent release; tags and branches are controlled by their maintainers.
+
+Pinning identifies a particular commit. It does not establish that the code is trustworthy or freeze every transitive dependency. The rule’s `pin-sha` fix is classified as safe only when the necessary ref-resolution facts are available. Preview the actual proposed diff and review the resolved commit:
+
+```sh
+sisakulint --root github-actions-goat --online --rule commit-sha --fix --dry-run
 ```
-PRTargetWorkflow.yml:15:9: the action ref in 'uses' for step 'Check out code' should be a
-full length commit SHA for immutability and security. [commit-sha]
-```
 
-## Affected Actions
+This command is an additional online operation, not the offline run summarized here. The recorded scan did not fetch ref-resolution facts or apply any fixes.
 
-| Action | Version Used | File Count |
-|---|---|---|
-| `actions/checkout` | v3, v4 | 22 |
-| `step-security/harden-runner` | v2 | 12 |
-| `elgohr/Publish-Docker-Github-Action` | v5 | 8 |
-| `actions/setup-node` | v3 | 5 |
-| `martinbeentjes/npm-get-version-action` | v1.3.1 | 3 |
-| `crazy-max/ghaction-github-status` | v4 | 3 |
-| `madhead/semver-utils` | latest | 3 |
-| `tj-actions/changed-files` | v35, v40 | 3 |
-| `JasonEtco/create-an-issue` | v2 | 1 |
+Current rules: [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}).
 
-### Most Dangerous Case
+| Kind | Certainty | Severity/category | Count |
+|---|---|---|---|
+| `commit-sha.unpinned` | confirmed | high | 72 |
 
-`madhead/semver-utils@latest` uses the `latest` tag, always pointing to the most recent release. This is the most dangerous pattern — if the maintainer's account is compromised, the workflow is immediately affected.
+## Sources and reproduction
 
-## Auto-Fix
-
-sisakulint can automatically convert tag references to commit SHAs using `-fix on` (requires GitHub API access; be aware of rate limits).
-
-## Verdict: DETECTED
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released commit-sha implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/commitsha.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

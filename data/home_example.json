@@ -1,0 +1,6 @@
+{
+  "version": "v0.4.2",
+  "command": "sisakulint --root . --rule code-injection --fact repo.public=true --format line",
+  "stdout": ".github/workflows/example.yml:11:24: critical code-injection.controlled: github.event.issue.title is written into the run script by ${{ }}, and an attacker controls it on issues [--fix=review]",
+  "exitCode": 1
+}

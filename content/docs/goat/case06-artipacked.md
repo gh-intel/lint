@@ -1,37 +1,37 @@
-+++
-title = 'Case 06: Credential Persistence (Artipacked)'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 6
-+++
+---
+title: "Case 06: Credential Files in Artifacts"
+weight: 6
+---
 
-# Case 06: Credential Persistence (Artipacked)
+# Case 06: Credential Files in Artifacts
 
-## Target Files
+## Checked inputs
 
-22 files (25 findings)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+Scope: all 24 workflow inputs in that fixed repository snapshot.
 
-`actions/checkout` persists authentication credentials in `.git/config` by default. If the workspace is uploaded using `actions/upload-artifact`, the authentication token in `.git/config` leaks (CVE-2023-51664, discovered by Palo Alto Unit42).
+## Understanding the scenario
 
-## Detection Example
+Credential persistence and artifact selection must meet for this disclosure path to exist. Checkout can leave authentication state for later Git commands. An upload that includes the relevant file can then carry it outside the runner. Removing only the visible workflow token from logs does not remove a credential already stored on disk.
 
-```
-PRTargetWorkflow.yml:15:9: [Medium] actions/checkout without 'persist-credentials: false'
-at step "Check out code". Credentials are stored in .git/config. [artipacked]
-```
+Review the actual checkout version, credential location, uploaded paths and hidden-file handling together. An upload of a narrow build directory differs from uploading the whole workspace. If a later push genuinely needs credentials, moving or narrowing the upload may be more appropriate than disabling authentication indiscriminately. The recorded zero findings should be read against those conditions, not as approval of every broad artifact upload.
 
-## Recommended Fix
+## Current behavior and interpretation
 
-```yaml
-- uses: actions/checkout@v4
-  with:
-    persist-credentials: false
-```
+The recorded scan reports **zero `artipacked` findings**. Missing `persist-credentials: false` alone is not the rule’s finding condition. The rule looks for a persisted Git credential file that a later `actions/upload-artifact` step includes in an artifact. Its handling also distinguishes checkout versions that place credentials under `RUNNER_TEMP`.
 
-## Auto-Fix
+The old page incorrectly counted every credential-persisting checkout as artifact disclosure. It also attached CVE-2023-51664 to Artipacked; that identifier belongs to the changed-files injection advisory [GHSA-mcph-m25j-8j63]({{< ref "docs/advisory/GHSA-mcph-m25j-8j63.md" >}}).
 
-sisakulint can automatically add `persist-credentials: false` using `-fix on`.
+Inspect the uploaded paths, hidden-file handling and actual credential location. The rule can offer a `persist-credentials-false` fix for supported findings, but it is **review** safety: later Git operations may need authentication. No such fix is implied for this recorded run.
 
-## Verdict: DETECTED
+Current rules: [artipacked]({{< ref "docs/rules/artipacked.md" >}}).
+
+No findings from the listed rule(s) were reported for these targets in the recorded run.
+
+## Sources and reproduction
+
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released artipacked implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artipacked.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

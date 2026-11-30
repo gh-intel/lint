@@ -1,41 +1,37 @@
 ---
-title: "GHSA-cxww-7g56-2vh6"
+title: "Download Artifact: extraction path traversal"
 weight: 16
 ---
 
-# GHSA-cxww-7g56-2vh6
+# GHSA-cxww-7g56-2vh6: Download Artifact: extraction path traversal
 
-## Summary
-| Field | Value |
-|-------|-------|
+## Advisory
+
+Affected download-artifact releases could write outside the intended extraction directory when an archive contained path traversal filenames. The vulnerable extraction implementation is distinct from selecting an untrusted artifact.
+
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-cxww-7g56-2vh6) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
+
+| Field | Advisory record |
+|---|---|
 | CVE | CVE-2024-42471 |
-| Affected Action | actions/download-artifact |
-| Severity | High |
-| CVSS Score | 8.6/10 (CVSS:4.0) |
-| Vulnerability Type | Path Traversal / Zip-Slip (CWE-22) |
-| Published | 2024-08-12 |
+| Advisory severity | high |
+| Database publication | 2024-09-03 |
 
-## Vulnerability Description
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `actions/download-artifact` | `>= 4.0.0, < 4.1.3` | `4.1.3` |
 
-The official `actions/download-artifact` action versions 4.0.0 to 4.1.2 contain an **Arbitrary File Write via Artifact Extraction** vulnerability (Zip Slip). When downloading and extracting a specially crafted artifact containing path traversal filenames, the action is vulnerable to arbitrary file write.
+## How the vulnerability works
 
-This is a "Zip Slip" vulnerability where malicious actors can exploit path traversal sequences in archived files to write files outside the intended extraction directory during artifact extraction. Malicious artifacts can contain files with paths like `../../../../etc/passwd` or `../../../.github/workflows/malicious.yml`, allowing attackers to write files outside the intended extraction directory.
+An archive entry has a destination path as well as contents. A vulnerable extractor can let that path escape the intended directory, so an artifact expected to populate one workspace area may overwrite files used by later steps. This can matter even if the downloader selected the intended run.
 
-**Impact:** Attackers with low-level privileges can remotely exploit this vulnerability over a network without user interaction, resulting in high confidentiality and integrity impacts on the vulnerable system.
+Upgrade the extraction implementation, then review artifact provenance and subsequent execution separately. Restricting an artifact name does not sanitize entry paths; sanitizing paths does not authenticate the producer. The fork-selection advisory and this extraction advisory illustrate two different controls along the same download-and-consume chain.
 
-This vulnerability enables attackers to:
-- Overwrite critical files (workflows, scripts, configuration)
-- Inject malicious code into the repository
-- Escalate privileges by modifying workflow files
-- Compromise the CI/CD pipeline
+## Documentation example
 
-**Credits:** Justin Taft from Google
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
 
-**Affected versions:** >= 4.0.0, < 4.1.3
-**Patched versions:** 4.1.3 and higher (users can also use the 'v4' tag which points to the latest secure version)
-
-## Vulnerable Pattern
-
+<!-- sisakulint-case-example:start -->
 ```yaml
 name: Vulnerable Pattern
 on:
@@ -60,114 +56,51 @@ jobs:
           # If artifact contains ../../../.github/workflows/backdoor.yml
           # it overwrites workflow files with malicious code
 ```
+<!-- sisakulint-case-example:end -->
 
-**Why this is vulnerable:**
-- No validation of file paths during extraction
-- Attacker can craft artifact with `../` path traversal
-- Can overwrite arbitrary files in workspace
-- Particularly dangerous for overwriting workflow files
+## Reproduced result with v0.4.2
 
-**Attack Scenario:**
-1. Attacker creates malicious artifact with file: `../../../.github/workflows/backdoor.yml`
-2. Uploads artifact in pull request build
-3. Victim workflow downloads artifact with v4.1.2
-4. Extraction writes `backdoor.yml` to workflow directory
-5. Next workflow run executes attacker's code with secrets
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
-## Safe Pattern
-
-```yaml
-name: Safe Pattern
-on:
-  pull_request:
-
-jobs:
-  process:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # Safe: v4.1.8+ includes path validation and zip-slip protection
-      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
-        with:
-          name: build-output
-          path: ./artifacts
-
-      - name: Process artifacts
-        run: |
-          ls -R ./artifacts
-          # Path traversal attempts are blocked
-          # Files are extracted only within ./artifacts
+```sh
+sisakulint --root example-root --format json
 ```
 
-**Why this is safe:**
-- v4.1.8+ validates and normalizes all file paths
-- Paths with `..` components are rejected
-- Files are confined to extraction directory
-- Protection against zip-slip and path traversal attacks
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 9:32, 13:41 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 7:5 |
 
-## sisakulint Detection Result
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-```
-script/actions/advisory/GHSA-cxww-7g56-2vh6-vulnerable.yaml:20:9: artifact is downloaded to an unsafe path "./artifacts" at step "<unnamed>". Workspace-relative paths allow malicious artifacts to overwrite source code, scripts, or dependencies, creating a critical supply chain vulnerability. Extract to '${{ runner.temp }}/artifacts' instead. See https://gh-intel.github.io/lint/docs/rules/artifactpoisoningcritical/ [artifact-poisoning-critical]
-script/actions/advisory/GHSA-cxww-7g56-2vh6-vulnerable.yaml:20:9: Action 'actions/download-artifact@v4.1.2' has a known high severity vulnerability (GHSA-cxww-7g56-2vh6): @actions/download-artifact has an Arbitrary File Write via artifact extraction. Upgrade to version 4.1.3 or later. See: https://github.com/advisories/GHSA-cxww-7g56-2vh6 [known-vulnerable-actions]
-```
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-### Analysis
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | KnownVulnerableActionsRule | Yes |
-| Yes | ArtifactPoisoningCriticalRule | Yes |
+### Quality results
 
-**Detection Details:**
-- `KnownVulnerableActionsRule` successfully detects `actions/download-artifact@v4.1.2` with CVE-2024-42471
-- `ArtifactPoisoningCriticalRule` detects unsafe extraction path `./artifacts` (workspace-relative)
-- Provides specific remediation: Upgrade to version 4.1.3 or later
-- Auto-fix available: Updates to patched version and safe extraction path
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 9:32 |
 
-## Mitigation Recommendations
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-1. **Update immediately**: Upgrade to v4.1.8 or later (pin to commit SHA)
-2. **Pin to safe SHA**: Use `actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16`
-3. **Audit past runs**: Check if malicious artifacts were used in previous runs
-4. **Review workspace**: Verify no unauthorized files were written
-5. **Limit artifact trust**: Download artifacts only from trusted sources
-6. **Add validation**: Verify artifact contents before processing
-7. **Use protected branches**: Prevent workflow file modifications without review
+## Relationship to the advisory
 
-## Technical Details
+The affected implementation is inside an action or reusable workflow. An offline scan of a caller does not read that external implementation. [artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
 
-**Vulnerable Code Pattern:**
-```python
-# Vulnerable extraction (conceptual)
-with zipfile.ZipFile(artifact_path) as zf:
-    for member in zf.namelist():
-        # No path validation - dangerous!
-        zf.extract(member, destination)
-```
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-**Safe Code Pattern:**
-```python
-# Safe extraction with validation
-with zipfile.ZipFile(artifact_path) as zf:
-    for member in zf.namelist():
-        # Validate and normalize path
-        target = os.path.normpath(os.path.join(destination, member))
-        if not target.startswith(destination):
-            raise SecurityError("Path traversal detected")
-        zf.extract(member, destination)
-```
+## Remediation
 
-## References
-- [GitHub Advisory: GHSA-cxww-7g56-2vh6](https://github.com/advisories/GHSA-cxww-7g56-2vh6)
-- [actions/download-artifact Security Advisory](https://github.com/actions/download-artifact/security/advisories/GHSA-cxww-7g56-2vh6)
-- [Related Advisory GHSA-6q32-hq47-5qq3](https://github.com/advisories/GHSA-6q32-hq47-5qq3)
-- [Fix Pull Request #299](https://github.com/actions/download-artifact/pull/299)
-- [Release v4.1.3](https://github.com/actions/download-artifact/releases/tag/v4.1.3)
-- [CVE-2024-42471](https://nvd.nist.gov/vuln/detail/CVE-2024-42471)
-- [sisakulint: KnownVulnerableActionsRule]({{< ref "../rules/knownvulnerableactions.md" >}})
-- [sisakulint: ArtifactPoisoningCriticalRule]({{< ref "../rules/artifactpoisoningcritical.md" >}})
-- [sisakulint: CommitShaRule]({{< ref "../rules/commitsharule.md" >}})
-- [OWASP: Path Traversal](https://owasp.org/www-community/attacks/Path_Traversal)
-- [Zip Slip Vulnerability](https://security.snyk.io/research/zip-slip-vulnerability)
+Upgrade the downloader. Also review the provenance and intended use of downloaded artifacts; fixing path traversal does not establish that an artifact’s contents are trustworthy.
+
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
+
+## Sources and reproducibility
+
+- [Primary advisory](https://github.com/advisories/GHSA-cxww-7g56-2vh6)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released artifact-poisoning implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artifactpoisoning.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

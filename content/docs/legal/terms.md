@@ -24,7 +24,7 @@ sisakulint-agent is a GitHub App that provides:
 
 ## License
 
-sisakulint is open source. See the [LICENSE file](https://github.com/ultra-supara/sisakulint/blob/main/LICENSE) for details.
+sisakulint is open source. See the [LICENSE file](https://github.com/gh-intel/sisakulint/blob/main/LICENSE) for details.
 
 ## Use of Service
 
@@ -96,4 +96,4 @@ For questions about these Terms, please:
 
 sisakulint-agent uses the following technologies:
 - [Probot](https://probot.github.io/) - GitHub App framework
-- [sisakulint](https://github.com/ultra-supara/sisakulint) - Static analysis engine
+- [sisakulint](https://github.com/gh-intel/sisakulint) - Static analysis engine

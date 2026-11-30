@@ -1,0 +1,9 @@
+{{- $title := strings.TrimSpace .Title -}}
+{{- if not $title -}}
+  {{- with .File -}}
+    {{- $name := .ContentBaseName -}}
+    {{- if eq $name "_index" -}}{{- $name = path.Base .Dir -}}{{- end -}}
+    {{- $title = humanize (replace $name "-" " ") -}}
+  {{- end -}}
+{{- end -}}
+{{- return (default "Documentation" $title) -}}

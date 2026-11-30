@@ -1,54 +1,41 @@
-+++
-title = 'Case 01: Dangerous Triggers (pull_request_target)'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 1
-+++
+---
+title: "Case 01: Dangerous Triggers"
+weight: 1
+---
 
-# Case 01: Dangerous Triggers (pull_request_target)
+# Case 01: Dangerous Triggers
 
-## Target File
+## Checked inputs
 
-- `PRTargetWorkflow.yml` → [`script/actions/goat-pr-target-workflow.yml`](../../script/actions/goat-pr-target-workflow.yml)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+- [PRTargetWorkflow.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/PRTargetWorkflow.yml)
 
-The `pull_request_target` trigger executes in the context of the PR's base branch, granting write permissions and access to secrets. This workflow uses `actions/checkout@v4` without specifying an explicit `ref`, and lacks any security mitigations (no permission restrictions, no label conditions, no environment protection). An attacker can execute code in a privileged context by submitting a malicious PR.
+## Understanding the scenario
 
-## Attack Scenario
+A trigger chooses an execution context; the steps decide what crosses into it. In this snapshot the checkout has no PR-head ref, so the file demonstrates a privileged trigger and unanswered permission settings without demonstrating execution of contributor code. Adding an attacker-controlled script to the narrative would change the experiment.
 
-1. Attacker creates a PR from a forked repository containing malicious code
-2. The `pull_request_target` trigger fires the workflow
-3. No permission restrictions or label conditions → any PR triggers execution
-4. Write permissions + secrets access → repository tampering or secret exfiltration
+When reviewing your own workflow, trace three things in order: the event a contributor can cause, the data or code the job consumes, and the authority available to that job. A `pull_request_target` workflow that only labels a request has a different attack surface from one that installs its dependencies. Use the rule result to identify the relevant premise, then inspect the actual consumer.
 
-## sisakulint Detection Results
+## Current behavior and interpretation
 
-### Rules Triggered
+The workflow runs on `pull_request_target`, checks out with no explicit `ref`, and sleeps. The checkout therefore does not by itself establish that pull request code was selected; the previous page incorrectly described submission of a PR as sufficient for arbitrary code execution in this example.
 
-| Rule | Severity | Description |
-|---|---|---|
-| `dangerous-triggers-critical` | Critical | `pull_request_target` used without security mitigations |
-| `permissions` | High | No explicit `permissions` block |
-| `artipacked` | Medium | `persist-credentials: false` not set |
-| `commit-sha` | High | Action not pinned to commit SHA |
-| `missing-timeout-minutes` | Low | No timeout configured |
+v0.4.2 reports a **conditional** `dangerous-triggers.token-write` result. It depends on both `repo.default-token-write` and `repo.pull-request-target-allowed`. The run supplies neither fact. No `untrusted-checkout` finding is reported for this file.
 
-### Detection Message
+Review what untrusted data or code the job actually consumes, which token permissions it has, and any required approvals. Explicitly grant only the permissions the job needs. Adding a label check or a checkout ref is not a universal security fix.
 
-```
-PRTargetWorkflow.yml:4:3: dangerous trigger (critical): workflow uses privileged trigger(s)
-[pull_request_target] without any security mitigations. These triggers grant write access and
-secrets access to potentially untrusted code. Add at least one mitigation: restrict permissions
-(permissions: read-all or permissions: {}), use environment protection, add label conditions,
-or check github.actor. [dangerous-triggers-critical]
-```
+Current rules: [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}), [permissions]({{< ref "docs/rules/permissions.md" >}}).
 
-## Recommended Fix
+| Kind | Certainty | Severity/category | Count |
+|---|---|---|---|
+| `dangerous-triggers.token-write` | conditional | high | 1 |
+| `permissions.unwritten` | conditional | high | 1 |
 
-- Add `permissions: {}` to enforce least privilege
-- Add label conditions (`if: github.event.label.name == 'safe-to-test'`)
-- Use environment protection rules
-- Specify explicit `ref` for checkout
+## Sources and reproduction
 
-## Verdict: DETECTED
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released dangerous-triggers implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dangeroustriggers.go)
+- [Released permissions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/permissions.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

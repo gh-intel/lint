@@ -1,44 +1,37 @@
 ---
-title: "GHSA-pwf7-47c3-mfhx"
+title: "Prek Action: installer inputs as shell source"
 weight: 32
 ---
 
-# GHSA-pwf7-47c3-mfhx
+# GHSA-pwf7-47c3-mfhx: Prek Action: installer inputs as shell source
 
-## Summary
+## Advisory
 
-| Field | Value |
-|-------|-------|
-| CVE | Not assigned |
-| Affected Action | j178/prek-action |
-| Severity | Critical (CVSS 10.0) |
-| Vulnerability Type | Code Injection (CWE-94) |
-| Published | 2025-01-29 |
+prek-action inserted version and extra-argument inputs into executable shell context in its composite action. If those inputs are attacker-controlled, commands can execute without visibly failing the action.
 
-## Vulnerability Description
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-pwf7-47c3-mfhx) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
 
-The j178/prek-action GitHub Action (versions ≤ v1.0.5) contains a critical code injection vulnerability affecting three input parameters: `inputs.prek-version`, `inputs.extra_args`, and `inputs.extra-args`. Attackers can inject arbitrary shell commands that execute in the action's context with access to secrets and repository write permissions.
+| Field | Advisory record |
+|---|---|
+| CVE | Not assigned in the record |
+| Advisory severity | critical |
+| Database publication | 2025-09-29 |
 
-**Technical Details:**
-- The vulnerability exists in the composite action's `action.yml` file where user inputs are directly interpolated into shell commands without sanitization
-- CVSS Score: 10.0/10 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H)
-- Attack Vector: Network-based, requires low privileges (ability to trigger workflows)
-- Scope Change: Yes - impacts resources beyond the component's security scope
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `j178/prek-action` | `<= 1.0.5` | `1.0.6` |
 
-**Proof of Concept:**
-The advisory demonstrates a sophisticated exploit that:
-1. Dumps all environment variables to the workflow summary via `printenv >> $GITHUB_STEP_SUMMARY`
-2. Extracts secrets character-by-character to bypass detection: `${MY_SECRET:0:1}a${MY_SECRET:1}`
-3. Allows the action to continue normally, potentially evading detection
+## How the vulnerability works
 
-**The Fix (v1.0.6):**
-The patch implements three security measures:
-1. Input validation using whitelist regex: `^[a-zA-Z0-9._/\\- ]+$`
-2. Moving user inputs to environment variables instead of direct substitution
-3. Proper quoting around all variable expansions
+Version and extra-argument inputs are convenient configuration interfaces, but they should not become arbitrary executable fragments. In a composite action the expansion may be hidden from the caller, leaving a workflow that looks like a simple tool invocation while its forwarded values alter the underlying script.
 
-## Vulnerable Pattern
+Upgrade the action and distinguish a fixed version selector from an open-ended argument string. Use an explicit set of allowed options when external input can affect configuration. A normal-looking exit status is not evidence that injected commands did not run; the process can continue after unintended work.
 
+## Documentation example
+
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
+
+<!-- sisakulint-case-example:start -->
 ```yaml
 on:
   pull_request_target:
@@ -58,56 +51,51 @@ jobs:
           prek-version: ${{ github.event.inputs.prek-version || '0.2.2' }}
           extra_args: ${{ github.event.inputs.extra_args }}
 ```
+<!-- sisakulint-case-example:end -->
 
-**Attack Vector**: An attacker can trigger the workflow with crafted input:
-- `prek-version: $(printenv >> $GITHUB_STEP_SUMMARY && echo "0.2.2")`
-- This executes `printenv` and leaks all environment variables including secrets
+## Reproduced result with v0.4.2
 
-## sisakulint Detection Result
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
-```
-script/actions/advisory/GHSA-pwf7-47c3-mfhx-vulnerable.yaml:26:16: checking out untrusted code from pull request in workflow with privileged trigger 'pull_request_target' (line 12). This allows potentially malicious code from external contributors to execute with access to repository secrets. Use 'pull_request' trigger instead, or avoid checking out PR code when using 'pull_request_target'. See https://gh-intel.github.io/lint/docs/rules/untrustedcheckout/ for more details [untrusted-checkout]
-script/actions/advisory/GHSA-pwf7-47c3-mfhx-vulnerable.yaml:29:9: Action 'j178/prek-action@v0.2.0' has a known critical severity vulnerability (GHSA-pwf7-47c3-mfhx): j178/prek-action vulnerable to arbitrary code injection in composite action. Upgrade to version 1.0.6 or later. See: https://github.com/advisories/GHSA-pwf7-47c3-mfhx [known-vulnerable-actions]
+```sh
+sisakulint --root example-root --format json
 ```
 
-### Analysis
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 13:32 |
+| [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · `token-write` | conditional | high | 7:5 |
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | KnownVulnerableActionsRule | Yes |
-| Yes | UntrustedCheckoutRule | Yes |
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-sisakulint successfully detects this vulnerability through the KnownVulnerableActionsRule, which identifies the specific vulnerable version (v0.2.0) of j178/prek-action and recommends upgrading to version 1.0.6 or later. Additionally, it detects the untrusted checkout pattern and other security issues in the workflow.
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-## Mitigation
+- `{"eq":true,"query":{"input_path":".github/workflows/example.yml","kind":"repo.pull-request-target-allowed"}}`
 
-1. **Use fixed version strings**: Avoid dynamic input interpolation
-   ```yaml
-   with:
-     prek-version: '0.2.2'
-     extra_args: '--verbose'
-   ```
+### Quality results
 
-2. **Validate inputs**: Use environment variables and validate format
-   ```yaml
-   env:
-     PREK_VERSION: ${{ github.event.inputs.prek-version }}
-   run: |
-     if [[ "$PREK_VERSION" =~ ^[a-zA-Z0-9.\-]+$ ]]; then
-       echo "Valid version: $PREK_VERSION"
-     else
-       echo "Invalid version format"
-       exit 1
-     fi
-   ```
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 13:32 |
 
-3. **Update to patched version**: Use the latest version of prek-action with security fixes
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-## References
+## Relationship to the advisory
 
-- [GitHub Advisory](https://github.com/advisories/GHSA-pwf7-47c3-mfhx)
-- [Repository Security Advisory](https://github.com/j178/prek-action/security/advisories/GHSA-pwf7-47c3-mfhx)
-- [Security Patch Commit](https://github.com/j178/prek-action/commit/6b7c6ef5c3875c766893b881b40773cd5605bde3)
-- [j178/prek-action Repository](https://github.com/j178/prek-action)
-- [sisakulint: Code Injection Rules]({{< ref "../rules/codeinjectioncritical.md" >}})
-- [sisakulint: Argument Injection Rules]({{< ref "../rules/argumentinjection.md" >}})
+The affected implementation is inside an action or reusable workflow. An offline scan of a caller does not read that external implementation. [code-injection]({{< ref "docs/rules/code-injection.md" >}}) may identify related visible patterns, but generic trigger, permission and tag findings are not detection of this advisory’s underlying defect.
+
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
+
+## Remediation
+
+Use a patched release of the affected package listed above, then review the actual workflow and action inputs. Where attacker text is needed as data, pass it through an appropriate data interface rather than inserting it into shell or JavaScript source. Review the action’s implementation as well as the caller.
+
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
+
+## Sources and reproducibility
+
+- [Primary advisory](https://github.com/advisories/GHSA-pwf7-47c3-mfhx)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released code-injection implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)
