@@ -26,6 +26,7 @@ Output goes to `public/`. Current content uses ordinary links and does not call 
 - `content/docs/advisory/`, `ghsl/`, and `goat/` contain case studies; `blog/` contains dated analysis.
 - `static/css/landing.css` styles the home page; `static/css/sisaku-theme.css` supplies shared variables; `static/css/docs.css` styles the separate documentation surface. Preserve the landing page's Tokyo/neon/mascot identity.
 - `static/js/docs.js` adds local search, directory filtering, code copying, mobile navigation, and reference deep links. The drawer breakpoint must match `docs.css` (820px). No search or analytics service is required.
+- `content/docs/videos.md` lists the release videos with the `videos` shortcode (`layouts/shortcodes/videos.html`). `scripts/fetch-videos.sh` puts them into `static/videos/` and `data/videos/` before the build, from the `video-*` releases of gh-intel/sisakulint-video; neither directory is committed. Without them the page says that no video has been published.
 - `layouts/shortcodes/details.html` renders disclosure contents as Markdown. `assets/mermaid.json` supplies the readable dark diagram theme. Neither override requires changing the pinned theme module.
 
 ## Accuracy requirements
@@ -40,7 +41,7 @@ Run CLI examples against the documented binary. Keep full version information an
 
 ## Deployment
 
-The GitHub Actions workflow builds PRs and pushes to `main`. A separate job deploys only `main` to GitHub Pages. The build runs `hugo --minify`; it does not start the Python OGP service.
+The GitHub Actions workflow builds PRs and pushes to `main`, and rebuilds `main` once a day to take in new release videos. A separate job deploys only `main` to GitHub Pages. The build fetches the release videos (`scripts/fetch-videos.sh`, three attempts; a failed fetch fails the build and leaves the deployed site as it was), then runs `hugo --minify`; it does not start the Python OGP service.
 
 ## Theme updates
 

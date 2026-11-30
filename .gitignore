@@ -4,3 +4,5 @@ ignore
 .venv
 __pycache__/
 *.py[cod]
+static/videos/
+data/videos/

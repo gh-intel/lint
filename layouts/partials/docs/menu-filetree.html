@@ -3,6 +3,7 @@
 {{- with .File -}}{{- $currentRule = .ContentBaseName -}}{{- end -}}
 <ul class="docs-menu sk-docs-menu">
   <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/_index.md" "current" $current "label" "Overview") }}</li>
+  <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/videos.md" "current" $current) }}</li>
   <li class="docs-nav-section">
     <span class="docs-nav-label sk-menu-label">Start and integrate</span>
     <ul>

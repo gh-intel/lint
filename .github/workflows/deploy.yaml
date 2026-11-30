@@ -10,6 +10,9 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
+  # Rebuild once a day to take in the release videos published by gh-intel/sisakulint-video.
+  schedule:
+    - cron: "41 4 * * *"
 
 # Allow this job to clone the repo and create a page deployment
 permissions:
@@ -32,6 +35,10 @@ jobs:
         with:
           hugo-version: "0.168.0"
           extended: true
+      - name: Fetch release videos
+        run: scripts/fetch-videos.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Build Hugo
         run: hugo --minify
       - name: Check documentation UI contracts
