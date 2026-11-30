@@ -5,15 +5,15 @@ weight: 110
 
 # `missing-timeout-minutes`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A job on a runner writes no timeout-minutes, so a job that stops making progress runs for 360 minutes before GitHub cancels the job.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/missingtimeoutminutes.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/missingtimeoutminutes.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `missing-timeout-minutes` |
 | Inputs | workflow files |
@@ -39,11 +39,11 @@ the job {job} has no timeout-minutes
 
 **Remedy:** Write timeout-minutes on the job, a little above the time that the job usually takes.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/missing-timeout-minutes/job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/missing-timeout-minutes/job.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/missing-timeout-minutes/job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/missing-timeout-minutes/job.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -63,11 +63,11 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 A fact listed for a form can remove that finding when the answer rules out its consequence.
 
-The v0.4.2 registry declares no entries in this category. This is not a claim of complete detection.
+The documented registry declares no entries in this category. This is not a claim of complete detection.
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain missing-timeout-minutes

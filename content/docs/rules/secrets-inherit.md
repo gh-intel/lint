@@ -5,15 +5,15 @@ weight: 36
 
 # `secrets-inherit`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A job lets the reusable workflow that it calls reference every secret that the job has, of the organization and the repository, not only the secrets that the workflow needs.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinherit.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinherit.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `secrets-inherit` |
 | Inputs | workflow files |
@@ -42,7 +42,7 @@ the job calls {uses}, a reusable workflow of another repository, with secrets: i
 
 **Remedy:** Declare in on.workflow_call.secrets of the called workflow the secrets it reads, and pass those one by one under secrets:.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/remote.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/remote.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/remote.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/remote.yml).
 
 ### `secrets-inherit.local`
 
@@ -58,11 +58,11 @@ the job calls {uses} with secrets: inherit, and either a job of the called workf
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/local.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/local.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/local.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/local.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -106,7 +106,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain secrets-inherit

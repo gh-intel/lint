@@ -5,15 +5,15 @@ weight: 20
 
 # `cache-poisoning`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A job that an attacker's event runs, which no one approves, has a cache-mode that saves to the cache of the default branch's scope: what the attacker saves there, through a flaw that runs their code or by the job's own steps, later runs of the repository restore and run.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cachepoisoning.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cachepoisoning.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `cache-poisoning` |
 | Inputs | workflow files |
@@ -44,7 +44,7 @@ the job runs on {cache_write_on}, which an attacker triggers, with no approval, 
 
 **Facts used by this finding kind:** `repo.environment-protected`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/writable-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/writable-job.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/writable-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/writable-job.yml).
 
 ### `cache-poisoning.saved-checkout`
 
@@ -60,7 +60,7 @@ the job runs on {cache_write_on}, which an attacker triggers, with no approval, 
 
 **Facts used by this finding kind:** `repo.environment-protected`, `git.commit-contains`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/saved-checkout.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/saved-checkout.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/saved-checkout.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/saved-checkout.yml).
 
 ### `cache-poisoning.attacker-key`
 
@@ -76,7 +76,7 @@ the job runs on {cache_write_on}, which an attacker triggers, with no approval, 
 
 **Facts used by this finding kind:** `repo.environment-protected`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/attacker-key.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/attacker-key.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/attacker-key.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/attacker-key.yml).
 
 ### `cache-poisoning.attacker-path`
 
@@ -92,7 +92,7 @@ the job runs on {cache_write_on}, which an attacker triggers, with no approval, 
 
 **Facts used by this finding kind:** `repo.environment-protected`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/attacker-path.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/attacker-path.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/attacker-path.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/attacker-path.yml).
 
 ## Automatic fixes
 
@@ -199,7 +199,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain cache-poisoning

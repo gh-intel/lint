@@ -5,15 +5,15 @@ weight: 21
 
 # `code-injection`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A value an attacker controls is written by ${{ }} into a run script or the script of actions/github-script, where it runs as code; or the script of a run of bash passes such a value, through a variable of env, to a command or a place that reads the value as code.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `code-injection` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -44,7 +44,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/controlled.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/controlled.yml).
 
 ### `code-injection.env-variable`
 
@@ -60,7 +60,7 @@ the script of the step (run:) passes the value of the variable {variable} to {co
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/env-variable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/env-variable.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/env-variable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/env-variable.yml).
 
 ### `code-injection.env-variable-wiki`
 
@@ -76,7 +76,7 @@ the script of the step (run:) passes the value of the variable {variable} to {co
 
 **Facts used by this finding kind:** `repo.wiki-open`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/env-variable-wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/env-variable-wiki.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/env-variable-wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/env-variable-wiki.yml).
 
 ### `code-injection.wiki`
 
@@ -92,7 +92,7 @@ the script of the step (run:) passes the value of the variable {variable} to {co
 
 **Facts used by this finding kind:** `repo.wiki-open`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/wiki.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/wiki.yml).
 
 ## Automatic fixes
 
@@ -225,7 +225,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain code-injection
@@ -245,7 +245,7 @@ The fix check covers the selected rules. Run the full rule selection as well bef
 
 ## Migration from older rule IDs
 
-Earlier releases used `code-injection-critical`, `code-injection-medium`, `reusable-workflow-taint` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in v0.4.2. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `code-injection-critical`, `code-injection-medium`, `reusable-workflow-taint` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

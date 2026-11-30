@@ -1,11 +1,11 @@
 ---
-title: "Rules (v0.4.2)"
+title: "Rules"
 weight: 2
 ---
 
-# Rules in sisakulint v0.4.2
+# Rules
 
-The public v0.4.2 registry contains **35 security rules and 13 quality rules**. The pages below follow the registry emitted by the released binary; rule IDs, finding kinds, default selection, fixes, examples, and limitations are version-specific. [Release source](https://github.com/gh-intel/sisakulint/tree/v0.4.2/) · [Migration from older releases](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md).
+The catalog documents the current registry of the rewritten engine introduced in v0.4.0. The [verification baseline]({{< ref "docs/_index.md" >}}#release-sources) currently contains **35 security rules and 13 quality rules**. The pages below follow the registry emitted by the released binary; rule IDs, finding kinds, default selection, fixes, examples, and limitations can change between releases. Use `sisakulint --registry=full` and `sisakulint --explain RULE` for the installed binary's exact contract. [Release source](https://github.com/gh-intel/sisakulint/tree/v0.4.2/) · [Migration from older releases](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md).
 
 ## Reading results
 
@@ -94,7 +94,7 @@ An explicitly selected rule runs even when its required facts are unavailable; i
 
 ## Fixes
 
-The release declares **15 fix kinds across 12 security rules**. A fix kind does not promise a fix for every finding. Only the `pin-sha` fix of `commit-sha` and the `pin-head-sha` fix of `untrusted-checkout-toctou` are classified `safe`; the other 13 fix kinds require review. Quality rules declare no automatic fixes in this release.
+The documented registry declares **15 fix kinds across 12 security rules**. A fix kind does not promise a fix for every finding. Only the `pin-sha` fix of `commit-sha` and the `pin-head-sha` fix of `untrusted-checkout-toctou` are classified `safe`; the other 13 fix kinds require review. Quality rules declare no automatic fixes in the documented registry.
 
 `--fix` selects safe fixes. `--fix=review` also includes review fixes, with their side effects stated in the report. `--dry-run` emits a diff. Unknown facts, unsupported edit forms, and findings in another repository can prevent a fix. The engine rechecks selected rules; this is not proof of every runtime property. [Fix contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/registry.go) · [Fix application](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/apply.go).
 

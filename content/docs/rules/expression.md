@@ -5,15 +5,15 @@ weight: 109
 
 # `expression`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A ${{ }} that GitHub accepts in the file does not work when the workflow runs: the value of the ${{ }} has a type that the key of the ${{ }} does not take, a call of format(), case() or fromJSON() in the ${{ }} fails, the value of a ${{ }} in a text is an object or an array (the text of an if is the rule cond's, not this rule's), or the ${{ }} reads a configuration variable by a name that no level of GitHub can define.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/expression.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/expression.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `expression` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -39,7 +39,7 @@ the expression {expression} is written in a text, with other text or another exp
 
 **Remedy:** Write the property of the object that holds the value, such as github.event.pull_request.number in place of github.event.pull_request; or toJSON(...) of the value, which gives the value as JSON; or join(...) of an array, such as join(github.event.pull_request.labels.*.name, ', '). In a run script, put such an expression in env of the step and read the variable in the script, since a value that ${{ }} writes into a script becomes part of the code of the script (the rule code-injection reports a value of an attacker there).
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/embedded-object.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/embedded-object.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/embedded-object.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/embedded-object.yml).
 
 ### `expression.failed-job`
 
@@ -51,7 +51,7 @@ the expression {expression} of {key} {error}
 
 **Remedy:** Write the expression so that the expression gives a value of a type that the place of the expression takes, and so that each function gets arguments that the function can use: fromJSON(...) turns a string such as 'true' or '5' into a boolean or a number; a property of an object whose value is a string, or toJSON(...) of the object, gives a string; format() needs an argument for each placeholder of its format string; each predicate of case() needs to be a boolean, such as a comparison; fromJSON() needs a string, not an object or an array.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-job.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-job.yml).
 
 ### `expression.failed-step`
 
@@ -63,7 +63,7 @@ the expression {expression} of {key} {error}
 
 **Remedy:** Write the expression so that the expression gives a value of a type that the place of the expression takes, and so that each function gets arguments that the function can use: fromJSON(...) turns a string such as 'true' or '5' into a boolean or a number; a property of an object whose value is a string, or toJSON(...) of the object, gives a string; format() needs an argument for each placeholder of its format string; each predicate of case() needs to be a boolean, such as a comparison; fromJSON() needs a string, not an object or an array.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-step.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-step.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-step.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-step.yml).
 
 ### `expression.ignored-setting`
 
@@ -75,7 +75,7 @@ the expression {expression} of {key} {error}
 
 **Remedy:** Write the expression so that the expression gives a value of a type that the place of the expression takes, and so that each function gets arguments that the function can use: fromJSON(...) turns a string such as 'true' or '5' into a boolean or a number; a property of an object whose value is a string, or toJSON(...) of the object, gives a string; format() needs an argument for each placeholder of its format string; each predicate of case() needs to be a boolean, such as a comparison; fromJSON() needs a string, not an object or an array.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/ignored-setting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/ignored-setting.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/ignored-setting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/ignored-setting.yml).
 
 ### `expression.undefinable-configuration-variable`
 
@@ -87,7 +87,7 @@ the expression {expression} reads the configuration variable {name}, a name that
 
 **Remedy:** Write the name of a configuration variable that a level defines; the name of a configuration variable must have only ASCII letters, digits and _, must not start with a digit, and must not start with GITHUB_ with any of its letters in upper case or lower case.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/undefinable-configuration-variable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/undefinable-configuration-variable.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/undefinable-configuration-variable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/undefinable-configuration-variable.yml).
 
 ### `expression.unstarted-caller`
 
@@ -109,11 +109,11 @@ the expression {expression} of {key} {error}
 
 **Remedy:** Write the expression so that the expression gives a value of a type that the place of the expression takes, and so that each function gets arguments that the function can use: fromJSON(...) turns a string such as 'true' or '5' into a boolean or a number; a property of an object whose value is a string, or toJSON(...) of the object, gives a string; format() needs an argument for each placeholder of its format string; each predicate of case() needs to be a boolean, such as a comparison; fromJSON() needs a string, not an object or an array.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/unstarted-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/unstarted-job.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/unstarted-job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/unstarted-job.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -148,7 +148,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain expression

@@ -5,15 +5,15 @@ weight: 38
 
 # `set-output-injection`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A step that has an id prints a value an attacker controls to the log of the step, and the runner reads a set-output command in the printed value as a command that sets an output of the step; the runner sets the outputs of a step only when the step has an id.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/setoutputinjection.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/setoutputinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `set-output-injection` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -44,11 +44,11 @@ the value of {expr_ref} is printed to the log of a step, the step has an id, and
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/set-output-injection/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/set-output-injection/controlled.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/set-output-injection/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/set-output-injection/controlled.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -135,7 +135,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain set-output-injection

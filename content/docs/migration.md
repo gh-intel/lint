@@ -1,11 +1,11 @@
 ---
-title: "Migration to v0.4.2"
+title: "Migration from earlier releases"
 weight: 40
 ---
 
-# Migrating to sisakulint v0.4.2
+# Migrating to the rewritten linter
 
-**v0.4.0 introduced the rewritten v1 linter.** The implementation name “v1” does not mean a v1.0.0 release. Versions up to v0.3.8 use the earlier implementation; v0.4.0, v0.4.1, and v0.4.2 use the new one. There is no compatibility wrapper for the old flags, exit codes, rule IDs, report formats, or configuration.
+**v0.4.0 introduced the rewritten v1 linter.** The implementation name “v1” does not mean a v1.0.0 release. Versions up to v0.3.8 use the earlier implementation; v0.4.0 introduced the new one, which subsequent releases build on. There is no compatibility wrapper for the old flags, exit codes, rule IDs, report formats, or configuration.
 
 Some old flag names still parse with a different meaning. Review the commands and consumers around the executable, including wrapper actions, report parsers, and CI gates.
 
@@ -14,7 +14,7 @@ Source: [upstream migration guide at v0.4.2](https://github.com/gh-intel/sisakul
 ## Install the new module
 
 ```sh
-go install github.com/gh-intel/sisakulint/cmd/sisakulint@v0.4.2
+go install github.com/gh-intel/sisakulint/cmd/sisakulint@latest
 sisakulint --version
 ```
 
@@ -24,11 +24,11 @@ The old releases declare the old module path. To deliberately retain v0.3.8 for 
 go install github.com/sisaku-security/sisakulint/cmd/sisakulint@v0.3.8
 ```
 
-Both commands install an executable named `sisakulint`; keep separate copies if comparing them. Using the new `gh-intel` module path with `@v0.3.8` fails because the declared module path differs. See [installation]({{< relref "getting-started.md" >}}) for the toolchain requirement and prebuilt releases.
+For repeatable upgrades, pin the new command to the release tag you have tested. Both commands install an executable named `sisakulint`; keep separate copies if comparing them. Using the new `gh-intel` module path with `@v0.3.8` fails because the declared module path differs. See [installation]({{< relref "getting-started.md" >}}) for the toolchain requirement and prebuilt releases.
 
 ## Replace old CLI usage
 
-| v0.3.8 and earlier | v0.4.2 |
+| v0.3.8 and earlier | Rewritten CLI (v0.4+) |
 |---|---|
 | `-fix on` | `--fix` for safe fixes; `--fix=review` for all available fixes. |
 | `-fix off` | Omit `--fix`. |
@@ -102,4 +102,4 @@ Sources: [exit-code migration](https://github.com/gh-intel/sisakulint/blob/3e8ed
 
 When moving from v0.4.0, remove `--no-assumptions` and its configuration key. The new behavior is the default; keeping the flag fails with 64 and keeping the key fails with 66. A finding previously confirmed only by an assumed fact can now contribute bit 2 instead of bit 1. Supply verified answers through `--fact`, `--facts`, repository files, or `--online` where supported.
 
-The report schema name stays `sisakulint/report/v0` across these releases, but the schema content changes. Use the [schema from v0.4.2](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json) with v0.4.2 reports; a v0.4.1 validator rejects the new `call_paths` field. See [configuration and facts]({{< relref "configuration.md" >}}) and [CLI and reports]({{< relref "cli.md" >}}) for the current behavior.
+The report schema name stays `sisakulint/report/v0` across these releases, but the schema content changes. For example, use the [schema from v0.4.2](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json) with v0.4.2 reports; a v0.4.1 validator rejects the new `call_paths` field. See [configuration and facts]({{< relref "configuration.md" >}}) and [CLI and reports]({{< relref "cli.md" >}}) for the current behavior.

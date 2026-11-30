@@ -5,15 +5,15 @@ weight: 31
 
 # `request-forgery`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 An attacker's value decides the host to which a command or an action sends a request. When the request carries a secret or the job's token, the attacker's server receives the secret or the token. When the job runs on a self-hosted runner, the request reaches services of the runner's network, with or without a credential.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/requestforgery.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/requestforgery.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `request-forgery` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -44,7 +44,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.wiki-open`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/action-input.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/action-input.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/action-input.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/action-input.yml).
 
 ### `request-forgery.credential-host`
 
@@ -60,7 +60,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.wiki-open`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/credential-host.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/credential-host.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/credential-host.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/credential-host.yml).
 
 ### `request-forgery.runner-network`
 
@@ -76,11 +76,11 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.wiki-open`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/runner-network.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/runner-network.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/runner-network.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/runner-network.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -183,7 +183,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain request-forgery
@@ -195,7 +195,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Migration from older rule IDs
 
-Earlier releases used `request-forgery-critical`, `request-forgery-medium` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in v0.4.2. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `request-forgery-critical`, `request-forgery-medium` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

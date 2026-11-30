@@ -5,15 +5,15 @@ weight: 39
 
 # `unmasked-secret-exposure`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A value taken out of a secret by fromJSON is written where the runner prints it, and the runner masks only whole secrets.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unmaskedsecretexposure.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unmaskedsecretexposure.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `unmasked-secret-exposure` |
 | Inputs | workflow files |
@@ -44,7 +44,7 @@ a value taken out of the secrets {secrets} is written where the runner prints it
 
 **Facts used by this finding kind:** `repo.public`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/private.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/private.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.yml).
 
 ### `unmasked-secret-exposure.public`
 
@@ -60,11 +60,11 @@ a value taken out of the secrets {secrets} is written where the runner prints it
 
 **Facts used by this finding kind:** `repo.public`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/public.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/public.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -123,7 +123,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain unmasked-secret-exposure

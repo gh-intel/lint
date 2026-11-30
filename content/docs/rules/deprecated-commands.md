@@ -5,15 +5,15 @@ weight: 106
 
 # `deprecated-commands`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 The run script of a step prints to the log of the step, as ::name at the head of a line or ##[name anywhere in a line (such as ##[set-output name=x;]v), a workflow command that GitHub deprecated (set-output, save-state) or disabled (set-env, add-path).
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatedcommands.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatedcommands.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `deprecated-commands` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -39,7 +39,7 @@ the run script of the step prints the workflow command {command}, which GitHub d
 
 **Remedy:** For set-output, write name=value to the file $GITHUB_OUTPUT; for a value of many lines, write the line name&lt;&lt;DELIM, the lines of the value and the line DELIM, where DELIM is a random text that the value does not contain. For save-state, remove the command, because no step reads the state that a run script saves.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/deprecated-command.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/deprecated-command.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/deprecated-command.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/deprecated-command.yml).
 
 ### `deprecated-commands.disabled-command`
 
@@ -51,11 +51,11 @@ the run script of the step prints the workflow command {command}, which GitHub d
 
 **Remedy:** Write name=value to the file $GITHUB_ENV for set-env, or the directory to the file $GITHUB_PATH for add-path, and remove ACTIONS_ALLOW_UNSECURE_COMMANDS.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/disabled-command.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/disabled-command.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/disabled-command.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/disabled-command.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -87,7 +87,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain deprecated-commands

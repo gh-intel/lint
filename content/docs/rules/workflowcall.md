@@ -6,7 +6,7 @@ bookHidden: true
 
 # Migration: workflowcall
 
-This URL is preserved for links to the previous documentation. The current documentation is versioned against **sisakulint v0.4.2**.
+This URL is preserved for links to the previous implementation. See the [current rule catalog]({{< ref "docs/rules/_index.md" >}}) for the rewritten engine introduced in v0.4.0.
 
 ## Reusable workflow call validation
 
@@ -22,4 +22,4 @@ sisakulint --root . --format json
 
 See the [workflow model](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/workflow/doc.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/report-v0.json), and [migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
-[Browse all 48 current rules]({{< ref "docs/rules/_index.md" >}}).
+[Browse the current rules]({{< ref "docs/rules/_index.md" >}}).

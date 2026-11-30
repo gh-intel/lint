@@ -18,7 +18,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ .Site.Title }} — GitHub Actions static analysis</title>
-  <meta name="description" content="sisakulint {{ $catalog.version }}: static analysis for GitHub Actions workflows and actions, with explicit facts, evidence, detection limits, and reviewable fixes." />
+  <meta name="description" content="sisakulint: static analysis for GitHub Actions workflows and actions, with explicit facts, evidence, detection limits, and reviewable fixes." />
   <link rel="canonical" href="{{ .Permalink }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,12 +77,12 @@
     </div>
     <div class="sk-container sk-hero-grid">
       <div>
-        <span class="sk-eyebrow">Documentation for {{ $catalog.version }}</span>
+        <span class="sk-eyebrow">GitHub Actions security and quality</span>
         <h1>Understand the threats<br />in your <span class="sk-accent">GitHub Actions.</span></h1>
         <p class="sk-hero-sub">Analyze workflows and actions with explicit rules, traceable evidence, and reviewable fixes. See what is confirmed, what depends on missing facts, and what the analyzer cannot decide.</p>
         <div class="sk-cta-row">
           <a class="sk-btn sk-btn-primary" href="{{ "docs/getting-started/" | relURL }}">Get started →</a>
-          <a class="sk-btn sk-btn-ghost" href="{{ "docs/migration/" | relURL }}">Upgrading from v0.3?</a>
+          <a class="sk-btn sk-btn-ghost" href="{{ "docs/migration/" | relURL }}">Migration guide</a>
         </div>
         <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Explicit fix safety</span></div>
       </div>
@@ -108,10 +108,10 @@
     </div>
   </section>
 
-  <section class="sk-stats" aria-label="Version-scoped rule registry">
+  <section class="sk-stats" aria-label="Rule registry">
     <div class="sk-container sk-stats-grid">
-      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.security }}</div><div class="sk-stat-label">Security rules · {{ $catalog.version }}</div></div>
-      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.quality }}</div><div class="sk-stat-label">Quality rules · {{ $catalog.version }}</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.security }}</div><div class="sk-stat-label">Security rules</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.quality }}</div><div class="sk-stat-label">Quality rules</div></div>
       <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "fixKinds" }}</div><div class="sk-stat-label">Fix kinds across {{ $counts.Get "fixRules" }} rules</div></div>
       <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "safeFixes" }}</div><div class="sk-stat-label">Fix kinds classified as safe</div></div>
     </div>
@@ -121,13 +121,13 @@
     <div class="sk-container">
       <span class="sk-section-tag">// analysis and evidence</span>
       <h2>Read the finding. Check the conditions.</h2>
-      <p class="sk-section-lede">The released rule registry describes each threat, finding kind, fix, and known limitation. Counts describe available rules; some rules need facts or explicit selection to run.</p>
+      <p class="sk-section-lede">The released rule registry describes each threat, finding kind, fix, and known limitation. Counts describe the documented registry; some rules need facts or explicit selection to run.</p>
       <div class="sk-features">
         <div class="sk-feature"><h3>Workflow and action analysis</h3><p>Inspect workflow triggers, permissions, expression sources, and supported local calls. Each rule states which flows it can follow and which outputs remain inconclusive.</p></div>
-        <div class="sk-feature"><h3>Facts you can inspect</h3><p>Local analysis is offline by default. Supply facts about the repository or use <code>--online</code> to request unanswered facts from GitHub. A finding that depends on an unanswered fact stays conditional.</p></div>
+        <div class="sk-feature"><h3>Facts you can inspect</h3><p>Local analysis is offline by default. Supply facts about the repository or use <code>--online</code> to request unanswered facts from GitHub. Since v0.4.1, a finding that depends on an unanswered fact stays conditional.</p></div>
         <div class="sk-feature"><h3>Threats and quality findings</h3><p>Security findings describe an attacker and a consequence. Quality findings cover reliability and maintainability; they have no security severity and set no exit-code bit.</p></div>
         <div class="sk-feature"><h3>Fixes with a safety class</h3><p><code>--fix</code> applies available safe fixes. <code>--fix=review</code> also applies fixes with declared side effects. Start with <code>--fix --dry-run</code> and review the changes.</p></div>
-        <div class="sk-feature"><h3>Structured reports</h3><p>Use text, line, JSON, or SARIF output. In {{ $catalog.version }}, JSON findings include <code>call_paths</code> and SARIF includes corresponding <code>codeFlows</code>.</p></div>
+        <div class="sk-feature"><h3>Structured reports</h3><p>Use text, line, JSON, or SARIF output. Since v0.4.2, JSON findings include <code>call_paths</code> and SARIF includes corresponding <code>codeFlows</code>.</p></div>
         <div class="sk-feature"><h3>Documented limits</h3><p>A rule lists forms it does not detect and situations it cannot decide. A clean report does not establish the absence of vulnerabilities.</p></div>
       </div>
       <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
@@ -155,7 +155,7 @@
 
   <section class="sk-section" id="rules">
     <div class="sk-container">
-      <span class="sk-section-tag">// {{ $catalog.version }} registry</span>
+      <span class="sk-section-tag">// rule registry</span>
       <h2>Current rule catalog.</h2>
       <p class="sk-section-lede">Find detection conditions, finding kinds, fix safety, and limits on each rule page. The old severity-suffixed IDs were consolidated in v0.4.0; severity now belongs to the finding.</p>
       <div class="sk-cats">
@@ -173,7 +173,7 @@
           <p class="sk-source-note">Run <code>sisakulint --registry</code> to inspect the machine-readable catalog, or <code>sisakulint --explain all</code> to read the rule descriptions.</p>
         </div>
       </div>
-      <p class="sk-source-note"><a href="{{ "docs/rules/" | relURL }}">Rule defaults and migration links →</a></p>
+      <p class="sk-source-note"><a href="{{ "docs/rules/" | relURL }}">Rule defaults and migration links →</a> · <a href="{{ "docs/" | relURL }}#release-sources">Reference release and compatibility</a></p>
     </div>
   </section>
 
@@ -181,7 +181,7 @@
     <div class="sk-container">
       <span class="sk-section-tag">// install and run</span>
       <h2>Start with your repository.</h2>
-      <p class="sk-section-lede">These pages document {{ $catalog.version }}. Check <code>sisakulint --version</code> after installation, especially when upgrading an existing CI job.</p>
+      <p class="sk-section-lede">Install a current release of the rewritten engine. Check <code>sisakulint --version</code> after installation, especially when upgrading an existing CI job.</p>
       <div class="sk-install-grid">
         <div class="sk-install-card">
           <h4>Homebrew</h4>
@@ -191,7 +191,7 @@ sisakulint --version</code></pre>
         </div>
         <div class="sk-install-card">
           <h4>Release archives</h4>
-          <p>Choose the archive for your operating system and architecture from the <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">v0.4.2 release</a>, verify it against the published checksums, and put the extracted binary on your PATH.</p>
+          <p>Choose the archive for your operating system and architecture from the <a href="https://github.com/gh-intel/sisakulint/releases">releases page</a>, verify it against the published checksums, and put the extracted binary on your PATH.</p>
           <p><a href="{{ "docs/getting-started/" | relURL }}">Installation and first scan →</a></p>
         </div>
       </div>
@@ -230,7 +230,7 @@ sisakulint --root . --fix=review --dry-run</code></pre>
       <div class="sk-faq">
         <details><summary>Does sisakulint need network access?</summary><p>A local run is offline by default. <code>--online</code> asks GitHub for unanswered facts and can read supported external composite actions and reusable workflows. <code>--remote</code> reads a repository through the GitHub API. The token source is the <code>GITHUB_TOKEN</code> environment variable. See <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>.</p></details>
         <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> runs only when named. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> selects exact rule IDs.</p></details>
-        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in {{ $catalog.version }}, and only {{ $counts.Get "safeFixes" }} kinds are classified as safe. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
+        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in the documented registry, and only {{ $counts.Get "safeFixes" }} kinds are classified as safe. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
         <details><summary>Will my old commands and configuration still work?</summary><p>v0.4.0 introduced the rewritten engine with breaking changes to flags, rule IDs, report formats, and exit statuses. Configuration is read only with <code>--config FILE</code>. v0.4.1 removed <code>--no-assumptions</code>, and v0.4.2 added required <code>call_paths</code> to JSON findings without changing the schema identifier. Use the <a href="{{ "docs/migration/" | relURL }}">migration guide</a>.</p></details>
         <details><summary>Does a clean report prove that a workflow is safe?</summary><p>No. Interpret the result with the rules that ran, supplied facts, attacker model, and each rule's documented undetected forms. <code>--explain all</code> and the individual rule pages expose those limits.</p></details>
       </div>
@@ -239,7 +239,7 @@ sisakulint --root . --fix=review --dry-run</code></pre>
   </main>
   <footer class="sk-footer">
     <div class="sk-container sk-footer-inner">
-      <div><span class="sk-mono">sisakulint {{ $catalog.version }}</span><span> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">Released specification</a></span></div>
+      <div><span class="sk-mono">sisakulint</span><span> · <a href="{{ "docs/" | relURL }}#release-sources">Documentation baseline</a> · <a href="{{ $catalog.source }}">{{ $catalog.version }}</a></span></div>
       <nav class="sk-footer-links" aria-label="Footer navigation">
         <a href="https://github.com/gh-intel/sisakulint">GitHub</a>
         <a href="https://github.com/gh-intel/lint">Documentation source</a>

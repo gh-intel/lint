@@ -5,15 +5,15 @@ weight: 40
 
 # `unpinned-images`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 An image to run (a job's container or service, a step's docker://, an action's runs.image) is named by a tag or by nothing, which whoever can push to the image's repository moves to another image.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unpinnedimages.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unpinnedimages.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `unpinned-images` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -42,7 +42,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Pin the image by its digest, as name@sha256:….
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/mutable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/mutable.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/mutable.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/mutable.yml).
 
 ### `unpinned-images.service`
 
@@ -56,11 +56,11 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Pin the image by its digest, as name@sha256:….
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/service.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/service.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/service.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/service.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -112,7 +112,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain unpinned-images

@@ -3,21 +3,21 @@ title: "Getting started"
 weight: 10
 ---
 
-# Getting started with sisakulint v0.4.2
+# Getting started with sisakulint
 
-This guide describes **v0.4.2**, the release of the rewritten **v1 linter**. “v1” names the implementation; the release version is still v0.4.2. Commands and configuration from v0.3.8 and earlier need [migration]({{< relref "migration.md" >}}).
+This guide covers the rewritten engine introduced in v0.4.0. Install a current release, and check the [documentation overview]({{< relref "_index.md" >}}) for the verification baseline and version-specific differences. Commands and configuration from v0.3.8 and earlier need [migration]({{< relref "migration.md" >}}).
 
 ## Install a release
 
-With a Go toolchain that satisfies the release's `go 1.26.11` requirement:
+With a Go toolchain that satisfies the selected release's `go.mod` requirement:
 
 ```sh
-go install github.com/gh-intel/sisakulint/cmd/sisakulint@v0.4.2
+go install github.com/gh-intel/sisakulint/cmd/sisakulint@latest
 ```
 
 Make sure your Go binary installation directory is on `PATH`. The module path for these releases is `github.com/gh-intel/sisakulint`.
 
-You can also download a prebuilt executable and its checksums from the [v0.4.2 release](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2). This release supplies macOS `amd64` and `arm64`, and Linux `amd64`, `arm64`, and `armv6` archives. Choose the archive for your operating system and processor, verify it against the published checksums, and put the extracted `sisakulint` executable on `PATH`.
+For reproducible CI builds, replace `@latest` with the specific release tag you have tested. You can also download a prebuilt executable and its checksums from the [releases page](https://github.com/gh-intel/sisakulint/releases). Available operating system and architecture combinations are listed on each release. Choose the archive for your operating system and processor, verify it against the published checksums, and put the extracted `sisakulint` executable on `PATH`.
 
 The Homebrew tap provides another installation route:
 
@@ -25,7 +25,7 @@ The Homebrew tap provides another installation route:
 brew install gh-intel/sisakulint/sisakulint
 ```
 
-The [verified tap formula](https://github.com/gh-intel/homebrew-sisakulint/blob/686792935c6bd919632b7a8e3ba64a90ea414966/sisakulint.rb) installs v0.4.2. Homebrew follows the tap's current version; the versioned `go install` command and release archive above select v0.4.2 explicitly.
+Homebrew follows the [tap's current version](https://github.com/gh-intel/homebrew-sisakulint). To install a specific release, use a tagged `go install` command or the corresponding release archive.
 
 Check the executable you will run:
 
@@ -33,7 +33,7 @@ Check the executable you will run:
 sisakulint --version
 ```
 
-The official Linux `amd64` executable for this release prints:
+For example, the official Linux `amd64` executable for v0.4.2 prints:
 
 ```text
 sisakulint v0.4.2
@@ -60,13 +60,13 @@ To inspect one workflow while preserving the context of local actions and reusab
 sisakulint --root . --read-all .github/workflows/ci.yml
 ```
 
-Replace the path with your workflow. `--read-all` reads the whole repository and narrows the report to related findings. In v0.4.2, that includes findings in local callees when the named file lies on one of their call paths. Passing a path without `--read-all` reads only that file; an unread local callee can make analysis inconclusive.
+Replace the path with your workflow. `--read-all` reads the whole repository and narrows the report to related findings. Since v0.4.2, that includes findings in local callees when the named file lies on one of their call paths. Passing a path without `--read-all` reads only that file; an unread local callee can make analysis inconclusive.
 
 Source: [v0.4.2 usage and input selection](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
 
 ## Read the result
 
-The release has **35 security rules and 13 quality rules**, with different default activation conditions. A default offline run does not run every rule. The [rule catalog]({{< relref "rules/_index.md" >}}) describes their scope and activation.
+Security and quality rules have different default activation conditions. A default offline run does not run every rule. The [rule catalog]({{< relref "rules/_index.md" >}}) describes their scope and activation.
 
 | Result | Meaning | What to review |
 |---|---|---|
@@ -75,7 +75,7 @@ The release has **35 security rules and 13 quality rules**, with different defau
 | `inconclusive` | The rule examined the location but cannot decide it within its supported analysis. | The reported limitation and the relevant code. |
 | Quality finding | A quality rule reports a problem without an attacker threat model. | `quality_findings` in JSON; these findings set no exit-code bit. |
 
-These are different analysis outcomes. A finding's certainty does not replace its severity. A run with no reported security findings is not a proof that every workflow behavior is safe: rule declarations also describe undetected forms, and `unread_uses` records external actions or workflows whose definitions were not requested.
+These are different analysis outcomes. The table describes the fact-resolution behavior introduced in v0.4.1. A finding's certainty does not replace its severity. A run with no reported security findings is not a proof that every workflow behavior is safe: rule declarations also describe undetected forms, and `unread_uses` records external actions or workflows whose definitions were not requested.
 
 The simplest CI gate fails on any nonzero exit status. Review the [exit-status reference]({{< relref "cli.md#exit-status" >}}) before changing that policy; checking only bit 1 misses conditional findings and other incomplete results.
 

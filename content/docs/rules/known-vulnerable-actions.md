@@ -5,15 +5,15 @@ weight: 28
 
 # `known-vulnerable-actions`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A uses of another repository runs a version that an advisory of the GitHub Advisory Database says is vulnerable.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `known-vulnerable-actions` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -42,7 +42,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-critical.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-critical.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-critical.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-critical.yml).
 
 ### `known-vulnerable-actions.advisory-high`
 
@@ -56,7 +56,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml).
 
 ### `known-vulnerable-actions.advisory-medium`
 
@@ -70,7 +70,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-medium.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-medium.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-medium.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-medium.yml).
 
 ### `known-vulnerable-actions.advisory-low`
 
@@ -84,7 +84,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-low.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-low.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-low.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-low.yml).
 
 ### `known-vulnerable-actions.advisory-unknown`
 
@@ -98,7 +98,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-unknown.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-unknown.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-unknown.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-unknown.yml).
 
 ## Automatic fixes
 
@@ -167,7 +167,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain known-vulnerable-actions

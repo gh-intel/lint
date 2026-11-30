@@ -5,15 +5,15 @@ weight: 111
 
 # `unset-configuration-variable`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A ${{ }} of a workflow reads a configuration variable (vars.&lt;name&gt;) as a value, or gives the configuration variable to fromJSON(), and no level (repository, organization, environment) defines the name: GitHub gives the empty string for the name and reports no error, so a misspelled name shows only in what the workflow run does.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsetconfigurationvariable.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsetconfigurationvariable.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `unset-configuration-variable` |
 | Inputs | workflow files |
@@ -41,7 +41,7 @@ the expression {expression} reads the configuration variable {name} as a value, 
 
 **Facts used by this finding kind:** `repo.configuration-variables`, `repo.environment-configuration-variables`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/empty-value.misspelled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/empty-value.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/empty-value.misspelled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/empty-value.yml).
 
 ### `unset-configuration-variable.failed-from-json`
 
@@ -55,11 +55,11 @@ the expression {expression} gives the configuration variable {name} to fromJSON(
 
 **Facts used by this finding kind:** `repo.configuration-variables`, `repo.environment-configuration-variables`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -99,7 +99,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain unset-configuration-variable

@@ -3,7 +3,7 @@ title: "Configuration and facts"
 weight: 30
 ---
 
-# Configuration and facts — v0.4.2
+# Configuration and facts
 
 sisakulint reads a configuration file **only when you pass `--config FILE`**. It does not automatically discover `.github/sisakulint.yaml` or any other fixed path. This lets the caller choose the analysis policy when reading another repository.
 
@@ -57,7 +57,7 @@ Source: [key types, precedence, and relative paths](https://github.com/gh-intel/
 
 ## Facts and conditional findings
 
-A fact is information that the workflow source alone does not establish, such as whether the repository is public or whether a particular checkout is subsequently executed. In v0.4.1 and v0.4.2, an unanswered fact stays **unknown**. A finding that depends on its answer is `conditional`; the report records the condition and why the fact has no answer. `--online` is an additional source of answers, not a guarantee that every finding becomes confirmed.
+A fact is information that the workflow source alone does not establish, such as whether the repository is public or whether a particular checkout is subsequently executed. Since v0.4.1, an unanswered fact stays **unknown**. A finding that depends on its answer is `conditional`; the report records the condition and why the fact has no answer. `--online` is an additional source of answers, not a guarantee that every finding becomes confirmed.
 
 For facts that they can answer, the resolver uses this order:
 

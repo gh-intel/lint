@@ -5,15 +5,15 @@ weight: 22
 
 # `commit-sha`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A uses of another repository names its ref by anything but a full commit SHA (a tag, a branch, a shortened SHA); a tag or a branch can be moved to other code by whoever controls that repository.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/commitsha.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/commitsha.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `commit-sha` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -42,7 +42,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Pin the uses to a full commit SHA.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned.yml).
 
 ### `commit-sha.unpinned-path-action`
 
@@ -56,7 +56,7 @@ the path of {uses} goes with .. above the root of the repository and runs {actio
 
 **Remedy:** Write a uses of the action that runs, as owner/repo/path@ref without .., and pin that uses to a full commit SHA.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned-path-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned-path-action.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned-path-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned-path-action.yml).
 
 ## Automatic fixes
 
@@ -119,7 +119,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain commit-sha
@@ -139,7 +139,7 @@ The fix check covers the selected rules. Run the full rule selection as well bef
 
 ## Migration from older rule IDs
 
-Earlier releases used `ref-confusion` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in v0.4.2. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `ref-confusion` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

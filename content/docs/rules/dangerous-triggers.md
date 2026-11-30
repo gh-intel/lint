@@ -5,15 +5,15 @@ weight: 24
 
 # `dangerous-triggers`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN that may write or the repository's secrets: a flaw that runs the attacker's code there gives them all of it.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dangeroustriggers.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dangeroustriggers.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `dangerous-triggers` |
 | Inputs | workflow files |
@@ -44,7 +44,7 @@ the job runs on {privileged_on}, which an attacker triggers, with no approval an
 
 **Facts used by this finding kind:** `repo.default-token-write`, `repo.environment-protected`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/token-write.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/token-write.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/token-write.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/token-write.yml).
 
 ### `dangerous-triggers.secrets`
 
@@ -60,11 +60,11 @@ the job runs on {privileged_on}, which an attacker triggers, with no approval, a
 
 **Facts used by this finding kind:** `repo.environment-protected`, `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/secrets.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/secrets.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/secrets.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/secrets.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -138,7 +138,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain dangerous-triggers
@@ -150,7 +150,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Migration from older rule IDs
 
-Earlier releases used `dangerous-triggers-critical`, `dangerous-triggers-medium` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in v0.4.2. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `dangerous-triggers-critical`, `dangerous-triggers-medium` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

@@ -5,15 +5,15 @@ weight: 105
 
 # `dependency-review-settings`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A step of actions/dependency-review-action turns off a check of the action, or asks for a pull request comment that the GITHUB_TOKEN of the job cannot write.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependencyreviewsettings.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependencyreviewsettings.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `dependency-review-settings` |
 | Inputs | workflow files |
@@ -41,7 +41,7 @@ the step asks to write the summary of the dependency review as a comment on the 
 
 **Facts used by this finding kind:** `repo.default-token-write`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/comment-without-permission.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/comment-without-permission.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/comment-without-permission.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/comment-without-permission.yml).
 
 ### `dependency-review-settings.license-policy-off`
 
@@ -53,7 +53,7 @@ license-check is false, so the license policy written is not checked
 
 **Remedy:** Remove license-check: false, or remove the license policy.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/license-policy-off.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/license-policy-off.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/license-policy-off.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/license-policy-off.yml).
 
 ### `dependency-review-settings.vulnerability-check-off`
 
@@ -65,7 +65,7 @@ vulnerability-check is false
 
 **Remedy:** Remove vulnerability-check: false.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/vulnerability-check-off.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/vulnerability-check-off.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/vulnerability-check-off.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/vulnerability-check-off.yml).
 
 ### `dependency-review-settings.warn-only`
 
@@ -77,11 +77,11 @@ warn-only is true
 
 **Remedy:** Remove warn-only: true; fail-on-severity sets the lowest severity that fails the step.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/warn-only.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/warn-only.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/warn-only.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/warn-only.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -112,7 +112,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain dependency-review-settings

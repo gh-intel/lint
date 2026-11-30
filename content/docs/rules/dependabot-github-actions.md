@@ -5,15 +5,15 @@ weight: 104
 
 # `dependabot-github-actions`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 No update tool keeps the uses of a workflow or an action metadata file current: no entry of Dependabot version updates reads the file, and Renovate does not update the uses (the rule keeps the name of the rule of sisakulint, and reads the configuration of Renovate too).
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependabotgithubactions.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependabotgithubactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `dependabot-github-actions` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -41,7 +41,7 @@ no update tool updates {uses} and every other such uses of the same file, if the
 
 **Facts used by this finding kind:** `dependabot.version-updates`, `renovate.manager-enabled`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/no-update-tool.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/no-update-tool.dependabot.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/no-update-tool.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/no-update-tool.dependabot.yml).
 
 ### `dependabot-github-actions.unversioned-sha`
 
@@ -55,11 +55,11 @@ Renovate updates the file, but does not update {uses} and every other uses of th
 
 **Facts used by this finding kind:** `dependabot.version-updates`, `renovate.manager-enabled`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/unversioned-sha.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/unversioned-sha.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/unversioned-sha.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/unversioned-sha.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -94,7 +94,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain dependabot-github-actions

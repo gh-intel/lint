@@ -5,15 +5,15 @@ weight: 35
 
 # `secrets-in-artifacts`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A step leaves a credential in a file of the workspace, and actions/upload-artifact after it puts the file in an artifact, which anyone who can read the repository downloads.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinartifacts.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinartifacts.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `secrets-in-artifacts` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -42,7 +42,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Leave the file out of the path (a line !gha-creds-*.json), upload before the step that writes it, or have the step not write it (create_credentials_file: false).
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/lasting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/lasting.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/lasting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/lasting.yml).
 
 ### `secrets-in-artifacts.job-scoped`
 
@@ -56,11 +56,11 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Leave the file out of the path (a line !gha-creds-*.json), or upload before the step that writes it.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/job-scoped.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/job-scoped.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/job-scoped.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/job-scoped.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -109,7 +109,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain secrets-in-artifacts

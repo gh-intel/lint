@@ -1,6 +1,6 @@
 # sisakulint documentation
 
-Source for <https://gh-intel.github.io/lint/>. The published product documentation describes **sisakulint v0.4.2** at upstream commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`.
+Source for <https://gh-intel.github.io/lint/>. This is the continuously maintained documentation for the rewritten sisakulint engine introduced in v0.4.0. The current reference baseline is recorded in `data/rules.json`; its initial snapshot is v0.4.2 at upstream commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`.
 
 ## Build and preview
 
@@ -23,14 +23,14 @@ The production output is `public/`. The site has no live Open Graph fetches: the
 
 - `layouts/index.html` renders the landing page; editing `content/_index.md` alone does not update it.
 - `content/docs/` contains getting started, CLI, configuration, and migration guides.
-- `content/docs/rules/` contains the 48 current rule pages and preserved legacy URLs. A legacy ID is a migration topic, not another current rule.
+- `content/docs/rules/` contains the current rule pages and preserved legacy URLs. A legacy ID is a migration topic, not another current rule.
 - `data/rules.json` records the versioned catalog. The landing page derives its counts and links from this file.
 - `data/home_example.json` is the measured output for `static/examples/code-injection.yml`, saved as `.github/workflows/example.yml` in an example repository. Run its command from that repository using the documented release.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` distinguish the original disclosure/scenario from results for a specific documented input.
 
 ## Reproduce the case examples
 
-Use the official v0.4.2 binary. The checker verifies its version/commit, each marked workflow's SHA-256, and the recorded finding kinds, certainty, conditions, locations, input states, and exit status:
+Use the official binary matching `engine_version` and `engine_commit` in `data/case-example-results.json`. The checker verifies its version/commit, each marked workflow's SHA-256, and the recorded finding kinds, certainty, conditions, locations, input states, and exit status:
 
 ```sh
 python3 scripts/check-case-examples.py --binary /path/to/sisakulint
@@ -51,7 +51,7 @@ The checker verifies the GOAT commit and the recorded input hashes before compar
 
 1. Check the tagged source and release notes, then verify the official binary version and archive checksum.
 2. Compare `sisakulint --registry=full` with the current catalog. Check security and quality rules separately, including default selection, finding certainty, fix safety, and limitations.
-3. Update the guides, rule pages, catalog, landing example, and schema guidance together. Preserve old documentation URLs with migration pages or aliases.
+3. Update the guides, rule pages, catalog (including its reference version), landing example, and schema guidance together. Keep general headings and installation instructions release-neutral; label version-specific changes where they matter, and retain pinned source links and measured results. Update the documentation overview's verification baseline as part of the same change. Preserve old documentation URLs with migration pages or aliases.
 4. Re-run documented cases with their exact inputs and facts. A general hardening finding does not establish detection of an advisory's vulnerability; an example result does not establish repository-wide or universal coverage.
 5. Build with the pinned Hugo version and inspect internal links, desktop/mobile layouts, and long rule tables before opening a PR.
 

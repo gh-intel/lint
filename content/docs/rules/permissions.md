@@ -5,15 +5,15 @@ weight: 30
 
 # `permissions`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A job's GITHUB_TOKEN may write more than the job needs, write-all or the repository's default when no permissions are written; every action, reusable workflow and package the job runs holds it, and one whose maintainer turns or is taken over writes to the repository with it.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/permissions.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/permissions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `permissions` |
 | Inputs | workflow files |
@@ -42,7 +42,7 @@ the permissions of {write_all} are write-all: the job's GITHUB_TOKEN may write e
 
 **Remedy:** Write permissions on the job with only the scopes it needs.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/write-all.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/write-all.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/write-all.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/write-all.yml).
 
 ### `permissions.unwritten`
 
@@ -58,11 +58,11 @@ neither the job nor the workflow writes permissions: the job's GITHUB_TOKEN has 
 
 **Facts used by this finding kind:** `repo.default-token-write`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/unwritten.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/unwritten.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/unwritten.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/unwritten.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -105,7 +105,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain permissions

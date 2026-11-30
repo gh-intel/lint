@@ -5,15 +5,15 @@ weight: 112
 
 # `uses-path`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A step's uses writes its owner, repository or path with parts that GitHub drops or resolves (empty parts such as // or a / before @, a part that is . or .., or, in a uses of another repository, a backslash, which GitHub reads as /), or with .. that goes above the root of the repository or of the workspace, so that the uses as written does not name the action that runs.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/usespath.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/usespath.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `uses-path` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -39,7 +39,7 @@ the path of the uses {uses} goes with .. above the root of the repository that t
 
 **Remedy:** Write a uses of the action that is meant to run, as owner/repo/path@ref of that action (/path only when the action is in a directory of the repository), without ..
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/outside-repository.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/outside-repository.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/outside-repository.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/outside-repository.yml).
 
 ### `uses-path.outside-workspace`
 
@@ -51,7 +51,7 @@ the path of the uses {uses} goes with .. above the root of the workspace
 
 **Remedy:** Write ./ and the path of the action from the root of the workspace, without ..
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/outside-workspace.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/outside-workspace.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/outside-workspace.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/outside-workspace.yml).
 
 ### `uses-path.unnormalized-path`
 
@@ -63,11 +63,11 @@ the uses {uses} has parts that GitHub drops or resolves, and GitHub reads the us
 
 **Remedy:** Write the uses as GitHub reads the uses: no empty part, no part that is . or .. (the ./ at the start of a local action stays), and / between the parts.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/unnormalized-path.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/unnormalized-path.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/unnormalized-path.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/unnormalized-path.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -89,11 +89,11 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 A fact listed for a form can remove that finding when the answer rules out its consequence.
 
-The v0.4.2 registry declares no entries in this category. This is not a claim of complete detection.
+The documented registry declares no entries in this category. This is not a claim of complete detection.
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain uses-path
@@ -105,7 +105,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Migration from older rule IDs
 
-Earlier releases used `obfuscation` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in v0.4.2. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `obfuscation` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

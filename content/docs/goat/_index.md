@@ -4,7 +4,7 @@ weight: 100
 bookCollapseSection: true
 ---
 
-# GitHub Actions GOAT: v0.4.2 Scan
+# GitHub Actions GOAT: static analysis
 
 This is a reproducible static scan of a fixed snapshot of [StepSecurity’s GitHub Actions GOAT](https://github.com/step-security/github-actions-goat), an intentionally vulnerable demonstration repository. The workflow commands were not executed.
 
@@ -43,7 +43,7 @@ The previous unpinned March 2026 report’s 295-findings total and 83%/59% detec
 
 ## Case index
 
-| Case | What v0.4.2 establishes in this scan |
+| Case | What the recorded scan establishes |
 |---|---|
 | [Dangerous Triggers]({{< ref "case01-dangerous-triggers.md" >}}) | Conditional token/trigger exposure; no proof of untrusted checkout |
 | [Approval and Checkout Races]({{< ref "case02-toctou.md" >}}) | No checkout-race finding for the gh pr checkout demonstration |

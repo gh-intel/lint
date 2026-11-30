@@ -5,17 +5,17 @@ weight: 32
 
 # `secret-exfiltration`
 
-**sisakulint v0.4.2 · Security rule**
+**Security rule**
 
 A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 **Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.2 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `secret-exfiltration` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -44,11 +44,11 @@ The detection condition below describes v0.4.2 behavior. It replaces the older f
 
 **Facts used by this finding kind:** `request.destination-trusted`, `repo.fork-pr-secrets`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -110,7 +110,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain secret-exfiltration

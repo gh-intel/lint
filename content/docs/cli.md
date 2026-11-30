@@ -3,13 +3,13 @@ title: "CLI and reports"
 weight: 20
 ---
 
-# CLI and reports — v0.4.2
+# CLI and reports
 
 ```text
 sisakulint [flags] [PATH...]
 ```
 
-Place flags before positional paths. `sisakulint --help` prints the full option list; in this release the help path exits with status 64. The commands below use the v0.4.2 CLI, whose flags and report format differ from v0.3.8 and earlier.
+Place flags before positional paths. `sisakulint --help` prints the full option list; the help path exits with status 64 in the documented baseline. The commands below use the CLI introduced in v0.4.0, whose flags and report format differ from v0.3.8 and earlier. See the [documentation overview]({{< relref "_index.md" >}}) for the reference baseline.
 
 ## Inputs and rule selection
 
@@ -17,7 +17,7 @@ Place flags before positional paths. `sisakulint --help` prints the full option 
 |---|---|
 | `--root DIR` | Read a local repository, default `.`; no ancestor search. |
 | `PATH...` | Read the named files relative to the root. |
-| `--read-all PATH...` | Read the whole repository and report findings related to these paths, including local call paths. |
+| `--read-all PATH...` | Read the whole repository and report findings related to these paths, including local call paths since v0.4.2. |
 | `--stdin-name PATH` | Read one file from standard input under this repository-relative name. |
 | `--exclude PATH` | Exclude a repository path and its descendants from discovery; repeatable. `.github/workflows` cannot be excluded. |
 | `--rule ID[,ID...]` | Run **only** the named rules; repeatable. |
@@ -64,7 +64,7 @@ Source: [CLI output options](https://github.com/gh-intel/sisakulint/blob/3e8edc7
 
 ### JSON consumers and call paths
 
-Security results are in `findings`; read each result's `severity` and `certainty`. Quality results are in `quality_findings`. The report also records inputs, rules that ran or were skipped, facts, internal errors, and remote revision information when applicable. Use the [v0.4.2 report schema](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json) as the complete contract.
+Security results are in `findings`; read each result's `severity` and `certainty`. Quality results are in `quality_findings`. The report also records inputs, rules that ran or were skipped, facts, internal errors, and remote revision information when applicable. Use the [report schema for the reference release](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json) as the complete contract.
 
 For findings inside local composite actions and reusable workflows, `call_paths` traces each workflow caller through its `uses` calls to the reported location. It is separate from `evidence` and `related`. The field is required for both ordinary and inconclusive findings in v0.4.2 and is an empty array when no workflow in the run calls that location. At most 64 paths per location are written. Text prints `call path:` lines, and SARIF represents each path as a `codeFlows` entry.
 
@@ -85,7 +85,7 @@ Sources: [v0.4.1 schema changes](https://github.com/gh-intel/sisakulint/releases
 | `sisakulint --root . --fix=review --dry-run` | Preview all available fixes, including fixes with declared side effects. |
 | `sisakulint --root . --fix=review` | Write all available fixes. |
 
-The v0.4.2 registry declares **15 fix kinds across 12 security rules**. Only `commit-sha.pin-sha` and `untrusted-checkout-toctou.pin-head-sha` are classified as safe. A declared fix is not available for every finding of its rule. Required facts must be known before analysis; missing facts can prevent a fix from being produced. Findings in a fetched external action or workflow have no automatic fix because that file is outside the repository being changed.
+The documented registry declares **15 fix kinds across 12 security rules**. Only `commit-sha.pin-sha` and `untrusted-checkout-toctou.pin-head-sha` are classified as safe. A declared fix is not available for every finding of its rule. Required facts must be known before analysis; missing facts can prevent a fix from being produced. Findings in a fetched external action or workflow have no automatic fix because that file is outside the repository being changed.
 
 Review fixes expose their possible side effects in rule declarations and the report. The CLI reruns the selected rules to check the changes. It reports changed summaries that skipped rules did not check; skipping rules therefore narrows fix verification. `--add-attacker` cannot be combined with `--fix`.
 

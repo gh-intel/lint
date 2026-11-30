@@ -6,7 +6,7 @@ bookCollapseSection: true
 
 # GitHub Security Advisory Case Studies
 
-These **38 selected advisory records** explain distinct vulnerabilities and how v0.4.2 behaves on the site’s illustrative examples. They are not an exhaustive inventory of the GitHub Actions ecosystem. **31 examples are complete workflows and were reproduced; seven are fragments and were not run.**
+These **38 selected advisory records** explain distinct vulnerabilities and how sisakulint behaves on the site’s illustrative examples. They are not an exhaustive inventory of the GitHub Actions ecosystem. **31 examples are complete workflows and were reproduced; seven are fragments and were not run.**
 
 ## Case index
 

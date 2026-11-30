@@ -5,15 +5,15 @@ weight: 100
 
 # `allowed-actions`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 A uses names an action, a reusable workflow or a Docker image that the setting of allowed actions of GitHub (the fact repo.allowed-actions) does not allow, or names an action by a tag or a branch where the setting requires a full commit SHA: GitHub does not start the run of a workflow that has a uses that the setting does not allow, and fails the job when a step of a composite action that the job runs has a uses that the setting does not allow, or when any step of the job names an action by a tag or a branch where the setting requires a full commit SHA.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/allowedactions.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/allowedactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `allowed-actions` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -41,7 +41,7 @@ the setting of allowed actions of GitHub (repo.allowed-actions) does not allow {
 
 **Facts used by this finding kind:** `repo.allowed-actions`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unstarted-run.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unstarted-run.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unstarted-run.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unstarted-run.yml).
 
 ### `allowed-actions.failed-job`
 
@@ -55,7 +55,7 @@ the setting of allowed actions of GitHub (repo.allowed-actions) does not allow {
 
 **Facts used by this finding kind:** `repo.allowed-actions`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/failed-job.action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/failed-job.action.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/failed-job.action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/failed-job.action.yml).
 
 ### `allowed-actions.unpinned-action`
 
@@ -69,11 +69,11 @@ the setting of allowed actions of GitHub (repo.allowed-actions) does not allow {
 
 **Facts used by this finding kind:** `repo.allowed-actions`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unpinned-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unpinned-action.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unpinned-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unpinned-action.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -114,7 +114,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain allowed-actions

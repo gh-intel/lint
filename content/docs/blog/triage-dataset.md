@@ -5,7 +5,7 @@ weight: 1
 
 # Historical Triage Notes: January–March 2026
 
-The original version of this page, dated **2026-03-06**, collected issue reports and pull requests associated with an external triage workflow. The public issue and PR references below are retained as a historical record. They concern the previous implementation; they are not a measurement of sisakulint v0.4.2.
+The original version of this page, dated **2026-03-06**, collected issue reports and pull requests associated with an external triage workflow. The public issue and PR references below are retained as a historical record. They concern the previous implementation; they are not a measurement of the rewritten engine.
 
 ## What these records show
 
@@ -13,7 +13,7 @@ A report and the pull request responding to it are different records about the s
 
 The old page combined scanner bug reports, proposed fixes, agent classifications and scan-report summaries. It described “45 items” as 27 finding issues plus 18 fix PRs. That mixed count is useful for tracing work, but it must not be presented as 45 independent security assessments. The table also includes #378 as an additional reference.
 
-## Relationship to v0.4.2
+## Relationship to the rewritten engine
 
 The [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md) explains the replacement of the earlier implementation in v0.4.0. Rule identifiers, output, configuration, certainty and exit codes changed. Some former rules are now quality checks, some became model diagnostics, and some were removed.
 

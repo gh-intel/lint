@@ -5,15 +5,15 @@ weight: 103
 
 # `cond`
 
-**sisakulint v0.4.2 · Quality rule**
+**Quality rule**
 
 An if has text outside its ${{ }} (white space counts as text in an action.yml, not in a workflow), or more than one ${{ }}, and GitHub reads such an if as a string, which is true whatever the expressions in the if give.
 
-This page follows the [v0.4.2 rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cond.go) and the registry emitted by that release. [All current rules]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cond.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 ## Scope and selection
 
-| Property | v0.4.2 behavior |
+| Property | Behavior |
 |---|---|
 | Rule ID | `cond` |
 | Inputs | workflow files, action metadata files (`action.yml` / `action.yaml`) |
@@ -39,11 +39,11 @@ the if {condition} has text outside its ${{ }} (in an action.yml, a space or a l
 
 **Remedy:** Write the whole condition in one ${{ }}, such as ${{ a &amp;&amp; b }}, or write the condition without ${{ }}, such as a &amp;&amp; b; both forms work in a workflow and in an action.yml. In an action.yml, write nothing around the ${{ }}: no space, and no block scalar (if: |), which keeps a line break after the ${{ }}.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cond/mixed-text.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cond/mixed-text.yml). These are files in the public v0.4.2 tag.
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cond/mixed-text.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cond/mixed-text.yml).
 
 ## Automatic fixes
 
-This rule declares **no automatic fix** in v0.4.2. Follow the remedy for the finding and review the workflow’s behavior after changing it.
+This rule declares **no automatic fix**. Follow the remedy for the finding and review the workflow’s behavior after changing it.
 
 ## Coverage and uncertainty
 
@@ -63,11 +63,11 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 A fact listed for a form can remove that finding when the answer rules out its consequence.
 
-The v0.4.2 registry declares no entries in this category. This is not a claim of complete detection.
+The documented registry declares no entries in this category. This is not a claim of complete detection.
 
 ## Inspect this rule
 
-With the v0.4.2 binary on `PATH`:
+With `sisakulint` on `PATH`:
 
 ```bash
 sisakulint --explain cond

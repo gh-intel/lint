@@ -6,7 +6,7 @@ bookCollapseSection: true
 
 # GitHub Security Lab Case Studies
 
-This section contains **20 GHSL case studies**, with all 20 displayed workflow examples reproduced using v0.4.2. The cases link to the original GitHub Security Lab reports and distinguish their real attack chains from the simplified examples on this site.
+This section contains **20 GHSL case studies**, with all 20 displayed workflow examples reproduced using the recorded scanner release. The cases link to the original GitHub Security Lab reports and distinguish their real attack chains from the simplified examples on this site.
 
 The previous claim of “100% detection (18/18)” did not describe this 20-page corpus or the current engine. For example, GHSL-2025-077 involves a runtime approval race, and GHSL-2025-087 produces an inconclusive result for a remote action output. No advisory detection percentage is inferred from generic warnings.
 

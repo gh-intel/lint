@@ -6,7 +6,7 @@ bookHidden: true
 
 # Migration: reusableworkflowtaint
 
-This URL is preserved for links to the previous documentation. The current documentation is versioned against **sisakulint v0.4.2**.
+This URL is preserved for links to the previous implementation. See the [current rule catalog]({{< ref "docs/rules/_index.md" >}}) for the rewritten engine introduced in v0.4.0.
 
 ## Current rules
 
@@ -15,7 +15,7 @@ This URL is preserved for links to the previous documentation. The current docum
 - [`output-clobbering`]({{< ref "docs/rules/output-clobbering.md" >}}) — A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step.
 - [`envpath-injection`]({{< ref "docs/rules/envpath-injection.md" >}}) — A value an attacker controls is written to $GITHUB_PATH, whose lines are directories put before the PATH of the steps after it.
 
-There is no `reusable-workflow-taint` rule in v0.4.2. Findings at injection sinks are reported by the rules below. The presence of a call does not establish that every value crossing it is traced; see each rule’s inconclusive and undetected forms.
+There is no `reusable-workflow-taint` rule in the documented registry. Findings at injection sinks are reported by the rules below. The presence of a call does not establish that every value crossing it is traced; see each rule’s inconclusive and undetected forms.
 
 Use the current IDs:
 
@@ -25,4 +25,4 @@ sisakulint --root . --rule code-injection,envvar-injection,output-clobbering,env
 
 See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run) for the change of names. The linked current pages document the detection contract, known limitations, released fixtures, and automatic-fix availability.
 
-[Browse all 48 current rules]({{< ref "docs/rules/_index.md" >}}).
+[Browse the current rules]({{< ref "docs/rules/_index.md" >}}).
