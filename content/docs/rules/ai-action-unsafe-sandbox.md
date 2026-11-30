@@ -11,6 +11,77 @@ A setting of an action that runs an AI agent takes a layer of its sandbox off: t
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/aiactionunsafesandbox.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Tool availability and process isolation protect different boundaries. A command tool may be useful for a task while the sandbox limits which files and network destinations that command can reach. Disabling those limits gives an agent that follows attacker text access beyond the working tree. This rule also distinguishes command restrictions from process-privilege settings.
+
+### Follow the example
+
+The example explicitly sets `sandbox: danger-full-access` for codex-action. If untrusted issue content reaches an admitted agent and steers its command execution, that setting removes the command sandbox boundary modeled by the rule. The report concerns this configuration choice; it does not claim that a prompt injection succeeded in a live run.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt: "Answer issue #${{ github.event.issue.number }}"
+          sandbox: danger-full-access
+```
+
+### Change the relevant boundary
+
+Retain a sandbox appropriate to the task. The comparison uses `workspace-write`, the narrower setting represented by the released fixture. Check the deployed action's settings before relying on a particular filesystem or network boundary. Also review `safety-strategy` and action-specific permission-bypass options, rather than assuming all sandbox controls are interchangeable.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt: "Answer issue #${{ github.event.issue.number }}"
+          sandbox: workspace-write
+```
+
+### Read the result in context
+
+Workspace-write still permits workspace edits. A later workflow step that runs those edits can execute outside the agent's restrictions, which is why execution order has its own rule. A sandbox setting is also not a substitute for limiting the secrets intentionally given to the agent.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `ai-action-unsafe-sandbox.commands` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-unsafe-sandbox/commands.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-unsafe-sandbox/commands.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-unsafe-sandbox/commands.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-unsafe-sandbox/commands.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule ai-action-unsafe-sandbox \
+  --facts commands.facts.json \
+  commands.yml
+```
+
+**Related checks:** [ai-action-execution-order]({{< ref "docs/rules/ai-action-execution-order.md" >}}) · [ai-action-excessive-tools]({{< ref "docs/rules/ai-action-excessive-tools.md" >}}) · [ai-action-prompt-injection]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

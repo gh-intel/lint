@@ -11,6 +11,70 @@ A job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dangeroustriggers.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An event becomes security-sensitive when an attacker can start a job that has credentials worth stealing or using. This rule describes that privilege boundary. A separate flaw, such as code injection or executing pull request code, supplies the path from the attacker's event to use of those credentials.
+
+### Follow the example
+
+Opening an issue starts a job with `contents: write`. The issue title is also interpolated into a shell script, giving the example a concrete route to command execution. The trigger finding describes the writable-token exposure; the injection is a distinct defect with its own rule and remedy.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: echo "${{ github.event.issue.title }}"
+```
+
+### Change the relevant boundary
+
+Remove credentials that the task does not need and address the execution flaw. The comparison uses `permissions: {}` and passes the title as quoted data through `env`. Merely removing token write scope would reduce one consequence but leave command injection on the runner. If the job truly needs credentials, isolate the privileged operation and establish a deliberate approval or authorization boundary.
+
+```yaml
+on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: printf '%s\n' "$TITLE"
+        env:
+          TITLE: ${{ github.event.issue.title }}
+```
+
+### Read the result in context
+
+The event name alone is not a universal severity classification. Reachability, approvals, token scopes, secrets, and repository facts affect the result. A workflow with a familiar trigger can still have a dangerous job, while a privileged event that only reads trusted base-branch code is not automatically an untrusted checkout.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `dangerous-triggers.token-write` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/token-write.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dangerous-triggers/token-write.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/token-write.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dangerous-triggers/token-write.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule dangerous-triggers \
+  --facts token-write.facts.json \
+  token-write.yml
+```
+
+**Related checks:** [code-injection]({{< ref "docs/rules/code-injection.md" >}}) · [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [permissions]({{< ref "docs/rules/permissions.md" >}}) · [cache-poisoning]({{< ref "docs/rules/cache-poisoning.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

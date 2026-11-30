@@ -11,6 +11,76 @@ A uses names an action, a reusable workflow or a Docker image that the setting o
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/allowedactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+GitHub can enforce which actions a repository is allowed to run, including a requirement that action references use full commit SHAs. A workflow can be syntactically valid yet be rejected by that platform policy before useful work starts. This quality rule predicts supported policy conflicts, rather than reporting a new exploitable vulnerability.
+
+### Follow the example
+
+The fixture's policy facts require full SHAs, but the workflow names `actions/cache@v4`. GitHub can fail the job during setup for that reference. The same text would have a different operational outcome in a repository whose policy permits tags, so the effective settings must be known.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache
+          key: cache-${{ github.sha }}
+```
+
+### Change the relevant boundary
+
+Bring the workflow into agreement with the intended policy: use approved dependencies and full reviewed SHAs where required. The comparison pins the Git action. Its Docker step still uses a tag because the platform's full-SHA requirement is not a Docker-digest requirement; unpinned-images can flag that separate security exposure.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache
+          key: cache-${{ github.sha }}
+      - uses: docker://alpine:3.20
+```
+
+### Read the result in context
+
+Do not weaken an organization policy merely to clear this warning. `repo.allowed-actions` describes GitHub enforcement, while `repo.action-list` is sisakulint's separately supplied trust policy. A dependency being allowed by the platform does not prove it is approved by your security policy.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `allowed-actions.unpinned-action` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unpinned-action.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/allowed-actions/unpinned-action.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unpinned-action.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/allowed-actions/unpinned-action.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule allowed-actions \
+  --facts unpinned-action.facts.json \
+  unpinned-action.yml
+```
+
+**Related checks:** [action-list]({{< ref "docs/rules/action-list.md" >}}) · [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [unpinned-images]({{< ref "docs/rules/unpinned-images.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

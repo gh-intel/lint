@@ -11,6 +11,69 @@ An image to run (a job's container or service, a step's docker://, an action's r
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unpinnedimages.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An image tag identifies a publisher-controlled name, not immutable content. A workflow may change behavior when the publisher moves a tag even though the workflow YAML is unchanged. The image supplies executables and filesystem content for a step, job container, service, or Docker action.
+
+### Follow the example
+
+The build runs inside `ghcr.io/o/build:1`. A new image pushed under tag `1` changes the environment in which `make` and the other job steps run. For a service, a changed image can instead affect a process running alongside the job and the data it receives.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/o/build:1
+    steps:
+      - run: make
+```
+
+### Change the relevant boundary
+
+Pin the reviewed image by its content digest and keep an update process for that digest. The comparison uses the syntax `name:tag@sha256:...`; the all-zero digest is a test placeholder, not an image to deploy. Resolve the real digest from the intended publisher before copying this pattern into a working workflow.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/o/build:1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    steps:
+      - run: make
+```
+
+### Read the result in context
+
+An immutable digest does not establish that the image is trustworthy or free of vulnerabilities. Review the publisher, build provenance, exposed mounts, credentials, and network access separately. Git action references use commit SHAs and are checked by commit-sha.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `unpinned-images.mutable` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/mutable.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unpinned-images/mutable.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/mutable.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unpinned-images/mutable.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule unpinned-images \
+  --facts mutable.facts.json \
+  mutable.yml
+```
+
+**Related checks:** [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [action-list]({{< ref "docs/rules/action-list.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

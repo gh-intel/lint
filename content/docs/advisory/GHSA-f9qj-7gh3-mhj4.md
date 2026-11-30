@@ -1,9 +1,9 @@
 ---
-title: "GHSA-f9qj-7gh3-mhj4"
+title: "Terraform workflow: plan output in JavaScript"
 weight: 18
 ---
 
-# GHSA-f9qj-7gh3-mhj4
+# GHSA-f9qj-7gh3-mhj4: Terraform workflow: plan output in JavaScript
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-f9qj-7g
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `kartverket/github-workflows` | `< 2.7.5` | `2.7.5` |
+
+## How the vulnerability works
+
+Terraform output can contain text influenced by a pull request. A reporting step that embeds that output in a JavaScript program creates a second interpretation stage after planning. The fact that the plan command already completed does not make its textual result safe to parse as source code.
+
+Keep the plan as data when posting a comment or constructing a report. Read it from a file or environment value and pass it to an API without `eval`, template-source construction or another interpreter. Also review the privileges of the planning job itself: repairing the report-generation sink does not establish that arbitrary Terraform evaluation is safe in a privileged job.
 
 ## Documentation example
 

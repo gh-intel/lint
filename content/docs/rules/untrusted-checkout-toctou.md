@@ -11,6 +11,91 @@ A privileged job that a person approves checks out the code of a pull request by
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/untrustedcheckouttoctou.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Approval and checkout must refer to the same code. A branch or `refs/pull/<n>/head` can move between a maintainer's approval and the runner's fetch. The attacker can leave acceptable code for review, then replace the branch head before the privileged job reads it. This is a time-of-check/time-of-use mismatch.
+
+### Follow the example
+
+A label event admits this job, but its checkout asks for the current PR head ref. A push after the label can change what that ref resolves to before checkout runs. The later `npm ci` then executes a different tree from the one associated with that approval event.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          allow-unsafe-pr-checkout: true
+      - run: npm ci
+```
+
+{{< mermaid >}}
+sequenceDiagram
+  participant M as Maintainer
+  participant A as PR author
+  participant R as Runner
+  M->>R: Label records head A
+  A->>A: Push head B
+  R->>A: Fetch mutable head ref
+  A-->>R: Commit B
+  Note over R: Event SHA would select A
+{{< /mermaid >}}
+
+### Change the relevant boundary
+
+Use the immutable head SHA captured by the approval event, as in the comparison. That stops a later push from changing this checkout. Also establish that the approver actually reviewed that SHA. A push between a human's review and the label event can already be present in the event snapshot; pinning the event SHA alone does not prove the reviewed-code relationship.
+
+```yaml
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+      - run: npm ci
+```
+
+### Read the result in context
+
+The safe pin-head-sha fix addresses the moving-ref race represented by this rule. It does not validate the human review process or arbitrary approval mechanisms. See the [Beeware case]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}) for a review-to-label gap that remains possible with an immutable checkout. Distinguish this approval-dependent race from an unapproved privileged checkout.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `untrusted-checkout-toctou.mutable-ref` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule untrusted-checkout-toctou \
+  --facts mutable-ref.facts.json \
+  mutable-ref.yml
+```
+
+**Related checks:** [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [bot-conditions]({{< ref "docs/rules/bot-conditions.md" >}}) · [unsound-contains]({{< ref "docs/rules/unsound-contains.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -1,9 +1,9 @@
 ---
-title: "GHSA-mcph-m25j-8j63"
+title: "Changed Files: filenames in shell source"
 weight: 26
 ---
 
-# GHSA-mcph-m25j-8j63
+# GHSA-mcph-m25j-8j63: Changed Files: filenames in shell source
 
 ## Advisory
 
@@ -20,6 +20,43 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-mcph-m2
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `tj-actions/changed-files` | `< 41` | `41` |
+
+## How the vulnerability works
+
+The original chain has two stages: a pull request supplies filenames, then a workflow inserts the action's filename output into a shell program. JSON escaping only answers a JSON-string question. It does not establish that those same bytes can be inserted safely into Bash source.
+
+Moving the output to `env` prevents its contents from becoming shell syntax during expression replacement. However, a space-separated string is still an ambiguous representation for filenames containing spaces. A sound consumer needs both a data interface and a representation that preserves each filename. The measured fixture below intentionally does not reproduce the original producer; its inconclusive result is evidence about analysis scope, not proof of an exploit.
+
+### Preserve both code and filename boundaries
+
+{{< mermaid >}}
+flowchart TD
+    A["Contributor-controlled filenames"] --> B["Action output"]
+    B --> C["Expression inserted into run source"]
+    C --> D["Shell parses the generated program"]
+    B --> E["Structured data consumed by a fixed program"]
+{{< /mermaid >}}
+
+A shell loop over one quoted string is not a general replacement for a list of filenames. The following consumer sketch requires its producer to return a **JSON array of strings** under an explicitly documented output contract. It shows how to retain boundaries without inserting the array into source; it does not claim that the measured fixture or every changed-files version emits this format.
+
+```yaml
+- name: Read a structured filename list
+  env:
+    FILES_JSON: ${{ steps.producer.outputs.files_json }}
+  shell: bash
+  run: |
+    python3 - <<'PY'
+    import json
+    import os
+    paths = json.loads(os.environ['FILES_JSON'])
+    if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
+        raise SystemExit('Expected an array of filename strings')
+    for path in paths:
+        print(repr(path))
+    PY
+```
+
+An actual file-processing consumer must additionally enforce its permitted path scope and pass each path as an argument to the intended tool. JSON parsing does not prevent a path from naming a sensitive file, and argument passing does not decide which files the workflow is authorized to access.
 
 ## Documentation example
 

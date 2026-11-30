@@ -11,6 +11,106 @@ A job that no one approves, and that has the repository's secrets or a token tha
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artifactpoisoning.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An artifact is a file transfer, not a trust endorsement. A low-privilege workflow can produce files that a later privileged workflow downloads. If those files replace executable code, package metadata, or configuration consumed by a command, the producer has influenced code that runs with the consumer's privileges.
+
+### Follow the example
+
+The `workflow_run` job selects an artifact by the run that triggered it and downloads into the workspace. The producer supplies the `build` artifact with `package.json` and a corresponding valid `package-lock.json`; the explicit artifact name makes the downloader extract its contents directly at the selected destination. Its next `npm ci` reads that package metadata and can run installation scripts. An attacker-controlled producer can therefore supply a `package.json` that the privileged consumer executes. Checking that the producer completed successfully does not establish that its files were reviewed. The consumer first checks out trusted base-repository code, then exposes `DEPLOY_TOKEN` in its job environment. Assume that this repository secret exists and the producer cannot read it. An install script from the replaced package files now runs with that secret, even though the job token is limited to `actions: read` and `contents: read`.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: npm ci
+```
+
+{{< mermaid >}}
+flowchart TD
+  A["Fork pull request run"] --> B["Artifact files"]
+  B --> C["Privileged workflow download"]
+  C --> D["Workspace package metadata"]
+  D --> E["Installation script execution"]
+{{< /mermaid >}}
+
+### Change the relevant boundary
+
+Download into a dedicated directory outside the trusted code path, then process only the expected data with validation appropriate to its format. The comparison separates the artifact directory from the workspace where `npm ci` runs. Both snippets check out the trusted base-repository context without selecting the PR head. Assume that base tree contains the legitimate package files and lockfile needed by `npm ci`. The different download path blocks the illustrated replacement of that metadata; it does not authorize executing a script inside the artifact directory later.
+
+```yaml
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/artifacts
+      - run: npm ci
+```
+
+### Read the result in context
+
+Review which run produced the artifact, which event and actor controlled it, the download destination, and every later consumer. Archive traversal vulnerabilities in a download action are a separate version-advisory concern. The linter reasons about supported downloaders and subsequent commands, not the arbitrary contents of an archive or every custom parser.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `artifact-poisoning.executed` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/artifact-poisoning/executed.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/artifact-poisoning/executed.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/artifact-poisoning/executed.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/artifact-poisoning/executed.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule artifact-poisoning \
+  --facts executed.facts.json \
+  executed.yml
+```
+
+**Related checks:** [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [secrets-in-artifacts]({{< ref "docs/rules/secrets-in-artifacts.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

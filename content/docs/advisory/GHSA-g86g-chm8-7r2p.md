@@ -1,9 +1,9 @@
 ---
-title: "GHSA-g86g-chm8-7r2p"
+title: "Check Spelling: symlink token exposure"
 weight: 20
 ---
 
-# GHSA-g86g-chm8-7r2p
+# GHSA-g86g-chm8-7r2p: Check Spelling: symlink token exposure
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-g86g-ch
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `check-spelling/check-spelling` | `< 0.0.19` | `0.0.19` |
+
+## How the vulnerability works
+
+A path in a pull request need not refer to an ordinary file. A symlink can redirect file access to a location the automation did not intend to expose. In a privileged run, treating all checked-out paths as passive spelling input can turn filesystem access into a token-disclosure channel.
+
+Upgrade the action and review how untrusted repository files are opened. The advisory also requires looking beyond the default branch: a fixed workflow there does not repair vulnerable copies that remain runnable on other branches. File-boundary checks, branch reachability and token permissions each address a different part of the attack.
 
 ## Documentation example
 

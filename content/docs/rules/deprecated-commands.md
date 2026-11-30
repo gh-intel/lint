@@ -11,6 +11,73 @@ The run script of a step prints to the log of the step, as ::name at the head of
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatedcommands.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Workflow commands printed to stdout couple application output with runner control. GitHub has deprecated or disabled several such commands in favor of dedicated environment files. Keeping explicit legacy command calls can produce warnings, failed steps, or future breakage even when no attacker-controlled value is involved.
+
+### Follow the example
+
+The fixture intentionally prints `::set-output` to set a version. This is a compatibility and maintenance concern. The security question of an attacker embedding a runner command in otherwise ordinary log text is separate and has its own rule.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: version
+        run: echo "::set-output name=version::$(cat VERSION)"
+      - run: echo "building ${{ steps.version.outputs.version }}"
+```
+
+### Change the relevant boundary
+
+Write the intended output to `GITHUB_OUTPUT` with a valid record format. The comparison preserves the step ID and consumer while replacing the legacy command. Validate or correctly frame values that can contain newlines; changing the destination to an output file alone does not prevent output-record injection.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: version
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+      - run: echo "building ${{ steps.version.outputs.version }}"
+```
+
+### Read the result in context
+
+The current `deprecated-commands` ID is a quality rule and remains selectable. The older security concern involving enabled legacy set-env/add-path commands is now described by unsecure-commands. The release distinguishes deprecated set-output/save-state from disabled set-env/add-path behavior.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `deprecated-commands.deprecated-command` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/deprecated-command.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-commands/deprecated-command.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/deprecated-command.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-commands/deprecated-command.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule deprecated-commands \
+  --facts deprecated-command.facts.json \
+  deprecated-command.yml
+```
+
+**Related checks:** [set-output-injection]({{< ref "docs/rules/set-output-injection.md" >}}) · [unsecure-commands]({{< ref "docs/rules/unsecure-commands.md" >}}) · [output-clobbering]({{< ref "docs/rules/output-clobbering.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

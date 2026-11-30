@@ -11,6 +11,66 @@ A job lets the reusable workflow that it calls reference every secret that the j
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinherit.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`secrets: inherit` makes a reusable workflow an authority over the full set of organization and repository secrets available to the calling job. It is convenient when designing an interface, but it also means that adding another available secret later can silently expand what the callee is permitted to read.
+
+### Follow the example
+
+The caller delegates to a workflow in a shared repository by tag. Its maintainers control the callee's code, and inheritance makes every eligible caller secret available to that code. A supply-chain compromise or an unintended callee change can therefore affect secrets unrelated to the deployment task.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  deploy:
+    uses: octo-org/shared-workflows/.github/workflows/deploy.yml@v1
+    secrets: inherit
+```
+
+### Change the relevant boundary
+
+Define an explicit secret interface. The comparison passes only `DEPLOY_KEY` under the callee's `deploy-key` name. Keep the caller and `workflow_call` contract synchronized, and pin reviewed callee code. Restricting the secret map and pinning the workflow address different parts of the trust relationship.
+
+```yaml
+on: push
+jobs:
+  deploy:
+    uses: octo-org/shared-workflows/.github/workflows/deploy.yml@v1
+    secrets:
+      deploy-key: ${{ secrets.DEPLOY_KEY }}
+```
+
+### Read the result in context
+
+An explicit map still entrusts the listed secrets to the callee; it does not hide them from the callee's dependencies. The automatically available job token and environment-secret behavior must be considered separately. Local reusable workflows can also broaden access, so same-repository ownership does not make every inherited secret necessary.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `secrets-inherit.remote` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+The problem example leaves `workflow.definition` unanswered, so the callee body has not been inspected. The caller's `secrets: inherit` declaration itself still establishes the **confirmed** inheritance exposure shown in the table. Missing body information limits inspection of what the callee does; it does not make that caller-side declaration conditional.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/remote.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-inherit/remote.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/remote.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-inherit/remote.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule secrets-inherit \
+  --facts remote.facts.json \
+  remote.yml
+```
+
+**Related checks:** [secret-exposure]({{< ref "docs/rules/secret-exposure.md" >}}) · [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [permissions]({{< ref "docs/rules/permissions.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

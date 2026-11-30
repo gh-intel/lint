@@ -11,6 +11,23 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
+## Understanding the scenario
+
+A timeout bounds the duration of a job that stalls or performs unexpectedly expensive work. It is an operational policy, not evidence that the job contains an exploitable security flaw. A useful value comes from the job's normal runtime and the amount of variance the team is willing to allow.
+
+For example, a small lint job may intentionally set a ten-minute budget:
+
+```yaml
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./scripts/lint.sh
+```
+
+This illustrative fragment assumes that script exists. It does not prescribe ten minutes for a build or integration suite, and it is separate from the recorded default scan where this named quality rule was not selected.
+
 ## Current behavior and interpretation
 
 `missing-timeout-minutes` is a **quality rule**, not a security-severity rule. Its `DefaultRun` is `named`, so the default run recorded here skips it. Select it explicitly when evaluating timeout policy:

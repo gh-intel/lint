@@ -11,6 +11,23 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
+## Understanding the scenario
+
+Immutability and maintenance solve different problems. A commit pin makes the chosen dependency reproducible, while an update tool creates a process for learning about and reviewing a newer revision. Without that process, a pinned action can remain on an old vulnerable commit indefinitely.
+
+For a repository using Dependabot at its root, the basic configuration shape is:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+Place the configuration in the repository's supported Dependabot configuration file and adapt its schedule and directories. A repository using Renovate should keep its own configuration instead of adding a second update tool merely to silence a finding.
+
 ## Current behavior and interpretation
 
 The run reports **24 confirmed quality findings** for `dependabot-github-actions`. In the checked snapshot, neither a matching Dependabot version-update entry nor a Renovate configuration updates the relevant workflow references.

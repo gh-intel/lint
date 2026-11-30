@@ -11,6 +11,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 - [PRTargetWorkflow.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/PRTargetWorkflow.yml)
 
+## Understanding the scenario
+
+A trigger chooses an execution context; the steps decide what crosses into it. In this snapshot the checkout has no PR-head ref, so the file demonstrates a privileged trigger and unanswered permission settings without demonstrating execution of contributor code. Adding an attacker-controlled script to the narrative would change the experiment.
+
+When reviewing your own workflow, trace three things in order: the event a contributor can cause, the data or code the job consumes, and the authority available to that job. A `pull_request_target` workflow that only labels a request has a different attack surface from one that installs its dependencies. Use the rule result to identify the relevant premise, then inspect the actual consumer.
+
 ## Current behavior and interpretation
 
 The workflow runs on `pull_request_target`, checks out with no explicit `ref`, and sleeps. The checkout therefore does not by itself establish that pull request code was selected; the previous page incorrectly described submission of a PR as sufficient for arbitrary code execution in this example.

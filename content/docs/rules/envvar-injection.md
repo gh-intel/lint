@@ -11,6 +11,73 @@ A value an attacker writes with line breaks is written to $GITHUB_ENV, where eac
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/envvarinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`GITHUB_ENV` has its own line-oriented syntax. Shell quotes protect the writing command, but do not change how the runner parses the file afterward. An untrusted newline can start an additional `NAME=value` record and alter the environment of subsequent steps.
+
+### Follow the example
+
+The script intends to write one variable, `body`. An issue body containing `x` followed by a newline and `PWNED=1` writes two records. The runner then creates an additional variable. Real consequences depend on which variables later programs consult, such as variables that select startup files or dynamic libraries.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BODY: ${{ github.event.issue.body }}
+        run: echo "body=$BODY" >> "$GITHUB_ENV"
+```
+
+### Change the relevant boundary
+
+For a field that is explicitly single-line, remove or reject line breaks before writing the record. The comparison removes newlines and demonstrates that the second assignment becomes part of the first value. This changes the data and is why such transformations require review. If the application needs multiline values, use a properly framed format with an unpredictable delimiter and ensure its delimiter cannot occur as a line in the value.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BODY: ${{ github.event.issue.body }}
+        run: echo "body=$(printf '%s' "${BODY}" | tr -d '\n')" >> "$GITHUB_ENV"
+```
+
+### Read the result in context
+
+Keeping data in the same step's environment avoids this cross-step serialization when no later step needs it. An environment-file fix does not make the eventual consumer safe if it interprets the value as code. Carriage returns, shell behavior, and the runner's exact framing matter for custom serializers.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `envvar-injection.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/envvar-injection/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/envvar-injection/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/envvar-injection/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/envvar-injection/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule envvar-injection \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [output-clobbering]({{< ref "docs/rules/output-clobbering.md" >}}) · [envpath-injection]({{< ref "docs/rules/envpath-injection.md" >}}) · [code-injection]({{< ref "docs/rules/code-injection.md" >}}) · [unsecure-commands]({{< ref "docs/rules/unsecure-commands.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

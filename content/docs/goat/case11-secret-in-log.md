@@ -11,6 +11,20 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 - [secret-in-build-log.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/secret-in-build-log.yml)
 
+## Understanding the scenario
+
+The secret starts as a structured service-account document. `jq` extracts a sensitive field, and the shell stores that derived value in `PRIVATE_KEY`. The final `echo` is the disclosure sink. The original JSON secret and the extracted key are different byte strings, so masking the original value is not a reason to print the derived one.
+
+{{< mermaid >}}
+flowchart TD
+    A["Service-account secret"] --> B["jq extracts private_key"]
+    B --> C["Shell variable"]
+    C --> D["echo writes to the job log"]
+    D --> E["Log audience depends on repository visibility"]
+{{< /mermaid >}}
+
+The direct repair is to remove the sensitive print and pass the value only to the intended consumer. Verify logging with a synthetic sentinel, including error paths. The public/private alternatives in the report explain different audience assumptions for the same sink.
+
 ## Current behavior and interpretation
 
 The workflow extracts `.private_key` with `jq` from `secrets.GCP_SERVICE_ACCOUNT_KEY`, stores it in a shell variable, and prints it. v0.4.2 **does analyze this shell-derived secret**: it reports `secret-in-log.public` and `secret-in-log.private`, conditional on opposite values of `repo.public`.

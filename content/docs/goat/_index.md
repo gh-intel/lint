@@ -8,6 +8,19 @@ bookCollapseSection: true
 
 This is a reproducible static scan of a fixed snapshot of [StepSecurity’s GitHub Actions GOAT](https://github.com/step-security/github-actions-goat), an intentionally vulnerable demonstration repository. The workflow commands were not executed.
 
+## What this lab teaches
+
+Read the cases as controlled questions about a fixed repository snapshot. The trigger and checkout cases teach how execution context differs from code provenance. The output and secret-log cases follow data into interpreters and disclosure sinks. The final two cases explain what additional evidence runtime observation can provide.
+
+| Learning path | Cases | Question to answer |
+|---|---|---|
+| Execution and approval | [Triggers]({{< ref "case01-dangerous-triggers.md" >}}), [checkout races]({{< ref "case02-toctou.md" >}}), [runners]({{< ref "case07-self-hosted-runners.md" >}}) | Who can cause which code to run, and where? |
+| Dependencies and credentials | [Advisories]({{< ref "case03-vulnerable-actions.md" >}}), [pins]({{< ref "case04-unpinned-actions.md" >}}), [permissions]({{< ref "case05-permissions.md" >}}), [artifacts]({{< ref "case06-artipacked.md" >}}) | Which code and authority are selected or transferred? |
+| Data interpretation | [Action outputs]({{< ref "case10-code-injection-output.md" >}}), [derived secrets]({{< ref "case11-secret-in-log.md" >}}) | Does data become source code or sensitive output? |
+| Operational evidence | [Timeouts]({{< ref "case08-timeout.md" >}}), [updates]({{< ref "case09-dependabot.md" >}}), [network]({{< ref "case12-runtime-network.md" >}}), [file tampering]({{< ref "case13-runtime-tampering.md" >}}) | What policy or runtime observation is still needed? |
+
+The explanatory snippets are separate from the measured snapshot. Changing rules, facts or repository contents is a new experiment, so preserve that input when comparing results.
+
 ## Recorded scope
 
 - **Source commit:** [`4da23c8602b4589bacdf7de77240113e02cdb884`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)

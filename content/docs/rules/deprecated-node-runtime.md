@@ -11,6 +11,73 @@ An action.yml of the repository, or an action of another repository that a step 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatednoderuntime.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A workflow can involve two different Node.js runtimes: the runtime an action declares in its own metadata and the version setup-node installs for project commands. Updating one does not necessarily update the other. This rule checks supported declarations, settings, and setup-node versions against the release's runtime policy.
+
+### Follow the example
+
+The shown fixture installs Node.js 20 for project tests. In the documentation's verification baseline, that version is beyond the support window modeled by the rule. The action used to install it has its own runtime, independent of the `node-version` input.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: npm test
+```
+
+### Change the relevant boundary
+
+Choose a supported project runtime and verify your application against it; the comparison uses Node.js 24. For an old `runs.using` declaration, update the action implementation and its declared runtime instead. For a third-party action, move to a maintained compatible release rather than assuming a setup-node step changes its internal runtime.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test
+```
+
+### Read the result in context
+
+Runtime support policy changes over time. The recorded example describes the tagged linter's checks, and the source links below preserve that baseline. A newer runtime may require dependency or behavior changes, so this rule does not offer an automatic migration fix.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `deprecated-node-runtime.eol-node-version` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule deprecated-node-runtime \
+  --facts eol-node-version.facts.json \
+  eol-node-version.yml
+```
+
+**Related checks:** [archived-uses]({{< ref "docs/rules/archived-uses.md" >}}) · [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

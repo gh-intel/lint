@@ -11,6 +11,67 @@ A repository has a self-hosted runner, which the code of a pull request from a f
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/selfhostedrunner.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Running pull request code on a persistent machine can extend a contributor's influence beyond one job. Files, background processes, and access to an internal network can survive or remain useful even if the pull request receives no repository secrets. A fork can also change the workflow that a `pull_request` run executes.
+
+### Follow the example
+
+The public-repository fixture sends a pull request job to a runner labeled `self-hosted` and `linux`. Its author can change the steps in the proposed workflow. Once a run is allowed to start, that code runs on the selected machine; whether approval is required and whether runner-group policy prevents access are separate facts.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request
+jobs:
+  a:
+    runs-on: [self-hosted, linux]
+    steps:
+      - run: make
+```
+
+### Change the relevant boundary
+
+Use an isolated GitHub-hosted runner for untrusted pull request jobs when suitable. The comparison changes the runner selection. If self-hosted capacity is necessary, enforce runner-group access and isolate the job from sensitive networks and later workloads. Ephemeral cleanup addresses persistence but does not remove the job's network reach while it runs.
+
+```yaml
+on: pull_request
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+```
+
+### Read the result in context
+
+A custom label can correspond to a restricted runner group. The rule can use an explicitly reviewed `repo.runner-label-trusted` fact for that policy; it does not infer the group's live configuration from a label name. The result shown below is conditional because that trust fact is unanswered.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `self-hosted-runner.public` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.runner-label-trusted`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/self-hosted-runner/public.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/self-hosted-runner/public.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/self-hosted-runner/private+public.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/self-hosted-runner/private+public.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule self-hosted-runner \
+  --facts public.facts.json \
+  public.yml
+```
+
+**Related checks:** [request-forgery]({{< ref "docs/rules/request-forgery.md" >}}) · [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

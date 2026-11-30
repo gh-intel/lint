@@ -11,6 +11,72 @@ A privileged job that no one approves checks out the code of a pull request, whi
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/untrustedcheckout.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+The critical boundary is which repository's code a privileged job executes. `pull_request_target` uses the base repository's workflow context, but a checkout can explicitly fetch the pull request author's commit. A later package manager, build script, test command, or local action can then execute that untrusted tree with the job's access.
+
+### Follow the example
+
+The example overrides checkout to the PR head SHA and runs `npm ci`. Pinning that SHA makes the selected content stable, but it does not make the content trusted: install lifecycle scripts still come from the PR author. The fixture explicitly enables the unsafe checkout path required by the action behavior modeled by the release.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request_target
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+      - run: npm ci
+```
+
+### Change the relevant boundary
+
+For a privileged task that only needs base-repository code, keep the checkout on the base context. The comparison removes the PR ref. If the purpose is to test PR code, use a deliberately unprivileged, isolated execution path and move any later privileged publication behind a separate validation decision. Do not move secrets into the untrusted job to repair a convenience failure.
+
+```yaml
+on: pull_request_target
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+```
+
+### Read the result in context
+
+A checkout followed only by data inspection has different execution behavior from one followed by a package install, and arbitrary script contents can be undecidable. A fixed SHA prevents a moving-ref race; approval of that exact code is a separate requirement. The current rule discloses supported command patterns and fact-dependent reachability.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `untrusted-checkout.executed` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/untrusted-checkout/executed.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/untrusted-checkout/executed.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/untrusted-checkout/executed.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/untrusted-checkout/executed.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule untrusted-checkout \
+  --facts executed.facts.json \
+  executed.yml
+```
+
+**Related checks:** [untrusted-checkout-toctou]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}) · [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · [artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) · [cache-poisoning]({{< ref "docs/rules/cache-poisoning.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

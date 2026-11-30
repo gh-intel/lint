@@ -11,6 +11,75 @@ A value an attacker writes reaches an AI agent as text: a ${{ }} in an input the
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/aiactionpromptinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A permission check on the person starting an agent does not establish the trustworthiness of the text it reads. A maintainer can label an issue written by somebody else. The event actor is trusted for admission, while the issue title and body remain attacker-controlled data that can be interpreted as instructions by the agent.
+
+### Follow the example
+
+The example listens to both `opened` and `labeled`. On an outsider's initial open, the action may reject the actor. When a maintainer adds a label, the actor check can pass and the same outsider-written title is inserted into the prompt. The unsafe relationship is the combination of reachable attacker text and an admitted run, not the mere existence of `${{ }}` in any AI prompt.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened, labeled]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Triage this issue: ${{ github.event.issue.title }}"
+```
+
+### Change the relevant boundary
+
+The comparison removes the `labeled` entry so that this specific fixture has no maintainer-triggered path past the action's actor check for an outsider's issue. If maintainer-triggered triage is required, retain that feature deliberately and constrain what an agent exposed to untrusted text can do. Treat issue text as untrusted throughout; adding a sentence telling the model to ignore malicious instructions is not an execution boundary.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Triage this issue: ${{ github.event.issue.title }}"
+```
+
+### Read the result in context
+
+This rule models recognized prompt and environment inputs, along with action-specific admission checks. It does not simulate model behavior or guarantee that a prompt rewrite prevents injection. Tool restrictions and sandbox controls determine what following the text would allow.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `ai-action-prompt-injection.prompt` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-prompt-injection/prompt.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-prompt-injection/prompt.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-prompt-injection/prompt.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-prompt-injection/prompt.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule ai-action-prompt-injection \
+  --facts prompt.facts.json \
+  prompt.yml
+```
+
+**Related checks:** [ai-action-unrestricted-trigger]({{< ref "docs/rules/ai-action-unrestricted-trigger.md" >}}) · [ai-action-excessive-tools]({{< ref "docs/rules/ai-action-excessive-tools.md" >}}) · [ai-action-unsafe-sandbox]({{< ref "docs/rules/ai-action-unsafe-sandbox.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

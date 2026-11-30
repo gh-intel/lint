@@ -1,9 +1,9 @@
 ---
-title: "GHSA-rg3q-prf8-qxmp"
+title: "WIP Action: pull request title injection"
 weight: 34
 ---
 
-# GHSA-rg3q-prf8-qxmp
+# GHSA-rg3q-prf8-qxmp: WIP Action: pull request title injection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-rg3q-pr
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `embano1/wip` | `< 2` | `2` |
+
+## How the vulnerability works
+
+A pull request title is controlled by its author and can change independently of the repository files. The affected action used that title in a generated shell program. A caller does not need to check out contributor code for this input channel to exist.
+
+Upgrade the action and inspect any other title-processing automation. Prefix checks such as recognizing a work-in-progress marker do not turn the remainder of the title into trusted shell text. Read it as data, apply the intended title test, and keep notification or status-update credentials scoped to that operation.
 
 ## Documentation example
 

@@ -1,9 +1,9 @@
 ---
-title: "GHSA-99jg-r3f4-rpxj"
+title: "OpenEXR Viewer: application parser boundary"
 weight: 14
 ---
 
-# GHSA-99jg-r3f4-rpxj
+# GHSA-99jg-r3f4-rpxj: OpenEXR Viewer: application parser boundary
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-99jg-r3
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `afichet/openexr-viewer` | `< 0.6.1` | `0.6.1` |
+
+## How the vulnerability works
+
+The input in this case is an image file, and the vulnerable component is the application parsing that image. The workflow merely launches the program. A workflow linter can reason about which program is invoked and what privileges it receives, but those observations do not prove that the image parser correctly manages memory.
+
+Keep this case outside a denominator of workflow vulnerabilities. Fixing the parser requires an application update; isolating file processing can reduce consequences but is not the patch. Distinguishing the layer that fails prevents a generic CI hardening suggestion from being mistaken for a remedy for the actual advisory.
 
 ## Illustrative fragment
 

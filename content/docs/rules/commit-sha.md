@@ -11,6 +11,65 @@ A uses of another repository names its ref by anything but a full commit SHA (a 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/commitsha.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A tag or branch is a mutable name. Its repository maintainer, or somebody who obtains permission to move it, can change the code that a workflow executes without changing that workflow. A full commit SHA fixes the referenced Git content and makes updates an explicit reviewable change.
+
+### Follow the example
+
+The example uses `actions/checkout@v4`. That major tag can move as releases are published. The same indirection is also what a compromised publisher could abuse. The warning does not mean the current checkout implementation is malicious; it identifies the mutable dependency boundary.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+```
+
+### Change the relevant boundary
+
+Resolve and review the intended release, then write its full commit SHA. The comparison uses a tagged-source fixture's full checkout SHA. Keep a version comment and configure an update tool so that pinning does not leave the dependency permanently stale. The automatic pin fix needs a resolution fact and is one of the release's two `safe` fix kinds.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+```
+
+### Read the result in context
+
+An immutable reference can still name vulnerable or malicious code. Check that the commit belongs to the intended repository and inspect applicable advisories. A pin also does not constrain what the action downloads dynamically while it runs. Docker images use content digests and are handled by a separate rule.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `commit-sha.unpinned` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/commit-sha/unpinned.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/commit-sha/unpinned.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule commit-sha \
+  --facts unpinned.facts.json \
+  unpinned.yml
+```
+
+**Related checks:** [impostor-commit]({{< ref "docs/rules/impostor-commit.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · [unpinned-images]({{< ref "docs/rules/unpinned-images.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -11,6 +11,94 @@ A step of an action that runs an AI agent an attacker's text reaches is followed
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/aiactionexecutionorder.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An agent's sandbox ends at the agent process, but its edits can survive into the next workflow step. If a later step runs a file the agent can modify, that step supplies a second execution environment. Its network access, checkout credentials, or newly provided secrets can exceed what the agent itself had.
+
+### Follow the example
+
+Here the agent can edit the workspace and `npm test` runs afterward. Changing the `test` script in `package.json` is enough to change what that later step executes. The attack therefore crosses from an agent-authored file into ordinary runner execution; the agent need not escape its own sandbox directly.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          allow-users: "*"
+          prompt: "Fix issue #${{ github.event.issue.number }}"
+      - run: npm test
+```
+
+{{< mermaid >}}
+flowchart TD
+  A["Untrusted issue text"] --> B["Agent edits workspace"]
+  B --> C["Modified package.json"]
+  C --> D["Later npm test step"]
+  D --> E["Later step privileges"]
+{{< /mermaid >}}
+
+### Change the relevant boundary
+
+Keep unreviewed agent output as data until a separate decision authorizes execution. The comparison posts the final message through a quoted environment variable and does not execute the edited project. For an agent that proposes code changes, review those changes and run tests in an appropriately isolated job with minimal credentials; do not restore privileged execution merely by moving the same files to another step.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          allow-users: "*"
+          prompt: "Answer issue #${{ github.event.issue.number }}"
+      - run: gh issue comment "$N" --body "$OUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          OUT: ${{ steps.codex.outputs.final-message }}
+```
+
+### Read the result in context
+
+The execution-order rule distinguishes workspace edits from broader persistence left by unrestricted command execution. It cannot prove arbitrary later programs ignore attacker-modified files. Review build hooks, package scripts, local actions, Git configuration, and credentials introduced after the agent.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `ai-action-execution-order.edited-code` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-execution-order/edited-code.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-execution-order/edited-code.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-execution-order/edited-code.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-execution-order/edited-code.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule ai-action-execution-order \
+  --facts edited-code.facts.json \
+  edited-code.yml
+```
+
+**Related checks:** [ai-action-excessive-tools]({{< ref "docs/rules/ai-action-excessive-tools.md" >}}) · [ai-action-unsafe-sandbox]({{< ref "docs/rules/ai-action-unsafe-sandbox.md" >}}) · [ai-action-prompt-injection]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

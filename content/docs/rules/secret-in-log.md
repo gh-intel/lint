@@ -11,6 +11,76 @@ A value the shell made from a secret is printed to the log of the run; the runne
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretinlog.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Log masking matches registered secret strings and supported derived encodings. A transformation can produce a new sensitive value that is not one of those strings. Extracting a private key from a JSON secret, slicing a token, or otherwise changing the text can therefore defeat the expectation that every derived value is automatically masked.
+
+### Follow the example
+
+The example extracts `.private_key` from `GCP_SA_KEY` with jq and then prints the result. The runner knows the original JSON secret; the extracted key is a different string. In a public repository, readers of the run log can obtain the derived credential even though the original secret is stored correctly.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          PRIVATE_KEY=$(echo "$GCP_SA_KEY" | jq -r '.private_key')
+          echo "key: $PRIVATE_KEY"
+```
+
+### Change the relevant boundary
+
+Avoid logging credential values, including transformed ones. The comparison keeps the extraction but prints only a non-sensitive status message. If a derived value must pass through a context that logs it, register masking before the first possible output and review debug tracing and error paths too. Do not rely on a redacted-looking local example as proof of production masking.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          PRIVATE_KEY=$(echo "$GCP_SA_KEY" | jq -r '.private_key')
+          printf '%s\n' "private key loaded"
+          # Give PRIVATE_KEY only to the command that needs it; do not log it.
+```
+
+### Read the result in context
+
+Public and private repositories have different log audiences, represented by repository facts. A whole-secret print being masked in a counterexample is not a recommendation to print secrets. The rule models supported shell transformations and output paths; arbitrary programs can expose values in ways the analysis does not resolve.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `secret-in-log.public` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-in-log/public.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-in-log/public.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-in-log/public.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-in-log/public.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule secret-in-log \
+  --facts public.facts.json \
+  public.yml
+```
+
+**Related checks:** [unmasked-secret-exposure]({{< ref "docs/rules/unmasked-secret-exposure.md" >}}) · [secrets-in-artifacts]({{< ref "docs/rules/secrets-in-artifacts.md" >}}) · [secret-exfiltration]({{< ref "docs/rules/secret-exfiltration.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

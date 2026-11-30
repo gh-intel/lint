@@ -1,9 +1,9 @@
 ---
-title: "GHSA-m32f-fjw2-37v3"
+title: "Bullfrog: DNS-over-TCP filtering bypass"
 weight: 25
 ---
 
-# GHSA-m32f-fjw2-37v3
+# GHSA-m32f-fjw2-37v3: Bullfrog: DNS-over-TCP filtering bypass
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-m32f-fj
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `bullfrogsec/bullfrog` | `< 0.8.4` | `0.8.4` |
+
+## How the vulnerability works
+
+A network control must enforce its policy across the protocols it intends to cover. Observing or blocking one DNS transport does not establish that another transport cannot resolve a destination and bypass a domain rule. The defect concerns enforcement on a running machine, not the presence of a YAML option requesting filtering.
+
+Upgrade the network-control component and validate the relevant transport behavior in the intended runtime environment. Workflow static analysis can help locate the dependency or configuration, but confirming a firewall or DNS enforcement guarantee needs evidence from that implementation and its runtime tests.
 
 ## Illustrative fragment
 

@@ -98,6 +98,20 @@ The classifications and statuses below are those recorded in the March 2026 snap
 | 45 | [#377](https://github.com/gh-intel/sisakulint/issues/377) | Issue | FP (2 findings) | secret-exfiltration | — | (a) Shell line continuation (`\`) breaks `matchesLegitPattern`; (b) secret used as curl URL positional arg misidentified as data payload |
 | — | [#378](https://github.com/gh-intel/sisakulint/pull/378) | PR | Recorded as merged | secret-exfiltration | — | Fix for #375/#377 |
 
+## Engineering lessons from the records
+
+The historical cases are useful as design questions for a new analysis engine. The connections below are interpretations of the linked records, not a claim that the old fixes or their measured accuracy automatically carried into the rewrite.
+
+| Historical failure pattern | Question for current analysis | Current documentation |
+|---|---|---|
+| A workflow-level trigger ignored a narrower job condition (#308, #341) | Does reachability reasoning use the condition at the actual job or step? | [Architecture]({{< ref "docs/architecture.md" >}}) and [code-injection]({{< ref "docs/rules/code-injection.md" >}}) |
+| A valid commit on another branch was treated as an impostor (#307, #373) | What repository membership fact is being established, and what happens when it is unknown? | [impostor-commit]({{< ref "docs/rules/impostor-commit.md" >}}) |
+| A fix removed Git authentication needed later (#328) | What side effect does the proposed edit have, and which later uses were checked? | [artipacked]({{< ref "docs/rules/artipacked.md" >}}) and [fix design]({{< ref "docs/architecture.md" >}}) |
+| Remote scan logic read local files (#339) | Which snapshot and filesystem supplies each fact? | [CLI source modes]({{< ref "docs/cli.md" >}}) |
+| A destination secret was confused with secret payload (#375, #377) | Is the secret an endpoint credential, transmitted data or a transformed value? | [secret-exfiltration]({{< ref "docs/rules/secret-exfiltration.md" >}}) |
+
+For regression work, preserve the small input that exposed the failure and a counterexample that should remain unreported. A bugfix PR records a proposed change; the paired inputs explain the distinction the analysis must preserve. The rewritten registry's examples and declared limits make those distinctions visible without treating a historical issue label as a current verdict.
+
 ## Re-evaluating an old report
 
 1. Recover the exact workflow and repository revision discussed in the issue.

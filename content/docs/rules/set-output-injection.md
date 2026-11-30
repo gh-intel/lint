@@ -11,6 +11,76 @@ A step that has an id prints a value an attacker controls to the log of the step
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/setoutputinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Runner workflow commands introduce an interpretation layer after a program writes to stdout. In the supported runner behavior, a printed legacy set-output command can set an output for a step with an `id`. Thus even a shell that prints an untrusted value safely can accidentally turn that value into a runner instruction.
+
+### Follow the example
+
+The issue title is printed by step `p`, and a later step reads `steps.p.outputs.tag`. A title containing a legacy output command can replace that output. If the consumer inserts it into executable script text, an output-forgery problem becomes a code-execution path. The first shell never had to parse the title as code.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issues
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - id: p
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "issue: $TITLE"
+      - run: ./release.sh "${{ steps.p.outputs.tag }}"
+```
+
+### Change the relevant boundary
+
+Avoid interpreting untrusted logging as workflow control. Use modern output files for intentional outputs with correct framing, and suspend workflow-command processing when emitting untrusted text if needed. The comparison removes the step ID and output consumer to demonstrate the narrow condition this rule relies on; it does not preserve the release-output feature of the original example.
+
+```yaml
+on: issues
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "issue: $TITLE"
+      - run: echo next
+```
+
+### Read the result in context
+
+Removing this legacy-command path does not address newline injection into `GITHUB_OUTPUT`. Likewise, deprecated-commands reports intentional use of obsolete commands as a quality issue, while this security rule follows attacker-controlled log data. Review both the producer's output format and the later consumer.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `set-output-injection.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/set-output-injection/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/set-output-injection/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/set-output-injection/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/set-output-injection/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule set-output-injection \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [output-clobbering]({{< ref "docs/rules/output-clobbering.md" >}}) · [unsecure-commands]({{< ref "docs/rules/unsecure-commands.md" >}}) · [deprecated-commands]({{< ref "docs/rules/deprecated-commands.md" >}}) · [code-injection]({{< ref "docs/rules/code-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

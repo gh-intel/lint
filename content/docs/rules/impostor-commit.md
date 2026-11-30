@@ -11,6 +11,65 @@ A step's uses is pinned to a full SHA that no branch and no tag of the repositor
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/impostorcommit.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A full SHA fixes content, but the repository name beside it can be misleading. GitHub's shared fork object storage can make a fork commit retrievable through the upstream repository name. A reviewer may see a familiar `owner/repo` while the selected commit was never on any of that repository's branches or tags.
+
+### Follow the example
+
+The example has the syntactic form of a pinned checkout action. Its supplied facts say that the SHA is absent from the named repository's branches and tags. That relationship, rather than the length of the SHA, is what this rule checks. A fact lookup is necessary because the workflow text alone cannot establish commit membership.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@70379aad1a8b40919ce8b382d3cd7d0315cde1d0
+```
+
+### Change the relevant boundary
+
+Select a reviewed full SHA that is present in a branch or tag of the intended repository. The comparison below deliberately uses a tag to explain the rule boundary: a tag lookup is scoped to that repository, so this specific fork-commit finding disappears. **Do not use that tag as the final remediation**; it reintroduces the mutable-reference problem reported by commit-sha. The final choice should satisfy both origin and immutability checks.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+```
+
+### Read the result in context
+
+Membership is checked against branches or tags, not only the default branch. A legitimate release commit can live off the default branch. Presence in the repository still does not prove its code is benign, and absence can require investigation rather than automatic replacement. This rule declares no automatic fix.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `impostor-commit.fork-commit` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/impostor-commit/fork-commit.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/impostor-commit/fork-commit.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/impostor-commit/fork-commit.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/impostor-commit/fork-commit.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule impostor-commit \
+  --facts fork-commit.facts.json \
+  fork-commit.yml
+```
+
+**Related checks:** [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [action-list]({{< ref "docs/rules/action-list.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

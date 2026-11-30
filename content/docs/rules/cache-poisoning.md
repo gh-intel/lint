@@ -11,6 +11,87 @@ A job that an attacker's event runs, which no one approves, has a cache-mode tha
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cachepoisoning.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A cache crosses workflow-run boundaries. A job that writes files into a cache can influence a later job that restores and executes those files. The important combination is attacker influence over the saved content and permission to save into a cache scope that a more trusted run will consume.
+
+### Follow the example
+
+A comment on a pull request starts a job on the default branch's scope. The job checks out the pull request head and saves its `dist` directory. No injected shell command is necessary: the checked-out files are already controlled by the pull request author, and the cache action's save behavior can publish them for a later restore.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issue_comment
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    cache-mode: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - uses: actions/cache@v4
+        with:
+          path: dist
+          key: dist-${{ hashFiles('package-lock.json') }}
+```
+
+{{< mermaid >}}
+flowchart TD
+  A["Attacker-controlled checkout"] --> B["Cache save in trusted scope"]
+  B --> C["Later trusted cache restore"]
+  C --> D["Restored code executes"]
+  E["Read-only cache mode"] -. "blocks save" .-> B
+{{< /mermaid >}}
+
+### Change the relevant boundary
+
+Use the workflow's cache permission boundary when untrusted work must restore but must not publish into that scope. The comparison changes `cache-mode: write` to `cache-mode: read`. This addresses the cache write path; the checkout still needs separate review before any of its files are executed with credentials. See GitHub's [cache-mode reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode) for the platform control this example uses.
+
+```yaml
+on: issue_comment
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    cache-mode: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - uses: actions/cache@v4
+        with:
+          path: dist
+          key: dist-${{ hashFiles('package-lock.json') }}
+```
+
+### Read the result in context
+
+Changing a key does not establish trust in its contents, and a job token's repository permissions are not the same as its cache write mode. The rule checks modeled cache scope and save behavior. Review build outputs, tool caches, and fallback restore keys as potential consumers instead of treating all cached content as inert data.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `cache-poisoning.writable-job` (1 confirmed); `cache-poisoning.saved-checkout` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/saved-checkout.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-poisoning/saved-checkout.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/saved-checkout.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-poisoning/saved-checkout.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule cache-poisoning \
+  --facts saved-checkout.facts.json \
+  saved-checkout.yml
+```
+
+**Related checks:** [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · [cache-bloat]({{< ref "docs/rules/cache-bloat.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

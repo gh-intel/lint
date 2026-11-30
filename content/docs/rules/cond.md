@@ -11,6 +11,72 @@ An if has text outside its ${{ }} (white space counts as text in an action.yml, 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cond.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An `if` field is normally an expression, but mixing expression blocks with surrounding text can make GitHub evaluate an interpolated string instead. A non-empty string is truthy even when it contains the word `false`. That can make a guard run a job or step on events it was meant to exclude.
+
+### Follow the example
+
+The example joins two separate `${{ }}` blocks with `&&` outside them. The result can be the text `false && false`, rather than the Boolean result of an AND expression. The intended main-branch push condition therefore does not provide the expected gate.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ github.ref == 'refs/heads/main' }} && ${{ github.event_name == 'push' }}
+    steps:
+      - run: ./deploy.sh
+```
+
+### Change the relevant boundary
+
+Put the complete logical expression inside one `${{ }}` block, or use the expression form without those delimiters where GitHub supports it. The comparison keeps both terms in one expression. Review actions' composite metadata separately because whitespace handling around expression blocks differs from workflow files.
+
+```yaml
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    steps:
+      - if: github.event_name != 'pull_request'
+        run: ./deploy.sh
+```
+
+### Read the result in context
+
+The rule is classified as quality because it identifies how the condition behaves; the security consequence depends on what the admitted job can do. A syntactically correct condition can still implement the wrong identity policy, which bot-conditions and unsound-contains address.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `cond.mixed-text` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cond/mixed-text.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cond/mixed-text.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cond/mixed-text.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cond/mixed-text.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule cond \
+  --facts mixed-text.facts.json \
+  mixed-text.yml
+```
+
+**Related checks:** [expression]({{< ref "docs/rules/expression.md" >}}) · [unsound-contains]({{< ref "docs/rules/unsound-contains.md" >}}) · [bot-conditions]({{< ref "docs/rules/bot-conditions.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -1,9 +1,9 @@
 ---
-title: "GHSA-4xqx-pqpj-9fqw"
+title: "Gajira Create: issue-data execution"
 weight: 5
 ---
 
-# GHSA-4xqx-pqpj-9fqw
+# GHSA-4xqx-pqpj-9fqw: Gajira Create: issue-data execution
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-4xqx-pq
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `atlassian/gajira-create` | `< 2.0.1` | `2.0.1` |
+
+## How the vulnerability works
+
+An issue author supplies text; an automation action handles it with the authority of the workflow. The exploit becomes possible when that text is interpreted by executable action logic instead of remaining a field in the Jira request. The trusted identity of the action publisher does not make an issue body trusted input.
+
+Treat the action upgrade and the caller's own scripts as two review targets. A patched action cannot protect a separate `run` step that already interpolates the issue title into shell source. Conversely, cleaning up that caller step does not repair an older vulnerable action implementation. Validate both boundaries and restrict the credentials available to the issue-processing job to those its integration actually needs.
 
 ## Documentation example
 

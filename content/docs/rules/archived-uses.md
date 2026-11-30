@@ -11,6 +11,73 @@ A uses names an action or a reusable workflow of a repository that is archived.
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/archiveduses.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An archived action repository can continue to be downloaded and executed. Archiving does not immediately make its code broken, but it is a maintenance signal: changes and fixes cannot be published there while the repository remains archived. This rule surfaces that signal so dependency ownership does not go unnoticed.
+
+### Follow the example
+
+The fixture uses an archived release action, with the archived status supplied as a repository fact. The linter does not infer a specific vulnerability from that status. It identifies a dependency for which the team should make an explicit maintenance decision.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: write}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-release@v1
+        with:
+          tag_name: v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+```
+
+### Change the relevant boundary
+
+Review a maintained replacement, a supported native command, or a deliberately maintained fork, then migrate the actual operation and its authentication. The comparison fixture uses a different, unarchived action to demonstrate the status boundary; checkout is **not** a functional replacement for release creation. Validate the chosen replacement's behavior before adopting it.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+```
+
+### Read the result in context
+
+Archive status can change, and a non-archived repository can also be inactive. This quality rule reports a concrete metadata fact, not a complete maintenance score or vulnerability assessment. Continue pinning, reviewing release changes, and checking advisory data.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `archived-uses.archived-repository` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/archived-uses/archived-repository.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/archived-uses/archived-repository.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/archived-uses/archived-repository.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/archived-uses/archived-repository.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule archived-uses \
+  --facts archived-repository.facts.json \
+  archived-repository.yml
+```
+
+**Related checks:** [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -1,9 +1,9 @@
 ---
-title: "GHSA-f79p-9c5r-xg88"
+title: "SonarQube Scan: argument interpretation"
 weight: 17
 ---
 
-# GHSA-f79p-9c5r-xg88
+# GHSA-f79p-9c5r-xg88: SonarQube Scan: argument interpretation
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-f79p-9c
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `SonarSource/sonarqube-scan-action` | `>= 4.0.0, <= 5.3.0` | `5.3.1` |
+
+## How the vulnerability works
+
+The intended input is a collection of scanner options. If action code interprets it as shell syntax, an input option becomes a way to change what the runner executes. Whether the caller supplies only constants or forwards contributor text determines the attacker's influence on this boundary.
+
+Upgrade the action and limit configuration to the options the workflow intends to support. Shell-source injection and dangerous application options are different concerns: keeping data out of shell syntax still requires deciding which scanner options a caller may choose. Review the later Windows bypass separately when selecting a patched release.
 
 ## Documentation example
 

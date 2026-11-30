@@ -1,9 +1,9 @@
 ---
-title: "GHSA-7f32-hm4h-w77q"
+title: "GitHub Slug Action: legacy runner commands"
 weight: 11
 ---
 
-# GHSA-7f32-hm4h-w77q
+# GHSA-7f32-hm4h-w77q: GitHub Slug Action: legacy runner commands
 
 ## Advisory
 
@@ -21,6 +21,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-7f32-hm
 |---|---|---|
 | `rlespinasse/github-slug-action` | `<= 1.1.0` | `1.1.1` |
 | `rlespinasse/github-slug-action` | `>= 2.0.0, <= 2.1.0` | `2.1.1` |
+
+## How the vulnerability works
+
+The old runner-command protocol multiplexed log text and control messages on stdout. A producer that emitted environment-changing commands created a control channel whose handling differed from ordinary logging. This explains why replacing a deprecated API and preventing an attacker from injecting control syntax are related but distinct tasks.
+
+Use a maintained action version and the runner's environment files. Writing a single-line key/value record still requires rejecting embedded newlines when the value is untrusted; changing the transport alone does not validate its record format. In sisakulint, maintenance findings from `deprecated-commands` should not be described as security findings from `unsecure-commands`.
 
 ## Documentation example
 

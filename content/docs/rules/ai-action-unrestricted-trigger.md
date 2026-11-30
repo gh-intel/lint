@@ -11,6 +11,78 @@ A step of an action that runs an AI agent (claude-code-action, codex-action, cla
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/aiactionunrestrictedtrigger.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An externally triggered workflow and the AI action inside it can have different admission checks. This rule asks whether a person who can open, comment on, or review an issue or pull request can get past the action's check and start the agent. Starting an agent consumes its configured access and API usage even when no general-purpose shell tool is enabled.
+
+### Follow the example
+
+In this example, `allowed_non_write_users: "*"` is combined with `github_token`. In the action behavior modeled by the release, that combination admits non-writers. The prompt contains an issue number; the title is not directly interpolated, but it can reach the agent when the agent reads the issue. Admission and prompt exposure are separate questions.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions: {issues: write}
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          prompt: "Triage issue #${{ github.event.issue.number }}"
+```
+
+### Change the relevant boundary
+
+Restrict the set of admitted users to the people the task requires. The comparison is the release's boundary test: without `github_token`, this action does not apply `allowed_non_write_users` and keeps its writer check. Do not treat deleting an authentication input as a universal fix for AI actions; use the actual admission mechanism of the action and version you deploy, and verify that authorized users can still perform the task.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          allowed_non_write_users: "*"
+```
+
+### Read the result in context
+
+An unrestricted trigger does not by itself show arbitrary command execution. That consequence depends on tools, sandbox, token permissions, and exposed secrets. Conversely, a maintainer-only trigger can still read attacker-authored text, as the prompt-injection rule demonstrates.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `ai-action-unrestricted-trigger.any-user` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-unrestricted-trigger/any-user.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-unrestricted-trigger/any-user.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-unrestricted-trigger/any-user.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-unrestricted-trigger/any-user.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule ai-action-unrestricted-trigger \
+  --facts any-user.facts.json \
+  any-user.yml
+```
+
+**Related checks:** [ai-action-prompt-injection]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}) · [ai-action-excessive-tools]({{< ref "docs/rules/ai-action-excessive-tools.md" >}}) · [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

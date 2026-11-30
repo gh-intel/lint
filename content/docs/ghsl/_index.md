@@ -10,6 +10,18 @@ This section contains **20 GHSL case studies**, with all 20 displayed workflow e
 
 The previous claim of “100% detection (18/18)” did not describe this 20-page corpus or the current engine. For example, GHSL-2025-077 involves a runtime approval race, and GHSL-2025-087 produces an inconclusive result for a remote action output. No advisory detection percentage is inferred from generic warnings.
 
+## Read by attack mechanism
+
+| Mechanism | Representative cases | What to follow |
+|---|---|---|
+| Executing a local action from a PR checkout | [Actual]({{< ref "GHSL-2024-325.md" >}}), [PowerCalc]({{< ref "GHSL-2025-006.md" >}}), [AG Grid]({{< ref "GHSL-2025-082.md" >}}) | Which revision supplies the action implementation |
+| Approval and revision races | [Branch Deploy]({{< ref "GHSL-2025-038.md" >}}), [Beeware]({{< ref "GHSL-2025-077.md" >}}) | The commit reviewed versus the commit executed |
+| A downstream workflow with stronger privileges | [Datadog Metrics]({{< ref "GHSL-2025-084.md" >}}), [PX4]({{< ref "GHSL-2025-087.md" >}}), [Cross-platform Actions]({{< ref "GHSL-2025-099.md" >}}) | Code, artifacts and metadata crossing between runs |
+| Data inserted into a program | [YDB composite action]({{< ref "GHSL-2025-089.md" >}}), [PyMAPDL JavaScript]({{< ref "GHSL-2025-091.md" >}}), [ACL heredoc]({{< ref "GHSL-2025-103.md" >}}) | The interpreter and the time it parses the input |
+| An incomplete fix across branches | [Nx]({{< ref "GHSL-2025-111.md" >}}) | Which copies of the workflow remain executable |
+
+Use the diagrams and remediation sketches to understand the trust boundary, and use the recorded result to understand the scanner's current evidence. A supported pattern, an unanswered repository fact and an unmodeled value require different next steps; see [Architecture]({{< ref "docs/architecture.md" >}}).
+
 ## Case index
 
 | Case | Subject | Example status |

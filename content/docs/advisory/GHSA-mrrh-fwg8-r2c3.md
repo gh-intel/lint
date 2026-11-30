@@ -1,9 +1,9 @@
 ---
-title: "GHSA-mrrh-fwg8-r2c3"
+title: "Changed Files: compromised release references"
 weight: 28
 ---
 
-# GHSA-mrrh-fwg8-r2c3
+# GHSA-mrrh-fwg8-r2c3: Changed Files: compromised release references
 
 ## Advisory
 
@@ -21,6 +21,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-mrrh-fw
 |---|---|---|
 | `tj-actions/changed-files` | `<= 45.0.7` | `46.0.1` |
 
+## How the vulnerability works
+
+This incident crossed the dependency trust boundary before the caller's ordinary steps could help: a selected action revision itself contained malicious code. An action executes with access provided by its job, so credential material accessible to that process can be exposed through the logs even when the workflow never intentionally prints it.
+
+Separate three questions during response: which commit a historical run resolved, what that commit did, and which credentials were accessible at the time. A mutable-reference finding answers none of those historical questions by itself. Pinning a reviewed revision reduces future ref movement; incident investigation and credential rotation address past exposure.
+
 ## Documentation example
 
 This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
@@ -37,8 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Vulnerable: v45 was compromised
-      # Dumps secrets from memory to attacker server
+      # Historical incident involved mutable changed-files tags
+      # The compromised implementation printed secret data to logs
       - uses: tj-actions/changed-files@v45
         with:
           files: |

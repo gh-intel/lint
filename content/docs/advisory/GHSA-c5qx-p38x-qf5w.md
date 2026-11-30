@@ -1,9 +1,9 @@
 ---
-title: "GHSA-c5qx-p38x-qf5w"
+title: "SteamCMD setup: post-job token disclosure"
 weight: 15
 ---
 
-# GHSA-c5qx-p38x-qf5w
+# GHSA-c5qx-p38x-qf5w: SteamCMD setup: post-job token disclosure
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-c5qx-p3
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `RageAgainstThePixel/setup-steamcmd` | `< 1.3.0` | `1.3.0` |
+
+## How the vulnerability works
+
+Cleanup runs after the main work, so a successful build can still disclose credentials in its post-job logs. The files involved are authentication state written by SteamCMD, not necessarily values represented as GitHub `secrets.*` expressions in the workflow. Logging their contents makes reusable account material visible to the log audience.
+
+Upgrade the RageAgainstThePixel action using its own affected-version range. Inspect post-job logs from relevant runs and revoke exposed sessions or credentials where applicable. Do not substitute the patched version from the similarly named buildalon action; they are separate packages with separate release histories.
 
 ## Documentation example
 

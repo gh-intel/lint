@@ -11,6 +11,75 @@ A value taken out of a secret by fromJSON is written where the runner prints it,
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unmaskedsecretexposure.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Extracting a field from a JSON secret in a GitHub expression can expose it before the script starts. The runner prints some evaluated step metadata, including the environment header, and masks registered secret strings. A JSON field can differ from the complete secret that was registered for masking.
+
+### Follow the example
+
+The example uses `fromJSON(secrets.AZURE_CREDENTIALS)` to populate separate environment variables. The client secret can appear in the step header as its own value. Adding an `add-mask` command inside that same step is too late for a header already printed by the runner.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: log in to azure
+        env:
+          CLIENT_ID: ${{ fromJSON(secrets.AZURE_CREDENTIALS).clientId }}
+          CLIENT_SECRET: ${{ fromJSON(secrets.AZURE_CREDENTIALS).clientSecret }}
+        run: az login --service-principal -u "$CLIENT_ID" -p "$CLIENT_SECRET" --tenant contoso.onmicrosoft.com
+```
+
+### Change the relevant boundary
+
+Store sensitive fields as separate secrets when they must be used separately, as in the comparison. Another design is to pass the whole secret to a controlled process and extract the needed values without exposing them through logged expression fields; review masking before any subsequent output. Choose the design according to the action's actual input contract.
+
+```yaml
+on: push
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: log in to azure
+        env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: az login --service-principal -u "$CLIENT_ID" -p "$CLIENT_SECRET" --tenant contoso.onmicrosoft.com
+```
+
+### Read the result in context
+
+This rule concerns expression-level extraction into supported logged places. Shell-derived leakage is handled by secret-in-log. Neither rule promises that all application errors, tracing, or third-party action logs will preserve secrecy, so avoid printing credential values even when masking is expected.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `unmasked-secret-exposure.public` (2 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/public.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unmasked-secret-exposure/public.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unmasked-secret-exposure/private+public.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule unmasked-secret-exposure \
+  --facts public.facts.json \
+  public.yml
+```
+
+**Related checks:** [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}) · [secret-exposure]({{< ref "docs/rules/secret-exposure.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

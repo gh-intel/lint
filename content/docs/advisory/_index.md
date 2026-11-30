@@ -8,6 +8,19 @@ bookCollapseSection: true
 
 These **38 selected advisory records** explain distinct vulnerabilities and how sisakulint behaves on the site’s illustrative examples. They are not an exhaustive inventory of the GitHub Actions ecosystem. **31 examples are complete workflows and were reproduced; seven are fragments and were not run.**
 
+## Choose a technical question
+
+| What you want to understand | Start here | Boundary to inspect |
+|---|---|---|
+| Why quoting an expression is insufficient | [OZI publish]({{< ref "GHSA-2487-9f55-2vg9.md" >}}), [Branch Names]({{< ref "GHSA-8v8w-v8xg-79rf.md" >}}) | Expression replacement before shell parsing |
+| Why a producer's escaping is not a consumer guarantee | [Changed Files]({{< ref "GHSA-mcph-m25j-8j63.md" >}}), [Verify Changed Files]({{< ref "GHSA-ghm2-rq8q-wrhc.md" >}}) | Filename representation and later interpretation |
+| What an outer action pin leaves open | [Reviewdog incident]({{< ref "GHSA-qmg3-hpqr-gqvc.md" >}}), [Changed Files incident]({{< ref "GHSA-mrrh-fwg8-r2c3.md" >}}) | Dependency identity and historical resolution |
+| How secrets leak without an explicit workflow echo | [Vault multiline masking]({{< ref "GHSA-4mgv-m5cm-f9h7.md" >}}), [SteamCMD cleanup]({{< ref "GHSA-c5qx-p38x-qf5w.md" >}}), [Gradle cache]({{< ref "GHSA-h3qr-39j9-4r5v.md" >}}) | Logs, post-job code and persisted state |
+| Why artifact trust needs more than a name | [Fork-origin selection]({{< ref "GHSA-5xr6-xhww-33m4.md" >}}), [Path traversal]({{< ref "GHSA-cxww-7g56-2vh6.md" >}}) | Producer identity and extraction paths |
+| Where workflow analysis stops | [Runner Docker encoding]({{< ref "GHSA-2c6m-6gqh-6qg3.md" >}}), [OpenEXR parser]({{< ref "GHSA-99jg-r3f4-rpxj.md" >}}) | Runner implementation and application memory safety |
+
+Each case first explains the failure mechanism, then identifies the exact input scanned and its measured result. Read those two parts together: the historical exploit and the documentation fixture are often different programs. The [coverage guide]({{< ref "docs/coverage.md" >}}) explains how to turn such examples into a defensible evaluation.
+
 ## Case index
 
 | Case | Subject | Example status |

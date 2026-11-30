@@ -1,9 +1,9 @@
 ---
-title: "GHSA-4mgv-m5cm-f9h7"
+title: "Vault Action: multiline secret masking"
 weight: 4
 ---
 
-# GHSA-4mgv-m5cm-f9h7
+# GHSA-4mgv-m5cm-f9h7: Vault Action: multiline secret masking
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-4mgv-m5
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `hashicorp/vault-action` | `< 2.2.0` | `2.2.0` |
+
+## How the vulnerability works
+
+A multiline secret is one logical value with several physical lines. If an action registers only part of it with the runner's masking mechanism, subsequent output can disclose the remaining lines even though masking was attempted. The source of the secret is Vault, so the caller's `secrets.*` expressions do not show the complete flow.
+
+Check the retrieval action and every consumer that might print the retrieved value. Upgrading the action repairs its masking behavior; avoiding unnecessary output reduces reliance on that behavior. When testing logging, use a synthetic multiline sentinel rather than a live key. A passing workflow scan does not establish that an opaque action's debug and error paths never disclose secret fragments.
 
 ## Documentation example
 

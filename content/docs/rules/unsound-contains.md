@@ -11,6 +11,71 @@ An if compares a reference with a string by contains, startsWith or endsWith, wh
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsoundcontains.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+An authorization gate must compare the value according to the intended identity policy. `contains` with a string tests for a substring, not membership in a list of names. `startsWith` and `endsWith` similarly accept more values than exact equality when they are used as identity checks.
+
+### Follow the example
+
+The fixture intends to allow `alice` and `bob`, but `contains('alice bob', github.event.comment.user.login)` also accepts a login that is a substring, such as `ali`. The accepted event then starts the deployment job with its secret. The problem is the gate's semantics, not an injected expression.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issue_comment
+jobs:
+  deploy:
+    if: contains('alice bob', github.event.comment.user.login)
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
+
+### Change the relevant boundary
+
+Use exact identity comparisons or an array membership check. The comparison constructs an array with `fromJSON` and uses `contains` on that array, so the username is compared with each whole element. Check that the selected field is the identity intended by the policy; an exact actor check can still differ from checking the pull request author.
+
+```yaml
+on: issue_comment
+jobs:
+  deploy:
+    if: contains(fromJSON('["alice","bob"]'), github.event.comment.user.login)
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
+
+### Read the result in context
+
+Not every substring test is an authorization error: substring matching can be the intended behavior for non-security filtering. The rule uses the surrounding modeled threat and reachability. A maximum registry severity describes the strongest finding kind, not every use of the expression function.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `unsound-contains.substring` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unsound-contains/substring.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unsound-contains/substring.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unsound-contains/substring.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unsound-contains/substring.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule unsound-contains \
+  --facts substring.facts.json \
+  substring.yml
+```
+
+**Related checks:** [bot-conditions]({{< ref "docs/rules/bot-conditions.md" >}}) · [cond]({{< ref "docs/rules/cond.md" >}}) · [untrusted-checkout-toctou]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

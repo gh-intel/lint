@@ -11,6 +11,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
+## Understanding the scenario
+
+Credential persistence and artifact selection must meet for this disclosure path to exist. Checkout can leave authentication state for later Git commands. An upload that includes the relevant file can then carry it outside the runner. Removing only the visible workflow token from logs does not remove a credential already stored on disk.
+
+Review the actual checkout version, credential location, uploaded paths and hidden-file handling together. An upload of a narrow build directory differs from uploading the whole workspace. If a later push genuinely needs credentials, moving or narrowing the upload may be more appropriate than disabling authentication indiscriminately. The recorded zero findings should be read against those conditions, not as approval of every broad artifact upload.
+
 ## Current behavior and interpretation
 
 The recorded scan reports **zero `artipacked` findings**. Missing `persist-credentials: false` alone is not the rule’s finding condition. The rule looks for a persisted Git credential file that a later `actions/upload-artifact` step includes in an artifact. Its handling also distinguishes checkout versions that place credentials under `RUNNER_TEMP`.

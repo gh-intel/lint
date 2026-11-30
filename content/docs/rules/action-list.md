@@ -11,6 +11,75 @@ A uses names an action, a reusable workflow or a Docker image, or a job names th
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/actionlist.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Choosing an action is choosing code that will run inside the job. A full commit SHA makes that choice stable, but does not establish that the repository trusts its author or behavior. This rule checks the separate trust decision recorded in `repo.action-list`. It also applies that decision to reusable workflows and container images, whose publishers can receive access through the job or a service beside it.
+
+### Follow the example
+
+In this workflow, `untrusted/action@v1` and `suspicious/repo@main` are third-party code just like checkout and setup-go. The example facts allow the trusted entries and reject those two. A malicious implementation can run when its step starts; it does not need a shell interpolation vulnerability in the caller.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: [push]
+jobs:
+  test-job:
+    name: Test Job with Different Actions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24.0"
+      - name: Untrusted Action Example
+        uses: untrusted/action@v1
+      - name: Suspicious Action Example
+        uses: suspicious/repo@main
+```
+
+### Change the relevant boundary
+
+Remove the unapproved dependency, replace it with an implementation that has been reviewed, or deliberately update the policy after review. The comparison retains only a pinned checkout that the supplied list allows. Editing the list to silence a warning records a new trust decision; it does not inspect the dependency.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+```
+
+### Read the result in context
+
+Positive patterns must allow the reference and no `!` pattern may deny it. An absent list is not an allow-all audit result: this rule is selected by supplied policy facts, and `--online` alone does not invent the organization's trust policy. Pinning, origin checking, and advisory checks remain separate controls.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `action-list.unlisted` (2 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/action-list/unlisted.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/action-list/unlisted.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/action-list/unlisted.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/action-list/unlisted.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule action-list \
+  --facts unlisted.facts.json \
+  unlisted.yml
+```
+
+**Related checks:** [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [impostor-commit]({{< ref "docs/rules/impostor-commit.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [allowed-actions]({{< ref "docs/rules/allowed-actions.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

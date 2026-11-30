@@ -584,6 +584,7 @@ body.sk-landing::before {
   font-weight: 600;
 }
 .sk-feature p { margin: 0; color: var(--sk-text-muted); font-size: 14px; }
+.sk-feature > a { display: inline-block; margin-top: 16px; color: var(--sk-green-2); font-size: 14px; }
 
 /* ============ COMPARISON TABLE ============ */
 .sk-compare {
@@ -954,6 +955,37 @@ body.sk-landing::before {
 .sk-term-body a, .sk-section a:not([class]), .sk-source-note a { color: var(--sk-green-2); }
 .sk-feature code, .sk-faq code { overflow-wrap: anywhere; }
 .sk-cats { align-items: start; }
+
+/* Worked examples and the engine explanation. */
+.sk-example-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sk-example-panel { min-width: 0; }
+.sk-example-panel p { color: var(--sk-text-muted); font-size: 15px; }
+.sk-example-label { display: inline-block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.sk-example-before { color: #ff9b93; }
+.sk-example-after { color: var(--sk-green-2); }
+.sk-explanation { padding-left: 24px; margin: 30px 0; max-width: 950px; }
+.sk-explanation li { padding-left: 8px; margin: 14px 0; color: var(--sk-text-muted); }
+.sk-explanation strong { color: var(--sk-text); }
+.sk-result-note { background: var(--sk-green-soft); border-left: 3px solid var(--sk-green); padding: 18px 22px; border-radius: 0 var(--sk-radius) var(--sk-radius) 0; font-size: 15px; }
+.sk-result-note p { color: var(--sk-text-muted); margin: 10px 0 0; }
+.sk-section-tinted { background: rgba(88, 166, 255, 0.025); border-top: 1px solid var(--sk-border); border-bottom: 1px solid var(--sk-border); }
+.sk-engine-grid, .sk-history-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.sk-engine-grid article { border-top: 2px solid var(--sk-border-2); padding-top: 20px; }
+.sk-engine-step { font-family: var(--sk-font-mono); font-size: 12px; color: var(--sk-blue); letter-spacing: 0.06em; }
+.sk-engine-grid h3 { font-size: 18px; margin: 12px 0; }
+.sk-engine-grid p { color: var(--sk-text-muted); font-size: 15px; margin: 0; }
+.sk-history-grid h3 { font-size: 18px; margin: 8px 0; }
+.sk-landing code { overflow-wrap: anywhere; }
+.sk-landing pre code { overflow-wrap: normal; }
+.sk-landing [id] { scroll-margin-top: 100px; }
+@media (max-width: 760px) {
+  .sk-example-grid, .sk-engine-grid, .sk-history-grid { grid-template-columns: 1fr; }
+  .sk-section { padding: 48px 0; }
+  .sk-section h2 { font-size: 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
 @media (max-width: 600px) {
   .sk-nav-inner { align-items: flex-start; gap: 12px; }
   .sk-nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; }

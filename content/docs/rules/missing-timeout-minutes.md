@@ -11,6 +11,66 @@ A job on a runner writes no timeout-minutes, so a job that stops making progress
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/missingtimeoutminutes.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A hung build is an operational failure even when it produces no security finding. Without an explicit job timeout, GitHub can keep the runner occupied for the default limit modeled by this rule: 360 minutes. A shorter task-specific limit gives a stalled command a predictable upper bound.
+
+### Follow the example
+
+The example runs `make` without a job-level timeout. If a dependency server stops responding or a test waits indefinitely, the workflow has not declared a duration that reflects this build's expected behavior. The finding does not mean the normal build is slow; it identifies the missing bound.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+```
+
+### Change the relevant boundary
+
+Set `timeout-minutes` based on measured normal and worst-case execution, leaving room for legitimate variation. The comparison uses 30 minutes as an illustration, not a universal recommendation. Review retries and long-running release operations before choosing a limit that would interrupt required work.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: make
+```
+
+### Read the result in context
+
+This rule runs when explicitly selected (`default_run: named`). It is a quality rule, so its finding does not set a security failure exit bit. There is no automatic fix: a sensible timeout depends on the task, and a shorter value can terminate a valid job.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `missing-timeout-minutes.job` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/missing-timeout-minutes/job.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/missing-timeout-minutes/job.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/missing-timeout-minutes/job.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/missing-timeout-minutes/job.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule missing-timeout-minutes \
+  --facts job.facts.json \
+  job.yml
+```
+
+**Related checks:** [cache-bloat]({{< ref "docs/rules/cache-bloat.md" >}}) · [expression]({{< ref "docs/rules/expression.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

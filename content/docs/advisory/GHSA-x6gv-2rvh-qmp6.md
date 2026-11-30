@@ -1,9 +1,9 @@
 ---
-title: "GHSA-x6gv-2rvh-qmp6"
+title: "Steam Workshop deploy: Git metadata disclosure"
 weight: 37
 ---
 
-# GHSA-x6gv-2rvh-qmp6
+# GHSA-x6gv-2rvh-qmp6: Steam Workshop deploy: Git metadata disclosure
 
 ## Advisory
 
@@ -21,6 +21,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-x6gv-2r
 |---|---|---|
 | `m00nl1ght-dev/steam-workshop-deploy` | `< 4` | `4` |
 | `BoldestDungeon/steam-workshop-deploy` | `< 2.0.0` | `2.0.0` |
+
+## How the vulnerability works
+
+Deployment packaging is a file-selection operation. If it includes `.git`, it can copy both repository metadata and credentials persisted by checkout. That disclosure is different from a malicious command: a legitimate upload can deliver sensitive files because the selected directory is too broad.
+
+Upgrade the deployment action and explicitly define the files that should leave the runner. Avoid persisting checkout credentials when later Git operations do not need them, but also inspect package contents; excluding a token does not make all repository metadata appropriate for distribution. Longer-lived supplied tokens need separate exposure review.
 
 ## Documentation example
 

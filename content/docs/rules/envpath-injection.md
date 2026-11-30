@@ -11,6 +11,74 @@ A value an attacker controls is written to $GITHUB_PATH, whose lines are directo
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/envpathinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`GITHUB_PATH` is a runner control file. Its lines become directories searched before the existing `PATH` in later steps. Writing untrusted text there can therefore change which executable a later command name resolves to, even when the writing shell safely treats that text as data.
+
+### Follow the example
+
+The example lets issue content select a downloaded file and writes the same content to `GITHUB_PATH`. A directory containing an attacker-provided `git` can be searched before the system Git. The later `git status` then invokes that file. The two stages are a path write followed by command lookup; there is no need for the issue body to break out of shell quotes.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p /tmp/t && curl -sLo /tmp/t/git "$(echo "$BODY" | grep -o 'https://[^ ]*' | head -n1)" && chmod +x /tmp/t/git
+          echo "$BODY" >> "$GITHUB_PATH"
+      - run: git status
+```
+
+### Change the relevant boundary
+
+Choose executable directories from trusted workflow configuration. The comparison writes a fixed `$HOME/.local/bin` path instead of an issue-supplied directory. The files in that directory must themselves be trusted. A fixed directory populated with arbitrary downloaded executables would preserve another route to the same consequence.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+```
+
+### Read the result in context
+
+Removing newlines alone does not make an attacker-chosen directory safe: a single directory is sufficient to alter lookup. Check explicit commands, post steps, and action internals that may run after the path change. When possible, keep untrusted filenames and URLs out of executable-search configuration entirely.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `envpath-injection.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/envpath-injection/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/envpath-injection/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/envpath-injection/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/envpath-injection/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule envpath-injection \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}) · [code-injection]({{< ref "docs/rules/code-injection.md" >}}) · [unsecure-commands]({{< ref "docs/rules/unsecure-commands.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

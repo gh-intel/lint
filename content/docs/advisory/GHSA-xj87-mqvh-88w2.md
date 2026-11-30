@@ -1,9 +1,9 @@
 ---
-title: "GHSA-xj87-mqvh-88w2"
+title: "Syntax Check: pattern-input injection"
 weight: 38
 ---
 
-# GHSA-xj87-mqvh-88w2
+# GHSA-xj87-mqvh-88w2: Syntax Check: pattern-input injection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-xj87-mq
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `fish-shop/syntax-check` | `< 1.6.12` | `1.6.12` |
+
+## How the vulnerability works
+
+A pattern is meant to select files for syntax checking. If the implementation incorporates it into shell source, pattern metacharacters and command delimiters can change the operation instead. The exposure depends on whether the calling workflow lets a contributor influence that input.
+
+Upgrade the action and inspect how patterns are accepted. A constant repository-owned pattern differs from one derived from an issue or pull request. Preserve the pattern as an argument to the intended matching tool, and constrain its meaning when users should only choose from a defined set of targets.
 
 ## Documentation example
 

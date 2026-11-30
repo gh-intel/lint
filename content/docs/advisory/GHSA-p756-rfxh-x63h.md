@@ -1,9 +1,9 @@
 ---
-title: "GHSA-p756-rfxh-x63h"
+title: "Setup Kubectl: writable tool replacement"
 weight: 30
 ---
 
-# GHSA-p756-rfxh-x63h
+# GHSA-p756-rfxh-x63h: Setup Kubectl: writable tool replacement
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-p756-rf
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `Azure/setup-kubectl` | `< 3` | `3` |
+
+## How the vulnerability works
+
+A tool installed into a writable location can be replaced after installation and before a later command invokes it. The attack requires another process with write access on the runner, making the filesystem permissions and the timing of subsequent privileged uses central to the case.
+
+Upgrade the installer and verify the ownership and mode of the resulting executable. Pinning the setup action identifies installer code but does not repair an old installer's file permissions. A shared runner also needs an isolation model that prevents unrelated workloads from modifying executables consumed by later jobs.
 
 ## Illustrative fragment
 

@@ -11,6 +11,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
+## Understanding the scenario
+
+A moving tag is a dependency update channel: the same workflow text can execute a different action commit after the tag moves. A full commit reference makes that selection explicit, which makes code review and later investigation more reproducible.
+
+Pinning still leaves two review tasks. Someone must decide that the selected commit is appropriate, and an update process must replace it when fixes are needed. A pinned malicious or outdated revision stays malicious or outdated. Nested mutable dependencies and downloaded tools also need their own review; the 72 findings enumerate visible supported references, not a complete software bill of materials.
+
 ## Current behavior and interpretation
 
 The recorded scan has **72 confirmed `commit-sha` findings**. The rule concerns remote action or reusable workflow references that are not full commit SHAs. A tag called `latest` has no special immutability guarantee and need not point to the most recent release; tags and branches are controlled by their maintainers.

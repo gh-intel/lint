@@ -1,9 +1,9 @@
 ---
-title: "GHSA-vqf5-2xx6-9wfm"
+title: "CodeQL Action: sensitive debug artifacts"
 weight: 35
 ---
 
-# GHSA-vqf5-2xx6-9wfm
+# GHSA-vqf5-2xx6-9wfm: CodeQL Action: sensitive debug artifacts
 
 ## Advisory
 
@@ -21,6 +21,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-vqf5-2x
 |---|---|---|
 | `github/codeql-action` | `>= 3.26.11, <= 3.28.2` | `3.28.3` |
 | `github/codeql-action` | `>= 2.26.11, < 3.0.0` | Not listed; consult the advisory |
+
+## How the vulnerability works
+
+Failure diagnostics can copy a wider set of data than a successful analysis result. In this case, the relevant combination of Kotlin analysis and debug-artifact behavior could retain environment values in an uploaded artifact. The existence of a debug aid is therefore part of the secret's storage and audience model.
+
+Apply the advisory's action update and examine whether affected runs produced debug artifacts with sensitive data. Deleting a problematic upload step in a simplified caller does not establish what an older action uploaded internally. Review artifact contents and retention alongside token scope and revoke credentials if exposure is established.
 
 ## Documentation example
 

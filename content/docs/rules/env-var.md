@@ -11,6 +11,73 @@ A key of env has = in it, or names a variable that the runner writes in each ste
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/envvar.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Some environment names are controlled by the runner. A workflow can appear to assign a value to such a name, yet the process receives the runner's value afterward. An environment key containing `=` has a separate representation problem. This rule identifies declarations that do not produce the name/value pair the workflow author wrote.
+
+### Follow the example
+
+The example tries to overwrite `GITHUB_SHA` with the pull request head SHA. The runner writes its own `GITHUB_SHA`, so a tool reading that standard variable can inspect a different commit than the author intended. A displayed `env` declaration alone is not proof of the value the process receives.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request
+permissions: {contents: read}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./scan.sh
+```
+
+### Change the relevant boundary
+
+Use a task-specific variable name and pass it explicitly to the tool. The comparison uses `PR_HEAD_SHA` and a quoted command argument. This makes the intended commit selection visible without trying to redefine the runner's standard context.
+
+```yaml
+on: pull_request
+permissions: {contents: read}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./scan.sh "$PR_HEAD_SHA"
+```
+
+### Read the result in context
+
+Not every name beginning with `GITHUB_` has identical behavior, and variables such as `GITHUB_TOKEN` are not equivalent to `GITHUB_SHA`. Follow the rule's declared recognized names rather than replacing the check with a broad prefix ban. The rule concerns correctness of assignment, not a general secret-exposure audit.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `env-var.runner-overwritten` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/env-var/runner-overwritten.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/env-var/runner-overwritten.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/env-var/runner-overwritten.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/env-var/runner-overwritten.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule env-var \
+  --facts runner-overwritten.facts.json \
+  runner-overwritten.yml
+```
+
+**Related checks:** [expression]({{< ref "docs/rules/expression.md" >}}) · [code-injection]({{< ref "docs/rules/code-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

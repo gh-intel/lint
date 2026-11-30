@@ -11,6 +11,79 @@ A ${{ }} that GitHub accepts in the file does not work when the workflow runs: t
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/expression.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A GitHub expression can be accepted by the workflow syntax yet fail when its value is used. Each destination has a type contract, and functions such as `fromJSON` or `format` impose their own requirements. Passing an object where a string is required can stop a job before the program you intended to run gets control.
+
+### Follow the example
+
+The fixture's matrix stores an object for each Node choice. `matrix.node` therefore denotes an object, while setup-node's `node-version` input needs a scalar. The error is in the value selected from the matrix, not in the YAML indentation or the action reference.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [{version: 20}, {version: 22}]
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+```
+
+### Change the relevant boundary
+
+Select the field with the type the destination expects. The comparison uses `matrix.node.version`. When the intention really is a serialized object, use an explicit serialization function only for a consumer designed to parse it. Turning every value into text can hide a different contract error.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [{version: 20}, {version: 22}]
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node.version }}
+```
+
+### Read the result in context
+
+Static checks cannot decide every runtime-provided context value. This rule covers declared expression failures and supported type reasoning; it does not guarantee arbitrary function inputs or external data will parse successfully. Condition strings and undefined configuration variables have separate, complementary rules.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `expression.failed-step` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-step.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/expression/failed-step.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-step.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/expression/failed-step.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule expression \
+  --facts failed-step.facts.json \
+  failed-step.yml
+```
+
+**Related checks:** [cond]({{< ref "docs/rules/cond.md" >}}) · [unset-configuration-variable]({{< ref "docs/rules/unset-configuration-variable.md" >}}) · [env-var]({{< ref "docs/rules/env-var.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

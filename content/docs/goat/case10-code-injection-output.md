@@ -13,6 +13,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 - [changed-files-vulnerability-without-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/changed-files-vulnerability-without-hr.yml)
 - [tj-actions-changed-files-incident.yaml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/tj-actions-changed-files-incident.yaml)
 
+## Understanding the scenario
+
+The changed-files demonstrations have a visible consumer boundary: the action output is substituted into the shell program. The missing part of the static proof is what the remote producer can return under the selected inputs and revision. The scanner reports that uncertainty instead of inventing a complete taint trace.
+
+The distinction matters during triage. Read the action's output contract and inspect whether pull request filenames can reach it. Then remove source interpolation and preserve filename boundaries in the replacement. The [changed-files advisory]({{< ref "docs/advisory/GHSA-mcph-m25j-8j63.md" >}}) explains why JSON-oriented escaping and shell-source safety are not interchangeable.
+
 ## Current behavior and interpretation
 
 All three examples insert `steps.changed-files.outputs.all_changed_files` directly into `run`. v0.4.2 reports three **inconclusive** `code-injection.step-output-remote-action` locations: it sees the source interpolation but does not establish attacker control of that remote action output.

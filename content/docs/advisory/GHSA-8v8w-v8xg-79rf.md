@@ -1,9 +1,9 @@
 ---
-title: "GHSA-8v8w-v8xg-79rf"
+title: "Branch Names: escaping after interpolation"
 weight: 13
 ---
 
-# GHSA-8v8w-v8xg-79rf
+# GHSA-8v8w-v8xg-79rf: Branch Names: escaping after interpolation
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-8v8w-v8
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `tj-actions/branch-names` | `< 7.0.7` | `7.0.7` |
+
+## How the vulnerability works
+
+Escaping has an order: a value must be handled as data before it is parsed as program text. If an expression is inserted directly into the shell command that calls an escaping function, the shell processes the inserted text first. The escaping function never gets an opportunity to neutralize code that has already changed that command.
+
+Review the action's input boundary and its output contract separately. An output advertised for one shell is not automatically a safe JavaScript string, option list or command fragment. Upgrade the affected action, and keep later consumers from substituting its output into executable source.
 
 ## Documentation example
 

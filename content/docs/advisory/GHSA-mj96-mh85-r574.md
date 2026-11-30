@@ -1,9 +1,9 @@
 ---
-title: "GHSA-mj96-mh85-r574"
+title: "Buildalon SteamCMD: cleanup token disclosure"
 weight: 27
 ---
 
-# GHSA-mj96-mh85-r574
+# GHSA-mj96-mh85-r574: Buildalon SteamCMD: cleanup token disclosure
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-mj96-mh
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `buildalon/setup-steamcmd` | `< 1.1.0` | `1.1.0` |
+
+## How the vulnerability works
+
+The sensitive output happens during cleanup, after authentication state has been written to disk. A workflow can therefore complete its visible upload or build task successfully and still expose a reusable token in the final log section. Looking only for a direct secret expression in `run` misses that lifecycle.
+
+Select the buildalon package's patched release, inspect the post-job output of affected runs, and invalidate exposed authentication material where needed. The separate RageAgainstThePixel advisory describes a related implementation but has a different patched-version range; package identity matters when matching advisory facts.
 
 ## Documentation example
 

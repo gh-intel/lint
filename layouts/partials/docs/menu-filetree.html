@@ -1,0 +1,73 @@
+{{- $current := . -}}
+{{- $currentRule := "" -}}
+{{- with .File -}}{{- $currentRule = .ContentBaseName -}}{{- end -}}
+{{- $inRules := false -}}
+{{- with .Site.GetPage "docs/rules" -}}{{- $inRules = or (eq . $current) (.IsAncestor $current) -}}{{- end -}}
+<ul class="sk-docs-menu">
+  <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/_index.md" "current" $current "label" "Overview") }}</li>
+  <li>
+    <span class="sk-menu-label">Get started</span>
+    <ul>
+      {{ range (slice "getting-started" "ci-integration" "configuration" "cli") }}
+      <li>{{ partial "docs/menu-page-link.html" (dict "path" (printf "docs/%s.md" .) "current" $current) }}</li>
+      {{ end }}
+    </ul>
+  </li>
+  <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/architecture.md" "current" $current) }}</li>
+  <li>
+    <details {{ if $inRules }}open{{ end }}>
+      <summary>Rules by topic</summary>
+      <ul>
+        <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/rules/_index.md" "current" $current "label" "Catalog and selection") }}</li>
+        {{ range hugo.Data.rule_categories }}
+        <li><details {{ if in .rules $currentRule }}open{{ end }}>
+          <summary>{{ .title }}</summary>
+          <ul>
+            {{ range .rules }}
+            <li>{{ partial "docs/menu-page-link.html" (dict "path" (printf "docs/rules/%s.md" .) "current" $current "label" .) }}</li>
+            {{ end }}
+          </ul>
+        </details></li>
+        {{ end }}
+      </ul>
+    </details>
+  </li>
+  <li>
+    {{ partial "docs/menu-page-link.html" (dict "path" "docs/case-studies.md" "current" $current) }}
+    <ul>
+      {{ range (slice "ghsl" "advisory" "goat") }}
+        {{ with $current.Site.GetPage (printf "docs/%s" .) }}
+        <li><details {{ if or (eq . $current) (.IsAncestor $current) }}open{{ end }}>
+          <summary>{{ .Title }}</summary>
+          <ul>
+            <li>{{ partial "docs/menu-page-link.html" (dict "path" .Path "current" $current "label" "Overview and method") }}</li>
+            {{ range .RegularPages }}
+            <li>{{ partial "docs/menu-page-link.html" (dict "path" .Path "current" $current) }}</li>
+            {{ end }}
+          </ul>
+        </details></li>
+        {{ end }}
+      {{ end }}
+      <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/blog/triage-dataset.md" "current" $current "label" "Historical triage study") }}</li>
+    </ul>
+  </li>
+  <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/coverage.md" "current" $current) }}</li>
+  <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/migration.md" "current" $current "label" "Migration") }}</li>
+  <li>
+    <span class="sk-menu-label">Project</span>
+    <ul>
+      <li><a href="{{ "" | relURL }}#project-history">Talks and history</a></li>
+      {{ range (slice "author" "legal") }}
+        {{ with $current.Site.GetPage (printf "docs/%s" .) }}
+        <li><details {{ if or (eq . $current) (.IsAncestor $current) }}open{{ end }}>
+          <summary>{{ .Title }}</summary>
+          <ul>
+            <li>{{ partial "docs/menu-page-link.html" (dict "path" .Path "current" $current "label" "Overview") }}</li>
+            {{ range .RegularPages }}<li>{{ partial "docs/menu-page-link.html" (dict "path" .Path "current" $current) }}</li>{{ end }}
+          </ul>
+        </details></li>
+        {{ end }}
+      {{ end }}
+    </ul>
+  </li>
+</ul>

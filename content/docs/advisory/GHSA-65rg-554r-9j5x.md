@@ -1,9 +1,9 @@
 ---
-title: "GHSA-65rg-554r-9j5x"
+title: "Lychee Action: version-input injection"
 weight: 9
 ---
 
-# GHSA-65rg-554r-9j5x
+# GHSA-65rg-554r-9j5x: Lychee Action: version-input injection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-65rg-55
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `lycheeverse/lychee-action` | `< 2.0.2` | `2.0.2` |
+
+## How the vulnerability works
+
+A version selector should describe which tool release to install. When the composite action substitutes `lycheeVersion` into `run`, the value can instead alter the installer program itself. A caller that forwards pull request metadata or another untrusted value into that input creates the source-to-sink path; a constant version in the caller is a different case.
+
+Upgrade the composite action and inspect how versions are selected. An explicit allowed version format helps preserve the input's intended meaning, while an environment or argument interface prevents it from becoming shell source. Neither step authorizes an arbitrary download URL or proves the downloaded release trustworthy.
 
 ## Documentation example
 

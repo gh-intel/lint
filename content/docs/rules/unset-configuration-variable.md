@@ -11,6 +11,69 @@ A ${{ }} of a workflow reads a configuration variable (vars.&lt;name&gt;) as a v
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsetconfigurationvariable.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A missing configuration variable expands to an empty string rather than automatically raising an undefined-name error. That can make a typo silently select the wrong behavior. Passing the empty string to `fromJSON` can instead produce an immediate evaluation failure.
+
+### Follow the example
+
+The fixture expects `TEST_SHARDS` to contain JSON. Its facts say that the variable is not defined at any applicable level. The expression therefore tries to parse an empty string, so the failure happens before the intended test command can use a shard list.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./test.sh ${{ join(fromJSON(vars.TEST_SHARDS), ' ') }}
+```
+
+### Change the relevant boundary
+
+Define the required variable at the correct scope or provide a deliberate fallback when absence is a supported state. The comparison substitutes the JSON array `[]`. Decide what an empty list means for the actual command: a fallback that silently skips required testing can be worse than failing fast.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./test.sh ${{ join(fromJSON(vars.TEST_SHARDS || '[]'), ' ') }}
+```
+
+### Read the result in context
+
+Repository, organization, and environment configuration can interact, and their definitions require facts beyond the expression text. Do not declare a missing variable present merely to suppress the result. The expression rule covers invalid values and types even when the variable does exist.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `unset-configuration-variable.failed-from-json` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule unset-configuration-variable \
+  --facts failed-from-json.facts.json \
+  failed-from-json.yml
+```
+
+**Related checks:** [expression]({{< ref "docs/rules/expression.md" >}}) · [env-var]({{< ref "docs/rules/env-var.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

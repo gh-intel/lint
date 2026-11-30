@@ -1,9 +1,9 @@
 ---
-title: "GHSA-mxr3-8whj-j74r"
+title: "Harden-Runner: Docker privilege boundary"
 weight: 29
 ---
 
-# GHSA-mxr3-8whj-j74r
+# GHSA-mxr3-8whj-j74r: Harden-Runner: Docker privilege boundary
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-mxr3-8w
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `step-security/harden-runner` | `>= 0.12.0, < 2.12.0` | `2.12.0` |
+
+## How the vulnerability works
+
+Removing access to the `sudo` command does not remove every route to privileged host operations. A process that can control a privileged Docker daemon may obtain capabilities outside the restriction imposed on direct sudo use. The relevant attacker already has code execution on the runner.
+
+Upgrade the runtime component and assess all privilege-bearing interfaces available to untrusted steps, including the daemon socket. A YAML setting that enables a restriction is a request to the component, not independent evidence that the requested boundary is complete. Keep untrusted workloads isolated from privileged host services.
 
 ## Illustrative fragment
 

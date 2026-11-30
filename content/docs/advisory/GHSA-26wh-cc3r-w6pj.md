@@ -1,9 +1,9 @@
 ---
-title: "GHSA-26wh-cc3r-w6pj"
+title: "Workflow version action: partial-token logging"
 weight: 2
 ---
 
-# GHSA-26wh-cc3r-w6pj
+# GHSA-26wh-cc3r-w6pj: Workflow version action: partial-token logging
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-26wh-cc
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `canonical/get-workflow-version-action` | `< 1.0.1` | `1.0.1` |
+
+## How the vulnerability works
+
+The error path is the important path in this case. A normal successful invocation can appear harmless while a failed request serializes credentials into an exception message. A mask registered for the original token cannot be assumed to recognize every substring, truncation or reformatted representation of that token.
+
+Review the action version and its failure logging, then consider the audience and lifetime of the leaked value. A short-lived job token and a reusable supplied credential have different exposure windows. Changing the caller to avoid an explicit `echo` does not fix action-internal exception formatting; the affected action must be upgraded, and exposed credentials handled according to their actual scope and validity.
 
 ## Documentation example
 

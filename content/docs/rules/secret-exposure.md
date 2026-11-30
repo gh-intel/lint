@@ -11,6 +11,73 @@ A ${{ }} reads the secrets without naming a secret, and GitHub then sends the jo
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexposure.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Reading the entire `secrets` context expands the set of credentials available to a job. The task may need one token, while `toJSON(secrets)` makes unrelated organization, repository, or applicable environment secrets available as well. A compromise of one dependency can then expose credentials outside that task's intended scope.
+
+### Follow the example
+
+The deploy action receives both an explicit `NPM_TOKEN` and an `ALL` environment variable containing the whole context. The extra variable has not added useful least-privilege isolation; it has made every other available secret accessible. The action's trusted status is therefore a decision with much wider consequences.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request_target
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: some/deploy-action@v1
+        env:
+          ALL: ${{ toJSON(secrets) }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+### Change the relevant boundary
+
+Name only the secrets required for the operation. The comparison passes two explicit secrets and eliminates the aggregate context. Review the action's documented inputs and the job's credential needs, then remove unused values rather than replacing the aggregate object with a longer unnecessary list.
+
+```yaml
+on: pull_request_target
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: some/deploy-action@v1
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ secrets['GH_TOKEN'] }}
+```
+
+### Read the result in context
+
+The job still exposes each intentionally supplied secret to code that can read it. Explicit names reduce the set; they do not isolate hostile processes inside one job. A conditional result can depend on whether an externally triggered privileged workflow is permitted to run.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `secret-exposure.all-secrets` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exposure/all-secrets.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exposure/all-secrets.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exposure/all-secrets.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exposure/all-secrets.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule secret-exposure \
+  --facts all-secrets.facts.json \
+  all-secrets.yml
+```
+
+**Related checks:** [secrets-inherit]({{< ref "docs/rules/secrets-inherit.md" >}}) · [permissions]({{< ref "docs/rules/permissions.md" >}}) · [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

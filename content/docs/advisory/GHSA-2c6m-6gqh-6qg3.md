@@ -1,9 +1,9 @@
 ---
-title: "GHSA-2c6m-6gqh-6qg3"
+title: "Actions runner: Docker argument encoding"
 weight: 3
 ---
 
-# GHSA-2c6m-6gqh-6qg3
+# GHSA-2c6m-6gqh-6qg3: Actions runner: Docker argument encoding
 
 ## Advisory
 
@@ -24,6 +24,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-2c6m-6g
 | `actions/runner` | `>= 2.286.0, < 2.289.4` | `2.289.4` |
 | `actions/runner` | `>= 2.284.0, < 2.285.2` | `2.285.2` |
 | `actions/runner` | `< 2.283.4` | `2.283.4` |
+
+## How the vulnerability works
+
+Here the workflow supplies a value as environment data, but the runner later serializes that value into a Docker invocation. The security boundary is inside that serialization code. Moving a value from `run` into `env` is normally useful for shell-source injection; it does not repair a vulnerable implementation that reconstructs another command from that environment value.
+
+Container actions, job containers and service containers share the relevant runner mechanism. Establish the runner version and platform involved before deciding exposure. Updating only the action tag or container digest cannot replace a runner security update. This case is useful precisely because the YAML can look properly separated while the infrastructure that executes it mishandles the boundary.
 
 ## Illustrative fragment
 

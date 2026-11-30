@@ -1,9 +1,9 @@
 ---
-title: "GHSA-5xr6-xhww-33m4"
+title: "Download Artifact: fork-origin confusion"
 weight: 7
 ---
 
-# GHSA-5xr6-xhww-33m4
+# GHSA-5xr6-xhww-33m4: Download Artifact: fork-origin confusion
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-5xr6-xh
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `dawidd6/action-download-artifact` | `< 6` | `6` |
+
+## How the vulnerability works
+
+An artifact name identifies a requested object, not the trustworthiness of its producer. When a downloader searches forks, an attacker can create a matching object in a different trust domain. The critical transition occurs when a privileged consumer treats the returned bytes as build output it can execute, publish or use to make an authorization decision.
+
+An upgrade addresses the action's selection behavior. The caller still needs to constrain the repository, workflow, run and commit it accepts, and to decide whether an artifact from a pull request is suitable for that use. A successful upstream run does not make all of its artifacts trusted. See the separate extraction-path issue below in [GHSA-cxww-7g56-2vh6]({{< ref "docs/advisory/GHSA-cxww-7g56-2vh6.md" >}}).
 
 ## Documentation example
 

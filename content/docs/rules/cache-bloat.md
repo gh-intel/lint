@@ -11,6 +11,90 @@ A step saves under a new key the content of a cache that restore-keys restored f
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/cachebloat.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Cache keys determine not just reuse, but how old files are carried forward. Restoring an older cache by prefix and then saving its contents under a new per-run key can preserve every stale entry while adding more. Over time this can increase storage, transfer time, and cache eviction pressure.
+
+### Follow the example
+
+The fixture makes the primary key unique with `github.run_id` and supplies a broad restore prefix. Each run can restore the previous cache and publish the accumulated directory as a fresh cache. A unique key prevents an exact hit, but does not make the restored data a clean baseline.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  primes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: update cache on every commit
+        uses: actions/cache@v4
+        with:
+          path: prime-numbers
+          key: primes-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            primes-${{ runner.os }}
+      - run: ./generate-primes.sh
+```
+
+### Change the relevant boundary
+
+Choose keys tied to the dependencies or inputs that define useful cache content, and avoid repeatedly republishing an accumulated fallback without cleanup. The comparison separates restore and save, restores by an exact key, and saves only when that key was not found. This is a schematic restore/save contrast: its example paths and omitted generate-primes step are not a replacement build recipe. Retain the real generation or build step between restore and save, and use its actual cache directory in both actions. Tune that strategy to the tool's actual cache behavior and required invalidation.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore cached Prime Numbers
+        id: cache-prime-numbers-restore
+        uses: actions/cache/restore@v5
+        with:
+          key: ${{ runner.os }}-prime-numbers
+          path: |
+            path/to/dependencies
+            some/other/dependencies
+      - name: Always Save Prime Numbers
+        id: cache-prime-numbers-save
+        if: always() && steps.cache-prime-numbers-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          key: ${{ steps.cache-prime-numbers-restore.outputs.cache-primary-key }}
+          path: |
+            path/to/dependencies
+            some/other/dependencies
+```
+
+### Read the result in context
+
+This is a quality finding about accumulation, not proof of cache poisoning. A clean cache can still have an untrusted writer, and a large cache can be intentional. Review storage and build behavior separately from the security boundaries of cache scope and write permission.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `cache-bloat.partial-restore` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-bloat/partial-restore.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/cache-bloat/partial-restore.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-bloat/partial-restore.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/cache-bloat/partial-restore.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule cache-bloat \
+  --facts partial-restore.facts.json \
+  partial-restore.yml
+```
+
+**Related checks:** [cache-poisoning]({{< ref "docs/rules/cache-poisoning.md" >}}) · [missing-timeout-minutes]({{< ref "docs/rules/missing-timeout-minutes.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

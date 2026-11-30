@@ -11,6 +11,81 @@ A step leaves a git credential in .git/config, or, for actions/checkout v6 and l
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artipacked.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Checkout authentication can remain in a file after checkout completes. Uploading a broad directory can copy that credential into an artifact. The security chain requires both the credential-bearing file and an upload that includes it; `persist-credentials` by itself is not an artifact leak.
+
+### Follow the example
+
+The example checks out with a writable job token, uploads `.` including hidden files, and then continues running. For the checkout version illustrated, `.git/config` contains authentication material. The artifact can become downloadable before the job ends, leaving a period during which its copied token is still useful. Checkout versions that store credentials under `RUNNER_TEMP` have a different file-location analysis.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          path: .
+          include-hidden-files: true
+      - run: echo after the upload
+```
+
+### Change the relevant boundary
+
+If later Git commands do not need authentication, set `persist-credentials: false`. The comparison removes that credential source even though the broad artifact upload remains. A more focused upload of build outputs also reduces exposure, but inspect every included file and any credentials written by other actions.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/upload-artifact@v4
+        with:
+          path: .
+          include-hidden-files: true
+      - run: echo after the upload
+```
+
+### Read the result in context
+
+A job-scoped token and a long-lived user-provided token have different expiry risks. Removing a leaked artifact is not a substitute for revoking a credential that remains valid. This rule follows supported checkout/upload patterns; other credential files are covered in part by secrets-in-artifacts.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `artipacked.github-token` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/artipacked/github-token.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/artipacked/github-token.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/artipacked/github-token.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/artipacked/github-token.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule artipacked \
+  --facts github-token.facts.json \
+  github-token.yml
+```
+
+**Related checks:** [secrets-in-artifacts]({{< ref "docs/rules/secrets-in-artifacts.md" >}}) · [permissions]({{< ref "docs/rules/permissions.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

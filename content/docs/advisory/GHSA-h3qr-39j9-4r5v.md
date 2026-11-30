@@ -1,9 +1,9 @@
 ---
-title: "GHSA-h3qr-39j9-4r5v"
+title: "Gradle configuration cache: secret retention"
 weight: 23
 ---
 
-# GHSA-h3qr-39j9-4r5v
+# GHSA-h3qr-39j9-4r5v: Gradle configuration cache: secret retention
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-h3qr-39
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `gradle/gradle-build-action` | `< 2.4.2` | `2.4.2` |
+
+## How the vulnerability works
+
+The secret crosses a storage boundary when configuration state is serialized into the cache. A later reader need not poison or overwrite that cache to learn its contents. This is a confidentiality problem involving what the privileged run saved and which workflows can restore it.
+
+Upgrade the Gradle action according to the advisory and review existing cache entries that may contain sensitive configuration state. Avoid caching credentials and use the action's documented protection for configuration-cache contents. A more specific cache key does not by itself encrypt the data or establish that every reader is trusted.
 
 ## Documentation example
 

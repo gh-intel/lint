@@ -1,9 +1,9 @@
 ---
-title: "GHSA-pwf7-47c3-mfhx"
+title: "Prek Action: installer inputs as shell source"
 weight: 32
 ---
 
-# GHSA-pwf7-47c3-mfhx
+# GHSA-pwf7-47c3-mfhx: Prek Action: installer inputs as shell source
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-pwf7-47
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `j178/prek-action` | `<= 1.0.5` | `1.0.6` |
+
+## How the vulnerability works
+
+Version and extra-argument inputs are convenient configuration interfaces, but they should not become arbitrary executable fragments. In a composite action the expansion may be hidden from the caller, leaving a workflow that looks like a simple tool invocation while its forwarded values alter the underlying script.
+
+Upgrade the action and distinguish a fixed version selector from an open-ended argument string. Use an explicit set of allowed options when external input can affect configuration. A normal-looking exit status is not evidence that injected commands did not run; the process can continue after unintended work.
 
 ## Documentation example
 

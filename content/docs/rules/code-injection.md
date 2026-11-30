@@ -11,6 +11,79 @@ A value an attacker controls is written by ${{ }} into a run script or the scrip
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+GitHub expands `${{ }}` expressions before the runner gives a `run:` script to its shell. If an expression supplies attacker-controlled text, that text becomes part of the program being parsed. YAML quoting and a pair of shell quotes around the expression do not preserve the original boundary when the inserted value itself contains a quote or a line break.
+
+### Follow the example
+
+Anyone who can open an issue can choose its title in the event modeled here. A title such as `"; echo PWNED; echo "` changes `echo "${{ github.event.issue.title }}"` into three shell commands. This harmless marker illustrates parsing; the linter detects the source-to-code relationship without executing the title.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.issue.title }}"
+```
+
+{{< mermaid >}}
+flowchart TD
+  A["Issue title"] --> B["Expression expansion"]
+  B --> C["Generated shell program"]
+  C --> D["Shell parses attacker text"]
+  A --> E["Environment variable as quoted data"]
+{{< /mermaid >}}
+
+### Change the relevant boundary
+
+Put the title in `env` and read the variable as a quoted argument. The shell parses the fixed script before expanding the variable, so a quote or `$(...)` inside the variable remains data. Prefer a data-taking command such as `printf '%s\n' "$TITLE"`. Quoting still matters for word splitting and globbing, but ordinary expansion does not recursively execute command-substitution text contained in a variable.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${ISSUE_TITLE}"
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+```
+
+### Read the result in context
+
+Moving a value to `env` is insufficient if the script later passes it to `eval`, a shell's `-c` code argument, an interpreter, an executable command position, or another code-reading operation. Also check whether the receiving command treats a quoted value as an option. Step and job outputs whose producers cannot be resolved may produce inconclusive results; the engine does not trace arbitrary producer programs completely.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `code-injection.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/code-injection/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/code-injection/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule code-injection \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [argument-injection]({{< ref "docs/rules/argument-injection.md" >}}) · [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}) · [output-clobbering]({{< ref "docs/rules/output-clobbering.md" >}}) · [ai-action-prompt-injection]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

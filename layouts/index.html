@@ -38,6 +38,7 @@
       </a>
       <nav class="sk-nav-links" aria-label="Main navigation">
         <a href="#features">Features</a>
+        <a href="{{ "docs/architecture/" | relURL }}">Architecture</a>
         <a href="#rules">Rules</a>
         <a href="#install">Install</a>
         <a href="{{ "docs/" | relURL }}">Docs</a>
@@ -78,11 +79,11 @@
     <div class="sk-container sk-hero-grid">
       <div>
         <span class="sk-eyebrow">GitHub Actions security and quality</span>
-        <h1>Understand the threats<br />in your <span class="sk-accent">GitHub Actions.</span></h1>
-        <p class="sk-hero-sub">Analyze workflows and actions with explicit rules, traceable evidence, and reviewable fixes. See what is confirmed, what depends on missing facts, and what the analyzer cannot decide.</p>
+        <h1>Find and explain risks<br />in your <span class="sk-accent">GitHub Actions.</span></h1>
+        <p class="sk-hero-sub">An issue title becomes a shell script. A pull request crosses into a privileged job. An artifact carries credentials out of the runner. sisakulint analyzes these workflow boundaries and gives developers evidence and concrete fixes to review.</p>
         <div class="sk-cta-row">
           <a class="sk-btn sk-btn-primary" href="{{ "docs/getting-started/" | relURL }}">Get started →</a>
-          <a class="sk-btn sk-btn-ghost" href="{{ "docs/migration/" | relURL }}">Migration guide</a>
+          <a class="sk-btn sk-btn-ghost" href="#worked-example">Explore an example</a>
         </div>
         <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Explicit fix safety</span></div>
       </div>
@@ -117,20 +118,64 @@
     </div>
   </section>
 
+  <section class="sk-section" id="worked-example">
+    <div class="sk-container">
+      <span class="sk-section-tag">// from finding to understanding</span>
+      <h2>Why a quoted issue title can still become code.</h2>
+      <p class="sk-section-lede">GitHub evaluates expressions before the runner parses the generated script. Putting shell quotes around an Actions expression does not separate attacker-controlled text from shell syntax.</p>
+      <div class="sk-example-grid">
+        <article class="sk-example-panel">
+          <span class="sk-example-label sk-example-before">Expression inside the script</span>
+          <pre class="sk-codebox"><code>{{ readFile "static/examples/code-injection.yml" }}</code></pre>
+          <p>The issue author controls the title. Its contents are inserted into the shell program, where they can change what the runner executes.</p>
+        </article>
+        <article class="sk-example-panel">
+          <span class="sk-example-label sk-example-after">Pass the value as data</span>
+          <pre class="sk-codebox"><code>{{ readFile "static/examples/code-injection-fixed.yml" }}</code></pre>
+          <p>The shell parses a fixed program. The quoted variable supplies one data argument to <code>printf</code>; the title is not parsed again as shell code.</p>
+        </article>
+      </div>
+      <ol class="sk-explanation">
+        <li><strong>Identify the source.</strong> This example uses an <code>issues: opened</code> event in a public repository, so an attacker can supply the title.</li>
+        <li><strong>Identify the interpreter.</strong> The risky boundary is expression expansion into <code>run</code>. Moving the value to <code>env</code> addresses that boundary; passing it to <code>eval</code> or another code interpreter would introduce a new one.</li>
+        <li><strong>Review the change.</strong> The <code>code-injection</code> rule classifies its environment-variable rewrite as a review fix. Choose a variable name and inspect quoting and the surrounding command before applying it.</li>
+      </ol>
+      <div class="sk-result-note">
+        <strong>Reproduced with {{ hugo.Data.home_comparison.version }}:</strong> the left workflow reports <code>code-injection.controlled</code> (exit {{ hugo.Data.home_comparison.before.exitCode }}); the right workflow produces no findings from this rule (exit {{ hugo.Data.home_comparison.after.exitCode }}).
+        <p>Both runs select only <code>{{ hugo.Data.home_comparison.rule }}</code> and supply <code>{{ hugo.Data.home_comparison.fact }}</code>. This demonstrates the specific code-injection boundary. A full review also considers the other rules and the workflow's purpose.</p>
+      </div>
+      <p class="sk-source-note"><a href="{{ "docs/rules/code-injection/" | relURL }}">Read the full rule, examples, and analysis limits →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go">Released implementation</a></p>
+    </div>
+  </section>
+
   <section class="sk-section" id="features">
     <div class="sk-container">
       <span class="sk-section-tag">// analysis and evidence</span>
-      <h2>Read the finding. Check the conditions.</h2>
-      <p class="sk-section-lede">The released rule registry describes each threat, finding kind, fix, and known limitation. Counts describe the documented registry; some rules need facts or explicit selection to run.</p>
+      <h2>Analyze the workflow around the risky line.</h2>
+      <p class="sk-section-lede">A useful finding explains who controls a value, where it is used, and what authority is at stake. The rewritten engine combines workflow structure, shared analyses, and explicit repository facts to answer those questions.</p>
       <div class="sk-features">
-        <div class="sk-feature"><h3>Workflow and action analysis</h3><p>Inspect workflow triggers, permissions, expression sources, and supported local calls. Each rule states which flows it can follow and which outputs remain inconclusive.</p></div>
-        <div class="sk-feature"><h3>Facts you can inspect</h3><p>Local analysis is offline by default. Supply facts about the repository or use <code>--online</code> to request unanswered facts from GitHub. Since v0.4.1, a finding that depends on an unanswered fact stays conditional.</p></div>
-        <div class="sk-feature"><h3>Threats and quality findings</h3><p>Security findings describe an attacker and a consequence. Quality findings cover reliability and maintainability; they have no security severity and set no exit-code bit.</p></div>
-        <div class="sk-feature"><h3>Fixes with a safety class</h3><p><code>--fix</code> applies available safe fixes. <code>--fix=review</code> also applies fixes with declared side effects. Start with <code>--fix --dry-run</code> and review the changes.</p></div>
-        <div class="sk-feature"><h3>Structured reports</h3><p>Use text, line, JSON, or SARIF output. Since v0.4.2, JSON findings include <code>call_paths</code> and SARIF includes corresponding <code>codeFlows</code>.</p></div>
-        <div class="sk-feature"><h3>Documented limits</h3><p>A rule lists forms it does not detect and situations it cannot decide. A clean report does not establish the absence of vulnerabilities.</p></div>
+        <article class="sk-feature"><h3>Workflow-aware analysis</h3><p>Triggers, known job conditions, permissions, checkout revisions, and expression sources affect whether an attacker can reach a dangerous operation. Supported local calls retain their caller context. Output values and unsupported script forms can remain inconclusive.</p><a href="{{ "docs/architecture/" | relURL }}">How the engine reasons →</a></article>
+        <article class="sk-feature"><h3>Repository facts with provenance</h3><p>Repository visibility, action versions, and deployment settings are facts outside the YAML. Run offline with supplied answers or request available answers with <code>--online</code>. A missing answer stays visible as a condition, so reviewers know what they still need to establish.</p><a href="{{ "docs/configuration/" | relURL }}">Work with facts →</a></article>
+        <article class="sk-feature"><h3>Security for AI workflows</h3><p>Review supported AI actions as part of the surrounding pipeline: untrusted prompt text, excessive tool grants, broad triggers, sandbox settings, and execution of agent-edited code. Each check addresses a particular boundary; static analysis does not predict an agent's every response.</p><a href="#category-ai-actions">Explore AI action rules →</a></article>
+        <article class="sk-feature"><h3>Edits you can inspect</h3><p>The engine edits supported YAML forms, preserves their source structure, and rechecks the selected rules. Safe fixes and changes with declared side effects are separate. Start with a diff, then inspect the workflow behavior that the change is intended to preserve.</p><a href="{{ "docs/architecture/" | relURL }}#fixes">Understand fix validation →</a></article>
+        <article class="sk-feature"><h3>Reports for developers and automation</h3><p>Use line output during a review, JSON for a CI policy, or SARIF for code-scanning integrations. JSON reports distinguish security and quality findings, list skipped rules and unread inputs, and include supported call paths. Their evidence also gives coding agents concrete changes to propose.</p><a href="{{ "docs/ci-integration/" | relURL }}">Build a CI gate →</a></article>
+        <article class="sk-feature"><h3>Examples that expose the boundary</h3><p>Each rule pairs its detection contract with examples, fixes, and forms the analyzer cannot decide or does not detect. Public case studies connect those rules to real disclosures while keeping the original vulnerability separate from the specific input scanned here.</p><a href="{{ "docs/coverage/" | relURL }}">Evaluate coverage →</a></article>
       </div>
       <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
+    </div>
+  </section>
+
+  <section class="sk-section sk-section-tinted" id="architecture">
+    <div class="sk-container">
+      <span class="sk-section-tag">// inside the rewritten engine</span>
+      <h2>From YAML bytes to an explained finding.</h2>
+      <p class="sk-section-lede">Parsing, reasoning, and editing have different jobs. Keeping those responsibilities explicit helps the engine explain a result and produce a focused change.</p>
+      <div class="sk-engine-grid">
+        <article><span class="sk-engine-step">01 / READ</span><h3>Keep the source and its meaning</h3><p>A concrete syntax tree retains the YAML representation. A typed workflow model gives jobs, steps, expressions, and calls meaning beyond their spelling, and reports invalid structure before rule analysis.</p></article>
+        <article><span class="sk-engine-step">02 / REASON</span><h3>Share analyses, resolve facts</h3><p>Shared analyses model supported sources, reachability, permissions, and other rule inputs. Rules declare the views and facts they need. This makes a missing fact or an unsupported value part of the report.</p></article>
+        <article><span class="sk-engine-step">03 / EXPLAIN &amp; EDIT</span><h3>Connect evidence to a remedy</h3><p>Finding kinds define consequences and severity. Supported fixes declare their safety class and side effects, then pass edit and reanalysis checks. The check's scope remains tied to the selected rules and known inputs.</p></article>
+      </div>
+      <p class="sk-source-note"><a href="{{ "docs/architecture/" | relURL }}">Architecture, threat model, data flow, facts, and fix design →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/ir/doc.go">Public IR design</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/apply.go">Fix application contract</a></p>
     </div>
   </section>
 
@@ -155,24 +200,10 @@
 
   <section class="sk-section" id="rules">
     <div class="sk-container">
-      <span class="sk-section-tag">// rule registry</span>
-      <h2>Current rule catalog.</h2>
-      <p class="sk-section-lede">Find detection conditions, finding kinds, fix safety, and limits on each rule page. The old severity-suffixed IDs were consolidated in v0.4.0; severity now belongs to the finding.</p>
-      <div class="sk-cats">
-        <div class="sk-cat">
-          <div class="sk-cat-head"><h3>Security rules</h3><span class="sk-cat-count">{{ len $catalog.security }}</span></div>
-          <div class="sk-rule-list">
-            {{ range $catalog.security }}<a class="sk-rule" href="{{ .path | relURL }}">{{ .id }}</a>{{ end }}
-          </div>
-        </div>
-        <div class="sk-cat">
-          <div class="sk-cat-head"><h3>Quality rules</h3><span class="sk-cat-count">{{ len $catalog.quality }}</span></div>
-          <div class="sk-rule-list">
-            {{ range $catalog.quality }}<a class="sk-rule" href="{{ .path | relURL }}">{{ .id }}</a>{{ end }}
-          </div>
-          <p class="sk-source-note">Run <code>sisakulint --registry</code> to inspect the machine-readable catalog, or <code>sisakulint --explain all</code> to read the rule descriptions.</p>
-        </div>
-      </div>
+      <span class="sk-section-tag">// explore by problem</span>
+      <h2>Start with the boundary you are reviewing.</h2>
+      <p class="sk-section-lede">Read the attack or failure mechanism, a concrete YAML example, and a remediation before diving into the detailed rule contract. These categories are navigation aids; each rule still has its own threat model, defaults, and limits.</p>
+      {{ partial "rule-categories.html" . }}
       <p class="sk-source-note"><a href="{{ "docs/rules/" | relURL }}">Rule defaults and migration links →</a> · <a href="{{ "docs/" | relURL }}#release-sources">Reference release and compatibility</a></p>
     </div>
   </section>
@@ -206,7 +237,7 @@ sisakulint --root . --fix --dry-run
 
 <span class="sk-comment"># Include review-class fixes in the preview</span>
 sisakulint --root . --fix=review --dry-run</code></pre>
-      <p class="sk-source-note">Fix availability depends on the finding and available facts. Read <a href="{{ "docs/cli/" | relURL }}">CLI and output</a>, <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>, and the <a href="{{ "docs/migration/" | relURL }}">v0.4 migration guide</a>.</p>
+      <p class="sk-source-note">Continue with <a href="{{ "docs/ci-integration/" | relURL }}">CI integration and report handling</a>, <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>, or the <a href="{{ "docs/migration/" | relURL }}">v0.4 migration guide</a>.</p>
     </div>
   </section>
 
@@ -219,6 +250,20 @@ sisakulint --root . --fix=review --dry-run</code></pre>
         <a class="sk-achv-card" href="{{ "docs/ghsl/" | relURL }}"><span class="sk-achv-tag">GHSL</span><h3>GitHub Security Lab cases</h3><p>Follow the original disclosure and the analysis of the documented workflow.</p></a>
         <a class="sk-achv-card" href="{{ "docs/advisory/" | relURL }}"><span class="sk-achv-tag">GHSA</span><h3>GitHub Advisory Database cases</h3><p>Distinguish a vulnerable action version from a workflow pattern and a general hardening finding.</p></a>
         <a class="sk-achv-card" href="{{ "docs/goat/" | relURL }}"><span class="sk-achv-tag">GOAT</span><h3>Training scenarios</h3><p>Read what static analysis can establish and what requires runtime evidence.</p></a>
+      </div>
+      <p class="sk-source-note"><a href="{{ "docs/coverage/" | relURL }}">How the examples are measured, how to read OWASP mappings, and where other tools fit →</a></p>
+    </div>
+  </section>
+
+  <section class="sk-section" id="project-history">
+    <div class="sk-container">
+      <span class="sk-section-tag">// talks and project history</span>
+      <h2>The ideas behind sisakulint.</h2>
+      <p class="sk-section-lede">Explore the author's presentations and the project's SecHack365 origins. These are historical materials: their interfaces, rule counts, and coverage claims may describe earlier implementations. Use the current guides for the released engine.</p>
+      <div class="sk-history-grid">
+        <a class="sk-achv-card" href="https://speakerdeck.com/atsush1_sada/defcon34-demolabs-sisakulint-ci-friendly-static-linter-with-autofix-sast-semantic-analysis-for-github-actions"><span class="sk-achv-tag">2026 · PRESENTATION</span><h3>DEF CON 34 Demo Labs</h3><p>The author's demonstration slides on workflow security and the role of static analysis in coding-agent workflows.</p></a>
+        <a class="sk-achv-card" href="https://speakerdeck.com/atsush1_sada/sisakulint-ci-friendly-static-linter-with-sast-semantic-analysis-for-github-actions"><span class="sk-achv-tag">2025 · PRESENTATION</span><h3>Black Hat Asia Arsenal</h3><p>The earlier design, motivation, and examples that shaped the project's approach to GitHub Actions analysis.</p></a>
+        <a class="sk-achv-card" href="https://sechack365.nict.go.jp/achievement/2023/"><span class="sk-achv-tag">2023 COHORT · NICT</span><h3>SecHack365</h3><p>sisakulint appears in NICT's official project archive as a CI linter combining policy and static analysis.</p></a>
       </div>
     </div>
   </section>

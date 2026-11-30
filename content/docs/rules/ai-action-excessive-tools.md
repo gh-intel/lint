@@ -11,6 +11,79 @@ A step of an action that runs an AI agent allows it tools that give an attacker 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/aiactionexcessivetools.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Prompt injection becomes more consequential when the agent has tools that turn a suggestion into a command, a repository write, or a network request. The security question is what a tool can do with attacker-influenced arguments. A tool allowlist that includes unrestricted `Bash` permits much more than reading an issue, even if the prompt asks for a harmless summary.
+
+### Follow the example
+
+The issue author can start this agent and supply text it may read. `--allowedTools "Bash,Read"` gives it a general command runner. If the agent follows an instruction to install an attacker-controlled package, the package manager can execute that package's lifecycle script with the step's access. The finding identifies the enabled capability; it is not a prediction that a model will obey every malicious instruction.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          prompt: "Triage issue #${{ github.event.issue.number }}"
+          claude_args: --allowedTools "Bash,Read"
+```
+
+### Change the relevant boundary
+
+Give the task only the operations it needs. The comparison narrows Bash to `git log` and keeps the action's protected-path behavior relevant to that command. This is a test of a particular tool restriction, not a recommended permission bundle for every agent. A narrowly named command can still execute project code: for example, `npm test` reads scripts that workspace edits can change.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          prompt: "Answer issue #${{ github.event.issue.number }}"
+          claude_args: --allowedTools "Read,Edit,Bash(git log:*)"
+```
+
+### Read the result in context
+
+Check tool scope together with actor admission, prompt sources, the action's sandbox, and later workflow steps. The rule models recognized action inputs and supported tool syntax. An unrecognized AI action or a custom wrapper needs its own review; no finding is not evidence that its tools are constrained.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `ai-action-excessive-tools.run-code` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-excessive-tools/run-code.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/ai-action-excessive-tools/run-code.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-excessive-tools/run-code.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/ai-action-excessive-tools/run-code.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule ai-action-excessive-tools \
+  --facts run-code.facts.json \
+  run-code.yml
+```
+
+**Related checks:** [ai-action-prompt-injection]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}) · [ai-action-unrestricted-trigger]({{< ref "docs/rules/ai-action-unrestricted-trigger.md" >}}) · [ai-action-unsafe-sandbox]({{< ref "docs/rules/ai-action-unsafe-sandbox.md" >}}) · [ai-action-execution-order]({{< ref "docs/rules/ai-action-execution-order.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -11,6 +11,18 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 - [toc-tou.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/toc-tou.yml)
 
+## Understanding the scenario
+
+The demonstration separates a mutable branch lookup from an event-bound revision. With `gh pr checkout`, the branch can advance during the deliberate delay. A checkout using the event's head SHA selects the same revision despite a later push. That is a useful property, but it does not establish which revision the maintainer reviewed before the event.
+
+| Question | What must be bound |
+|---|---|
+| Can checkout select a later branch head? | Execution to an immutable revision |
+| Did the reviewer approve that revision? | Approval to that exact revision |
+| May that code run with credentials? | Execution privileges to the approval policy |
+
+The fixture's own “secure” comments concern its branch-lookup comparison. The separate review-to-label race remains relevant when translating the demonstration into a production approval process.
+
 ## Current behavior and interpretation
 
 The demonstration compares `gh pr checkout` after a delay with `actions/checkout` using the event’s head SHA. These select code differently: the first can fetch a branch head changed after the label event, while the second identifies the commit recorded in that event.

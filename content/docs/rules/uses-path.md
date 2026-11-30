@@ -11,6 +11,73 @@ A step's uses writes its owner, repository or path with parts that GitHub drops 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/usespath.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+The path spelling in `uses` should make the action that runs clear to a reviewer. GitHub normalizes certain path components, so a reference containing `..`, redundant separators, or other supported alternate spellings can execute a different-looking path from the one a reader first notices.
+
+### Follow the example
+
+The example says `actions/cache/restore/../save`. Normalizing the parent component selects `actions/cache/save`, even though the word `restore` appears first. A review or policy that interprets the raw spelling incorrectly can misunderstand which operation the workflow performs.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+      - uses: actions/cache/restore/../save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: build
+          key: build-${{ github.sha }}
+```
+
+### Change the relevant boundary
+
+Write the canonical path directly, as the comparison does with `actions/cache/save`. Also resolve paths that escape the repository or workspace rather than treating normalization as a harmless cosmetic change. Keep the action reference pinned after correcting the path.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: build
+          key: build-${{ github.sha }}
+```
+
+### Read the result in context
+
+This quality rule reports ambiguity or invalid resolution in supported path forms; it does not establish the selected action's trustworthiness. A policy allowlist and vulnerability check must evaluate the action actually selected, not just a visually reassuring substring of the original reference.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `uses-path.unnormalized-path` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/unnormalized-path.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/uses-path/unnormalized-path.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/unnormalized-path.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/uses-path/unnormalized-path.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule uses-path \
+  --facts unnormalized-path.facts.json \
+  unnormalized-path.yml
+```
+
+**Related checks:** [action-list]({{< ref "docs/rules/action-list.md" >}}) · [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [cache-poisoning]({{< ref "docs/rules/cache-poisoning.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

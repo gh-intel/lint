@@ -22,10 +22,14 @@ The production output is `public/`. The site has no live Open Graph fetches: the
 ## Content map
 
 - `layouts/index.html` renders the landing page; editing `content/_index.md` alone does not update it.
-- `content/docs/` contains getting started, CLI, configuration, and migration guides.
+- `content/docs/` contains getting started, CI integration, CLI, configuration, architecture, case-study, coverage, and migration guides.
 - `content/docs/rules/` contains the current rule pages and preserved legacy URLs. A legacy ID is a migration topic, not another current rule.
+- `data/rule-example-results.json` and `scripts/check-rule-examples.py` record and replay the 96 inline tutorial examples with their exact public fixture facts.
 - `data/rules.json` records the versioned catalog. The landing page derives its counts and links from this file.
+- `data/rule_categories.json` groups all current rules for the landing page, rule index, and sidebar. It is a reading aid, not a set of CLI selection aliases. Each rule belongs to exactly one navigation category.
+- `layouts/partials/docs/menu-filetree.html` organizes the sidebar without changing existing page URLs. It keeps the current rule's category open and puts the adoption guides before the reference catalog.
 - `data/home_example.json` is the measured output for `static/examples/code-injection.yml`, saved as `.github/workflows/example.yml` in an example repository. Run its command from that repository using the documented release.
+- `data/home_comparison.json` records the same rule and fact for the original and corrected homepage examples. `static/examples/code-injection-fixed.yml` is a manually explained repair, not a transcript of an automatic fix.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` distinguish the original disclosure/scenario from results for a specific documented input.
 
 ## Reproduce the case examples
@@ -47,6 +51,22 @@ python3 scripts/check-case-examples.py --binary /path/to/sisakulint \
 
 The checker verifies the GOAT commit and the recorded input hashes before comparing the report. Results are stored in `data/case-example-results.json`; a changed example or report requires reviewing the published case explanation as well as the recorded values.
 
+## Reproduce the rule tutorials
+
+The 48 current rule pages each contain a marked lesson with a problem and comparison YAML. These 96 inputs are a separate corpus from the case studies. Some comparisons deliberately change a fixture to make the explanation useful; the displayed YAML, rather than the unmodified upstream fixture, is the input to this checker.
+
+Prepare a checkout of the public `gh-intel/sisakulint` repository at the commit recorded in `data/rule-example-results.json` (currently the v0.4.2 tag), then run:
+
+```sh
+python3 scripts/check-rule-examples.py \
+  --binary /path/to/sisakulint \
+  --source /path/to/sisakulint-source
+```
+
+The checker verifies the binary and source commit, the displayed YAML hashes, and the referenced fact-file hashes. It uses the selected rule and recorded fact overrides, then compares finding kinds, certainty, conditions, severity, counts, input diagnostics, errors, and exit status. It runs offline in temporary directories and never executes workflow commands. No private source repository is needed.
+
+When changing a tutorial, review the mechanism as well as the output. An upstream fixture can exercise a syntactic pattern without reproducing every runtime prerequisite; a zero comparison result can reflect a missing prerequisite rather than a complete repair. Explain the distinction on the page and regenerate only the affected measurements after checking them.
+
 ## Updating a release
 
 1. Check the tagged source and release notes, then verify the official binary version and archive checksum.
@@ -54,5 +74,11 @@ The checker verifies the GOAT commit and the recorded input hashes before compar
 3. Update the guides, rule pages, catalog (including its reference version), landing example, and schema guidance together. Keep general headings and installation instructions release-neutral; label version-specific changes where they matter, and retain pinned source links and measured results. Update the documentation overview's verification baseline as part of the same change. Preserve old documentation URLs with migration pages or aliases.
 4. Re-run documented cases with their exact inputs and facts. A general hardening finding does not establish detection of an advisory's vulnerability; an example result does not establish repository-wide or universal coverage.
 5. Build with the pinned Hugo version and inspect internal links, desktop/mobile layouts, and long rule tables before opening a PR.
+
+## Writing explanations
+
+Put the reader's question before the machine contract. Current rule pages should explain the mechanism, show a representative input and repair, and distinguish the measured result from the broader threat before presenting detailed metadata. Keep the full finding/fix/limitation reference available; an explanatory summary must not erase exceptions.
+
+Case studies should explain the original causal chain and how a remediation breaks it. Keep measured workflow blocks and their manifest synchronized. Historical talks and slides are useful project context, but their old CLI, counts, and coverage claims are not authority for the current implementation.
 
 Pull requests build the site. Deployment runs only from `main`.

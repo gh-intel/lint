@@ -1,9 +1,9 @@
 ---
-title: "GHSA-gq52-6phf-x2r6"
+title: "Branch Names: eval and downstream outputs"
 weight: 22
 ---
 
-# GHSA-gq52-6phf-x2r6
+# GHSA-gq52-6phf-x2r6: Branch Names: eval and downstream outputs
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-gq52-6p
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `tj-actions/branch-names` | `<= 8.2.1` | `9.0.0` |
+
+## How the vulnerability works
+
+An `eval`-based unescaping step introduces another parse of text that originated as a branch name. Separately, a caller can create its own evaluation step by inserting the resulting output into `run`. Fixing one stage does not automatically fix the other.
+
+Upgrade the producer, remove evaluation from the data path, and inspect output consumers in the actual calling workflows. A branch value can be valid for Git while containing characters that are meaningful to a shell. Treat it as an opaque identifier until an operation needs a narrower, explicitly checked format.
 
 ## Documentation example
 

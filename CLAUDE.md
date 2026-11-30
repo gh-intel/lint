@@ -16,17 +16,21 @@ Output goes to `public/`. Current content uses ordinary links and does not call 
 ## Content structure
 
 - `layouts/index.html` is the custom landing page. `content/_index.md` is the home content/metadata, not the landing layout.
-- `content/docs/_index.md` links the getting started, CLI, configuration, and migration guides.
+- `content/docs/_index.md` links the adoption guides, architecture, case studies, coverage, and migration reference.
 - `content/docs/rules/` contains current rule documentation and hidden legacy migration pages that preserve existing URLs.
 - `data/rules.json` is the versioned catalog used by the landing page for counts and links.
+- `data/rule_categories.json` groups current rules for the landing page, rule guide, and sidebar. These categories are reading aids, not CLI aliases.
+- `layouts/partials/docs/menu-filetree.html` organizes the sidebar while preserving the existing content URLs.
 - `content/docs/advisory/`, `ghsl/`, and `goat/` contain case studies; `blog/` contains dated analysis.
 - `static/css/landing.css` styles the home page; `static/css/sisaku-theme.css` is shared with the documentation.
 
 ## Accuracy requirements
 
-Document the release declared by the site, currently **v0.4.2**, using public tagged source and the official binary. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
+Keep the site a continuously maintained reference for the rewritten engine. Document the verification baseline declared by the site, currently **v0.4.2**, using public tagged source and the official binary. Keep generic headings release-neutral and identify version-specific results explicitly. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
 
 Each current rule page should describe its scope, default selection, finding kinds, severity where applicable, fixes with safety and side effects, declared limits, and versioned source/fixture links. Quality rules have no security severity. Legacy rule IDs need migration explanations.
+
+Lead rule pages with the mechanism, concrete YAML, and a reasoned repair or counterexample before the detailed reference. Explain a case study's original attack and remediation as well as its measured scan. Preserve useful technical depth; do not replace tutorials with registry summaries or restore unsupported historical claims to make a page longer.
 
 Run CLI examples against the documented binary. Keep full version information and exact inputs/facts for measured results. Do not present a generic finding as proof of detecting the advisory's original vulnerability. Do not infer universal coverage or fix safety from a limited example run.
 

@@ -2407,7 +2407,7 @@
       "id": "GHSA-mrrh-fwg8-r2c3",
       "page": "content/docs/advisory/GHSA-mrrh-fwg8-r2c3.md",
       "status": "reproduced",
-      "workflow_sha256": "0733af50b539635e893d24a72eb7cd46b57d05916d6b886be0fa82e76f9401b0",
+      "workflow_sha256": "fa35ae23ee845c4f2f1e25f371b9bb7cddd07469c0b5dce0217d2c90867fd752",
       "expected": {
         "exit_code": 3,
         "complete": true,

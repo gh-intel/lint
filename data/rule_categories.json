@@ -1,0 +1,51 @@
+[
+  {
+    "id": "injection",
+    "title": "Untrusted input and execution",
+    "kind": "security",
+    "description": "Follow attacker-controlled text into scripts, command arguments, environment files, outputs, and requests. The receiving interpreter determines the risk.",
+    "rules": ["code-injection", "argument-injection", "envvar-injection", "envpath-injection", "set-output-injection", "output-clobbering", "request-forgery", "unsecure-commands"]
+  },
+  {
+    "id": "workflow-boundaries",
+    "title": "Privileged workflow boundaries",
+    "kind": "security",
+    "description": "Examine which actor can start a job, which revision it runs, and what authority that job receives. Approval and checkout must refer to the same code.",
+    "rules": ["dangerous-triggers", "untrusted-checkout", "untrusted-checkout-toctou", "bot-conditions", "unsound-contains", "self-hosted-runner"]
+  },
+  {
+    "id": "dependencies",
+    "title": "Dependencies and trust",
+    "kind": "security",
+    "description": "Separate mutable references, repository membership, known vulnerable versions, and organizational policy. A pinned dependency can still be vulnerable.",
+    "rules": ["commit-sha", "impostor-commit", "known-vulnerable-actions", "unpinned-images", "action-list"]
+  },
+  {
+    "id": "secrets",
+    "title": "Secrets and permissions",
+    "kind": "security",
+    "description": "Trace where credentials are introduced and exposed: logs, uploaded files, external destinations, inherited secrets, and persisted checkout credentials.",
+    "rules": ["permissions", "credentials", "secret-exposure", "secret-in-log", "unmasked-secret-exposure", "secret-exfiltration", "secrets-in-artifacts", "secrets-inherit", "artipacked"]
+  },
+  {
+    "id": "artifacts-caches",
+    "title": "Artifacts and caches",
+    "kind": "security",
+    "description": "Check how data crosses from a less-trusted producer into a privileged consumer. Downloading or restoring bytes does not establish who produced them.",
+    "rules": ["artifact-poisoning", "cache-poisoning"]
+  },
+  {
+    "id": "ai-actions",
+    "title": "AI actions",
+    "kind": "security",
+    "description": "Review prompt sources, allowed tools, trigger authorization, sandbox configuration, and execution after an agent edits the workspace.",
+    "rules": ["ai-action-prompt-injection", "ai-action-excessive-tools", "ai-action-unrestricted-trigger", "ai-action-unsafe-sandbox", "ai-action-execution-order"]
+  },
+  {
+    "id": "quality",
+    "title": "Workflow quality",
+    "kind": "quality",
+    "description": "Find reliability and maintenance problems in expressions, action paths, runtimes, caching, timeouts, and repository configuration. These findings have no security severity.",
+    "rules": ["expression", "cond", "env-var", "uses-path", "missing-timeout-minutes", "cache-bloat", "deprecated-commands", "deprecated-node-runtime", "archived-uses", "dependabot-github-actions", "dependency-review-settings", "allowed-actions", "unset-configuration-variable"]
+  }
+]

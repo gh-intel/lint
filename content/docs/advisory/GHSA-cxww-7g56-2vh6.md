@@ -1,9 +1,9 @@
 ---
-title: "GHSA-cxww-7g56-2vh6"
+title: "Download Artifact: extraction path traversal"
 weight: 16
 ---
 
-# GHSA-cxww-7g56-2vh6
+# GHSA-cxww-7g56-2vh6: Download Artifact: extraction path traversal
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-cxww-7g
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `actions/download-artifact` | `>= 4.0.0, < 4.1.3` | `4.1.3` |
+
+## How the vulnerability works
+
+An archive entry has a destination path as well as contents. A vulnerable extractor can let that path escape the intended directory, so an artifact expected to populate one workspace area may overwrite files used by later steps. This can matter even if the downloader selected the intended run.
+
+Upgrade the extraction implementation, then review artifact provenance and subsequent execution separately. Restricting an artifact name does not sanitize entry paths; sanitizing paths does not authenticate the producer. The fork-selection advisory and this extraction advisory illustrate two different controls along the same download-and-consume chain.
 
 ## Documentation example
 

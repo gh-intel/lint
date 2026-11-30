@@ -1,9 +1,9 @@
 ---
-title: "GHSA-hw6r-g8gj-2987"
+title: "PyTorch filter action: upstream branch injection"
 weight: 24
 ---
 
-# GHSA-hw6r-g8gj-2987
+# GHSA-hw6r-g8gj-2987: PyTorch filter action: upstream branch injection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-hw6r-g8
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `https://github.com/pytorch/pytorch/.github/actions/filter-test-configs` | `< 2.0.1` | Not listed; consult the advisory |
+
+## How the vulnerability works
+
+The downstream event carries metadata about an upstream workflow. `workflow_run.head_branch` is therefore not automatically trusted merely because the consuming workflow is stored on the default branch. The filter action turns that branch text into shell source in a job with a different trust context.
+
+Trace the upstream trigger and then inspect the action's own `run` blocks. A successful upstream result is not a sanitizer for its branch name. Keep that value in a data channel, and review which downstream operations actually need elevated permissions.
 
 ## Documentation example
 

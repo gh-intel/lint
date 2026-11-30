@@ -11,6 +11,73 @@ A step of actions/dependency-review-action turns off a check of the action, or a
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependencyreviewsettings.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A dependency-review step is only useful for the checks its inputs enable and the policy they enforce. A step can run successfully while vulnerability checking is disabled or results are reduced to warnings. Other combinations ask the action to comment without giving the token permission to do so.
+
+### Follow the example
+
+The example sets `vulnerability-check: false`. A green job containing this action should not be read as evidence that newly introduced dependency vulnerabilities were checked. The rule reports the setting that changes the intended protection, rather than inspecting all dependencies itself.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request
+permissions: {contents: read}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          vulnerability-check: false
+```
+
+### Change the relevant boundary
+
+Enable the checks required by your repository's policy and configure the supported failure thresholds. The comparison uses the Boolean `true` for vulnerability checking. If license review or PR comments are also required, configure their policy and narrow token permissions explicitly; changing an unrelated input does not re-enable the vulnerability check.
+
+```yaml
+on: pull_request
+permissions: {contents: read}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          vulnerability-check: true
+```
+
+### Read the result in context
+
+An invalid input that makes the action fail is not a useful remediation even if it avoids this particular disabled-check finding. The example therefore uses a valid enabled value. This quality rule has no automatic fix because the desired policy and operational behavior require a repository-level decision.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `dependency-review-settings.vulnerability-check-off` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/vulnerability-check-off.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependency-review-settings/vulnerability-check-off.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/vulnerability-check-off.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependency-review-settings/vulnerability-check-off.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule dependency-review-settings \
+  --facts vulnerability-check-off.facts.json \
+  vulnerability-check-off.yml
+```
+
+**Related checks:** [permissions]({{< ref "docs/rules/permissions.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

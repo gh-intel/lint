@@ -1,9 +1,9 @@
 ---
-title: "GHSA-qmg3-hpqr-gqvc"
+title: "Reviewdog: a mutable transitive dependency"
 weight: 33
 ---
 
-# GHSA-qmg3-hpqr-gqvc
+# GHSA-qmg3-hpqr-gqvc: Reviewdog: a mutable transitive dependency
 
 ## Advisory
 
@@ -20,6 +20,24 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-qmg3-hp
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `reviewdog/action-setup` | `= 1` | Not listed; consult the advisory |
+
+## How the vulnerability works
+
+A caller can pin its outer action and still execute a mutable dependency selected inside that action. The reviewed outer tree may contain `reviewdog/action-setup@v1`; resolving that nested reference during the incident window supplied different code without any change to the caller's own YAML.
+
+Investigate the dependency chain and the commits resolved at run time. Current tag resolution cannot reconstruct every historical run after a tag is restored. Updating and pinning the outer action is useful only after reviewing its nested references as well. This is also why a generic top-level pinning count is not a measurement of incident detection.
+
+### Where the pin stops
+
+{{< mermaid >}}
+flowchart TD
+    A["Caller workflow"] --> B["Outer action at reviewed SHA"]
+    B --> C["Nested action-setup at mutable v1"]
+    C --> D["Code resolved during the incident window"]
+    D --> E["Runner credentials and logs"]
+{{< /mermaid >}}
+
+Use the resolved dependency graph when reviewing exposure. The diagram explains a general consequence of the documented nested reference: immutability at one edge does not make later edges immutable. The scanner's own dependency-reading limits still apply; a reference that appears in `unread_uses` was not inspected, and the released `commit-sha` rule does not promise exhaustive auditing of remote composite internals.
 
 ## Documentation example
 

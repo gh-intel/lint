@@ -1,9 +1,9 @@
 ---
-title: "GHSA-phf6-hm3h-x8qp"
+title: "Cromwell: comment text in a shell condition"
 weight: 31
 ---
 
-# GHSA-phf6-hm3h-x8qp
+# GHSA-phf6-hm3h-x8qp: Cromwell: comment text in a shell condition
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-phf6-hm
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `broadinstitute/cromwell` | `>= 87, < 90` | `90` |
+
+## How the vulnerability works
+
+A filter such as “the comment contains the formatting command” limits when the job runs, but does not constrain all remaining bytes of that comment. If the entire comment is then inserted into a Bash expression, parsing occurs before the intended string comparison can protect the operation.
+
+Keep command recognition in a data parser and authorize the actor separately from parsing the command. For a shell consumer, pass comment text through a quoted environment variable and avoid evaluating it again. Review custom tokens as well as `GITHUB_TOKEN`: lowering the latter's permissions does not reduce the scope of an independent credential already passed to the job.
 
 ## Documentation example
 

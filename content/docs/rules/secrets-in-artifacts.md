@@ -11,6 +11,75 @@ A step leaves a credential in a file of the workspace, and actions/upload-artifa
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretsinartifacts.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Authentication actions often create credential files so that later tools can authenticate. An artifact upload can preserve those files beyond the process that needed them. Artifact readers may then obtain credentials independently of the workflow's intended task and sometimes after the job has ended.
+
+### Follow the example
+
+The Google authentication action writes a `gha-creds-*.json` file in the workspace. Uploading `.` includes it. In the fixture, that file contains a service account key whose lifetime is not limited to the job, so completion of the run does not remove the exposure.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          path: .
+```
+
+### Change the relevant boundary
+
+Upload a dedicated output directory that contains only intended deliverables. The comparison changes the upload path to `dist/`, leaving the credential file outside it. Also inspect archive-building commands: a clean-looking final upload directory can still contain credentials copied into a ZIP or tarball earlier.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          path: dist/
+```
+
+### Read the result in context
+
+Long-lived and job-scoped credentials require different incident responses. If a live credential has already been published, remove the artifact and revoke or rotate the credential as appropriate. The rule recognizes supported writers and upload paths; it is not a scanner of every file's contents.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `secrets-in-artifacts.lasting` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/lasting.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secrets-in-artifacts/lasting.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/lasting.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secrets-in-artifacts/lasting.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule secrets-in-artifacts \
+  --facts lasting.facts.json \
+  lasting.yml
+```
+
+**Related checks:** [artipacked]({{< ref "docs/rules/artipacked.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}) · [artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

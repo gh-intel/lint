@@ -1,0 +1,16 @@
+{{- $rules := append hugo.Data.rules.security hugo.Data.rules.quality -}}
+<div class="sk-rule-categories">
+  {{ range hugo.Data.rule_categories }}
+  <section class="sk-rule-category" id="category-{{ .id }}">
+    <div class="sk-category-heading"><h3>{{ .title }}</h3><span>{{ len .rules }}</span></div>
+    <p>{{ .description }}</p>
+    <ul>
+      {{ range .rules }}
+        {{ $matches := where $rules "id" . }}
+        {{ if ne (len $matches) 1 }}{{ errorf "Rule category references unknown or duplicated rule %q" . }}{{ end }}
+        {{ range $matches }}<li><a href="{{ .path | relURL }}">{{ .id }}</a></li>{{ end }}
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>

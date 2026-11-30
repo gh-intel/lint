@@ -11,6 +11,77 @@ A value an attacker controls is printed to the log of a step where ACTIONS_ALLOW
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unsecurecommands.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`ACTIONS_ALLOW_UNSECURE_COMMANDS` re-enables a legacy runner channel in which text printed to the log can change later steps' environment or executable search path. If untrusted input is logged, that input can become a runner instruction even though the shell prints it as quoted data.
+
+### Follow the example
+
+The workflow sets the flag for the job, then echoes an issue title. A title containing a legacy set-env or add-path command can affect the next step. The dangerous setting and the attacker-controlled log write work together; the title need not break the shell's quoting.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issues
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+    steps:
+      - env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "issue: $TITLE"
+      - run: echo next
+```
+
+### Change the relevant boundary
+
+Remove the enabling flag and migrate intentional state transfer to `GITHUB_ENV` or `GITHUB_PATH` using a correct data format. The comparison removes the flag. The runner rejecting a legacy command can still fail the writing step, so test the workflow's error behavior as well as removing the security exposure.
+
+```yaml
+on: issues
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "issue: $TITLE"
+      - run: echo next
+```
+
+### Read the result in context
+
+The modern files still need protection from untrusted newlines or paths. The current `deprecated-commands` ID also remains available as a quality rule for explicit obsolete command use; it is not a removed rule ID. Security reporting for attacker-controlled legacy set-env/add-path logging belongs here.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `unsecure-commands.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unsecure-commands/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/unsecure-commands/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unsecure-commands/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/unsecure-commands/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule unsecure-commands \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [deprecated-commands]({{< ref "docs/rules/deprecated-commands.md" >}}) · [set-output-injection]({{< ref "docs/rules/set-output-injection.md" >}}) · [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}) · [envpath-injection]({{< ref "docs/rules/envpath-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |
@@ -167,7 +238,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Migration from older rule IDs
 
-Earlier releases used `deprecated-commands` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `deprecated-commands` for security checks now covered wholly or partly by this rule. The ID `deprecated-commands` remains selectable as a **quality rule** for explicit obsolete command use. Attacker-controlled logging with legacy set-env/add-path enabled is the security behavior described by `unsecure-commands`. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 

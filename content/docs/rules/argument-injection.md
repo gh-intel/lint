@@ -11,6 +11,75 @@ An attacker's value is passed to a command so that a word the command gets start
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/argumentinjection.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Passing untrusted data through an environment variable and quoting it protects the shell's parsing boundary. The receiving program then interprets the argument according to its own syntax. If an attacker can make an argument begin with an option such as `--to-command=`, a correctly quoted argument can still ask the program to execute code.
+
+### Follow the example
+
+The branch name is passed to `tar` as one quoted argument. A branch name beginning with `--to-command=` is still a tar option at this position. The shell does not need to interpret the value as code: tar itself interprets the option and invokes the program it names. This is why the code-injection remediation alone is insufficient here.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: tar -xf archive.tar notes.txt "$HEAD_REF"
+```
+
+### Change the relevant boundary
+
+Place the program's end-of-options marker before attacker-controlled operands while retaining the quotes. The comparison uses `--` for tar. Verify the syntax for the actual program: Git has contexts using `--end-of-options`, and `make` can interpret `NAME=value` even after `--`, so rejecting leading `-` alone is insufficient for make.
+
+```yaml
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: tar -xf archive.tar -- notes.txt "$HEAD_REF"
+```
+
+### Read the result in context
+
+The rule models known commands and dangerous option positions, not every possible program's parser. If the command accepts a sublanguage, template, configuration file, or executable name as data, review that interpretation separately. The example remains conditional when the repository's permission to run its `pull_request_target` workflow is unknown.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `argument-injection.option` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/argument-injection/option.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/argument-injection/option.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/argument-injection/option.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/argument-injection/option.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule argument-injection \
+  --facts option.facts.json \
+  option.yml
+```
+
+**Related checks:** [code-injection]({{< ref "docs/rules/code-injection.md" >}}) · [request-forgery]({{< ref "docs/rules/request-forgery.md" >}}) · [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -11,6 +11,79 @@ The password of a registry is written in the workflow, where whoever reads the r
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/credentials.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A container registry password is a credential even when it appears only in a setup field and never reaches a `run:` script. A literal password becomes part of repository history. A configuration variable is also the wrong storage boundary for a secret: `vars` values are configuration, not GitHub encrypted secrets.
+
+### Follow the example
+
+This example supplies registry authentication from configuration variables. Moving a password out of a literal YAML string has not moved it into secret storage. Anyone with access to the relevant plain-text configuration can recover it, and the workflow continues authenticating with that value.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/o/build@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      credentials:
+        username: u
+        password: ${{ vars.REGISTRY_PASSWORD }}
+    steps:
+      - run: echo "$REGISTRY_PASSWORD"
+        env:
+          REGISTRY_PASSWORD: ${{ vars.REGISTRY_PASSWORD }}
+```
+
+### Change the relevant boundary
+
+Store the password in an appropriately scoped secret and reference that secret in `credentials.password`, as in the comparison. Use only the registry permissions and lifetime that the job needs. If the credential was previously committed or otherwise exposed, revoke or rotate it; changing the YAML does not remove copies in commits, forks, or logs.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/o/build@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      credentials:
+        username: ${{ vars.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_PASSWORD }}
+    steps:
+      - run: echo "$REGISTRY_USER"
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+```
+
+### Read the result in context
+
+This rule checks the supported container and service credential fields. It is not a general repository secret scanner and cannot determine whether an arbitrary string elsewhere is a real credential. There is no automatic fix because selecting, provisioning, and rotating a replacement credential requires an external decision.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `credentials.configuration-variable` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/credentials/configuration-variable.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/credentials/configuration-variable.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/credentials/configuration-variable.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/credentials/configuration-variable.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule credentials \
+  --facts configuration-variable.facts.json \
+  configuration-variable.yml
+```
+
+**Related checks:** [secret-exposure]({{< ref "docs/rules/secret-exposure.md" >}}) · [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}) · [secrets-in-artifacts]({{< ref "docs/rules/secrets-in-artifacts.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -11,6 +11,68 @@ No update tool keeps the uses of a workflow or an action metadata file current: 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/dependabotgithubactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A pinned SHA provides stability only if the team has a process for reviewing and applying updates. Without a compatible update configuration, an action can remain at the same commit indefinitely. This quality rule asks whether Dependabot or Renovate covers the file and the reference form being used.
+
+### Follow the example
+
+The example assumes Renovate handles GitHub Actions and Dependabot does not cover the file. A bare SHA lacks the version comment needed by the modeled Renovate reference handling. Merely having a Renovate configuration somewhere is therefore not sufficient for this reference.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v4
+```
+
+### Change the relevant boundary
+
+Keep a recognized version comment beside the SHA when using Renovate, as shown in the comparison, or configure Dependabot version updates for the appropriate GitHub Actions directory. The comparison shows only the checkout reference being changed; retain the existing setup-node and build steps in a real workflow. Check that your updater actually opens and maintains the expected PRs. An ignored dependency, disabled manager, or inherited external configuration can change the outcome.
+
+```yaml
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+```
+
+### Read the result in context
+
+The rule name is historical; its implementation considers Renovate too. These example runs explicitly supply the two updater facts because a temporary fixture directory has no real repository configuration. In a normal local scan, sisakulint reads supported repository configuration files before consulting saved fact answers. The updater must remain configured after the YAML edit.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `dependabot-github-actions.unversioned-sha` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/unversioned-sha.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/dependabot-github-actions/unversioned-sha.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/unversioned-sha.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/dependabot-github-actions/unversioned-sha.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule dependabot-github-actions \
+  --facts unversioned-sha.facts.json \
+  --fact 'dependabot.version-updates[package_ecosystem=github-actions,input_path=unversioned-sha.yml]=false' \
+  --fact 'renovate.manager-enabled[manager=github-actions,input_path=unversioned-sha.yml]=true' \
+  unversioned-sha.yml
+```
+
+**Related checks:** [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) · [archived-uses]({{< ref "docs/rules/archived-uses.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

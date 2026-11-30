@@ -1,9 +1,9 @@
 ---
-title: "GHSA-7x29-qqmq-v6qc"
+title: "Ultralytics Actions: privileged branch injection"
 weight: 12
 ---
 
-# GHSA-7x29-qqmq-v6qc
+# GHSA-7x29-qqmq-v6qc: Ultralytics Actions: privileged branch injection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-7x29-qq
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `ultralytics/actions` | `<= 0.0.2` | `0.0.3` |
+
+## How the vulnerability works
+
+The calling workflow may contain only a `uses` step while the vulnerable shell program lives inside the composite action. A `pull_request_target` caller can therefore bring contributor-controlled branch text into code that runs with the base repository's privileges without visibly interpolating that text in its own `run` blocks.
+
+Inspect both the call site and the selected action revision. Updating the action removes its known interpolation defect; reviewing the caller determines which inputs and credentials it supplies. Offline analysis of the caller alone cannot substitute for reading a remote action definition, and a pinned vulnerable revision remains vulnerable.
 
 ## Documentation example
 

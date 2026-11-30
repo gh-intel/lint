@@ -23,6 +23,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 - [block-dns-exfiltration.yaml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/block-dns-exfiltration.yaml)
 - [publish.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/publish.yml)
 
+## Understanding the scenario
+
+Workflow source and observed traffic answer different questions. A visible request to an external destination can sometimes be analyzed statically. A request constructed inside a downloaded package or an opaque action may require dependency inspection or runtime evidence to know its destination and payload.
+
+For these GOAT demonstrations, compare the actual process, destination and policy decision in a runtime trace with the intended network policy. Merely adding a network-monitoring action to YAML does not prove that a request was blocked. Conversely, the absence of a static finding does not establish that an unexpected request occurred. Keep the evidence from the two layers distinct so they can corroborate one another.
+
 ## Current behavior and interpretation
 
 No `secret-exfiltration` or `request-forgery` finding is reported for these target files in the recorded scan. This does not establish what traffic a job sends when it runs. The baseline does not execute package-install scripts, resolve every dependency, observe DNS or HTTP traffic, or test a runtime network policy.

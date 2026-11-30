@@ -11,6 +11,72 @@ A job's GITHUB_TOKEN may write more than the job needs, write-all or the reposit
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/permissions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`GITHUB_TOKEN` is a capability available to code executing in the job. A job can run third-party actions, package install scripts, and other dependencies. If that code is compromised, its effective token permissions determine what it can change in the repository. Broad permissions increase the impact of an otherwise separate supply-chain compromise.
+
+### Follow the example
+
+The example grants `write-all`, making every available token scope writable. The declaration is a policy-level exposure; the linter has not demonstrated that the action in this example is malicious. An omitted declaration can be conditional because its effect depends on the repository's default-token setting.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci && npm test
+```
+
+### Change the relevant boundary
+
+Declare only the scopes the job actually needs. The comparison uses a read-only permission set. A build-only job can often start from `permissions: {}` or `contents: read`, while a release job may need a targeted write scope. Review its real API operations rather than copying one permission set into all jobs.
+
+```yaml
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci && npm test
+```
+
+### Read the result in context
+
+The released rule reports `write-all` and unwritten permissions; it does not infer every minimum scope from arbitrary scripts or report every excessive explicit grant. In particular, OIDC and custom secrets need their own review. There is no automatic fix because reducing scopes can break necessary behavior that is not visible from the YAML alone.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `permissions.write-all` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/write-all.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/permissions/write-all.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/write-all.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/permissions/write-all.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule permissions \
+  --facts write-all.facts.json \
+  write-all.yml
+```
+
+**Related checks:** [dangerous-triggers]({{< ref "docs/rules/dangerous-triggers.md" >}}) · [secret-exposure]({{< ref "docs/rules/secret-exposure.md" >}}) · [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

@@ -1,9 +1,9 @@
 ---
-title: "GHSA-vxmw-7h4f-hqxh"
+title: "PyPI publish: dynamic container-action selection"
 weight: 36
 ---
 
-# GHSA-vxmw-7h4f-hqxh
+# GHSA-vxmw-7h4f-hqxh: PyPI publish: dynamic container-action selection
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-vxmw-7h
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `pypa/gh-action-pypi-publish` | `< 1.13.0` | `1.13.0` |
+
+## How the vulnerability works
+
+The composite wrapper computes repository and ref information before it selects a container action. Values that look like dependency coordinates can still be interpreted by the wrapper's shell logic. The caller's trigger and input source determine whether a contributor can influence that construction.
+
+Upgrade the wrapper and review how dynamic coordinates are formed. Separate input values from shell source, constrain the repositories and revisions the publisher may select, and keep publishing credentials in a job whose inputs have the intended trust. Pinning one outer action does not validate arbitrary coordinates it later constructs.
 
 ## Documentation example
 

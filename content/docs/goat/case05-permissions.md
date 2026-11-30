@@ -11,6 +11,21 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
+## Understanding the scenario
+
+An omitted `permissions` block delegates the token's effective default to repository or organization settings. The YAML alone therefore cannot answer whether that token is writable. That unanswered premise is why the offline result is conditional.
+
+A job may need only `contents: read`, while another job deliberately creates a release or posts a comment. Write the scopes needed by each operation and keep credential-bearing jobs narrow. A token permission reduction does not remove a separate cloud credential or a personal access token supplied through `secrets`; review those independently.
+
+For a job that only reads repository content, an illustrative starting point is:
+
+```yaml
+permissions:
+  contents: read
+```
+
+This fragment is a policy choice for that job, not an automatic patch or a universal permission set for the GOAT workflows.
+
 ## Current behavior and interpretation
 
 The run reports **21 conditional `permissions` findings**. When no applicable permissions are written, the result depends on `repo.default-token-write`; absence of a YAML block does not prove the actual repository default is writable.

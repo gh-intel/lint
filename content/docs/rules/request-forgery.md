@@ -11,6 +11,73 @@ An attacker's value decides the host to which a command or an action sends a req
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/requestforgery.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+A request can leak credentials without any shell injection. If an attacker controls the URL host while the workflow attaches an authorization header, the client sends that header to the attacker-selected server. On a self-hosted runner, an attacker-selected destination can also reach internal services even when no secret is attached.
+
+### Follow the example
+
+The URL places the issue title in its host position. The credential header accompanies the request to whichever host the attacker chooses. Direct expression expansion here also deserves a code-injection review. Moving the title into a quoted environment variable would address that shell boundary but still leave the destination attacker-controlled.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: issues
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - run: |
+          curl -fsS -H "Authorization: Bearer $DEPLOY_TOKEN" "https://${{ github.event.issue.title }}/status"
+```
+
+### Change the relevant boundary
+
+Keep the credential-bearing request's origin under trusted control. The comparison uses a fixed destination and places the variable in a narrower position. For a real endpoint, validate the allowed scheme, host, port, redirects, and path semantics as appropriate; a string prefix check alone can misidentify a URL authority.
+
+```yaml
+on: issues
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          curl -fsS --get -H "Authorization: Bearer $DEPLOY_TOKEN" \
+            --data-urlencode "q=$TITLE" https://api.example.com/search
+```
+
+### Read the result in context
+
+A fixed destination can still be inappropriate for a particular secret, which is the separate secret-exfiltration trust question. The rule covers supported request commands and action inputs, not every HTTP client or arbitrary library. On self-hosted runners, network isolation remains relevant to requests the source analysis cannot model.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `request-forgery.credential-host` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/credential-host.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/request-forgery/credential-host.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/credential-host.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/request-forgery/credential-host.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule request-forgery \
+  --facts credential-host.facts.json \
+  credential-host.yml
+```
+
+**Related checks:** [secret-exfiltration]({{< ref "docs/rules/secret-exfiltration.md" >}}) · [argument-injection]({{< ref "docs/rules/argument-injection.md" >}}) · [self-hosted-runner]({{< ref "docs/rules/self-hosted-runner.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

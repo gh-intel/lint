@@ -13,6 +13,75 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 **Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.2 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Some requests intentionally carry a secret to an external service. Whether that is acceptable depends on the pairing of the particular secret and the destination. A host that is trusted with one API key is not automatically entitled to a deployment token or every secret in the repository.
+
+### Follow the example
+
+The example uploads a file to VirusTotal and sends `API_KEY` in a header. The request is visible in the workflow, but the source does not establish whether that key is intended for that service. With no trust answer, the rule leaves the finding conditional. This is a request for a trust decision, not a declaration that the service is malicious.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          curl -fsS -H "x-apikey: $API_KEY" https://www.virustotal.com/api/v3/files -F file=@dist/app.zip
+```
+
+### Change the relevant boundary
+
+Verify the secret's purpose, then record the relevant `request.destination-trusted` fact, or remove the secret from the request if the pairing is not approved. The comparison illustrates a special boundary: a request to the GitHub API does not give GitHub a secret it did not already hold. It is not a suggestion to redirect a working service integration to an unrelated endpoint.
+
+```yaml
+on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $API_KEY" "$GITHUB_API_URL/repos/o/r/releases"
+```
+
+### Read the result in context
+
+An unanswered fact stays unknown. A true destination-trust answer suppresses the modeled finding; a false answer can confirm it when the other conditions hold. Fork-secret availability and other execution conditions still matter. This rule is neither a network monitor nor proof that a live server will keep a credential confidential.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `secret-exfiltration.untrusted-destination` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `request.destination-trusted`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule secret-exfiltration \
+  --facts untrusted-destination.facts.json \
+  untrusted-destination.yml
+```
+
+**Related checks:** [request-forgery]({{< ref "docs/rules/request-forgery.md" >}}) · [secret-exposure]({{< ref "docs/rules/secret-exposure.md" >}}) · [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

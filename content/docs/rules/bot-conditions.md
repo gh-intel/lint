@@ -11,6 +11,81 @@ An if lets only Dependabot in by comparing the actor of the run with dependabot[
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/botconditions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`github.actor` identifies the account that caused the event. It does not identify who authored the pull request's complete contents. A bot can push to a branch containing somebody else's changes, so a bot actor check can admit code that the policy intended to reserve for bot-authored dependency updates.
+
+### Follow the example
+
+The workflow enables auto-merge whenever the event actor is `dependabot[bot]`. A Dependabot push can satisfy that check while the pull request was opened by an attacker. The merge still follows repository merge requirements, but the workflow has granted its auto-merge decision on the wrong identity.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: pull_request_target
+jobs:
+  merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - run: gh pr merge --auto --rebase "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+```
+
+### Change the relevant boundary
+
+Check the identity that represents the policy. For the illustrated policy, the comparison checks `github.event.pull_request.user.login`, the pull request author. Combine this with appropriate required checks and review rules; an author comparison does not inspect the dependency update or decide whether its contents should be merged.
+
+```yaml
+on: pull_request_target
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - run: gh pr merge --auto --rebase "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+```
+
+### Read the result in context
+
+Event actor, pull request author, head repository, and commit author are different identities. Avoid replacing one with another without stating what the gate is intended to establish. The rule describes the specific Dependabot-actor pattern; it is not a general proof of an authorization expression.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `bot-conditions.dependabot` (1 conditional) | `2` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/bot-conditions/dependabot.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/bot-conditions/dependabot.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/bot-conditions/dependabot.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/bot-conditions/dependabot.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule bot-conditions \
+  --facts dependabot.facts.json \
+  dependabot.yml
+```
+
+**Related checks:** [unsound-contains]({{< ref "docs/rules/unsound-contains.md" >}}) · [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}) · [untrusted-checkout-toctou]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

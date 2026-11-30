@@ -1,9 +1,9 @@
 ---
-title: "GHSA-g85v-wf27-67xc"
+title: "Harden-Runner: environment-to-command boundary"
 weight: 19
 ---
 
-# GHSA-g85v-wf27-67xc
+# GHSA-g85v-wf27-67xc: Harden-Runner: environment-to-command boundary
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-g85v-wf
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `step-security/harden-runner` | `< 2.10.2` | `2.10.2` |
+
+## How the vulnerability works
+
+Environment values are only data until an implementation builds a new executable command from them. This advisory concerns that internal construction, so the exploit assessment needs the action's process order and which actor could change the relevant values before its pre-step.
+
+The published conditions limit likely exploitation; they do not make unsafe command construction a desirable contract. Upgrade the component, keep input values separate from command source in extensions, and avoid inferring an exploit merely from a suspicious YAML environment entry. The scanner does not reproduce the action's entire pre/main/post execution lifecycle.
 
 ## Illustrative fragment
 

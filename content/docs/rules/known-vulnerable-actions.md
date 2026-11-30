@@ -11,6 +11,65 @@ A uses of another repository runs a version that an advisory of the GitHub Advis
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+Pinning a dependency does not remove vulnerabilities already present in that version. This rule resolves an action reference to version information and checks advisory facts. It answers whether the selected version falls in an advisory's affected range, rather than statically proving or disproving the vulnerability inside the action implementation.
+
+### Follow the example
+
+The fixture pins download-artifact to a version affected by the advisory for artifact path traversal. The SHA is immutable, so commit-sha need not complain. The advisory check can still identify that a crafted archive may write outside its intended destination when this version handles it.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@eaceaf801fd36c7dee90939fad912460b18a1ffe # v4.1.2
+```
+
+### Change the relevant boundary
+
+Review the advisory and move to a version that fixes the relevant issue, pinning its reviewed SHA. The comparison uses the fixed version from the same advisory fixture. Confirm compatibility and consider whether earlier runs processed untrusted artifacts; changing future dependency resolution does not undo files or credentials already exposed.
+
+```yaml
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@87c55149d96e628cc2ef7e6fc2aab372015aec85 # v4.1.3
+```
+
+### Read the result in context
+
+The result depends on advisory and version-resolution facts. An empty advisory response does not certify all action internals, and a generic unpinned-reference warning is not equivalent to this version-specific finding. Keep the advisory data fresh and distinguish a version match from proof that a particular workflow exercised the vulnerable path.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `known-vulnerable-actions.advisory-high` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule known-vulnerable-actions \
+  --facts advisory-high.facts.json \
+  advisory-high.yml
+```
+
+**Related checks:** [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · [artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) · [impostor-commit]({{< ref "docs/rules/impostor-commit.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |

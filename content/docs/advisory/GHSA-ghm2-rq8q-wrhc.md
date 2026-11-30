@@ -1,9 +1,9 @@
 ---
-title: "GHSA-ghm2-rq8q-wrhc"
+title: "Verify Changed Files: unsafe output consumption"
 weight: 21
 ---
 
-# GHSA-ghm2-rq8q-wrhc
+# GHSA-ghm2-rq8q-wrhc: Verify Changed Files: unsafe output consumption
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-ghm2-rq
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `tj-actions/verify-changed-files` | `< 17` | `17` |
+
+## How the vulnerability works
+
+The producer reports filenames, while the consumer decides whether those filenames remain data. Direct substitution into `run` causes the output's bytes to become shell source before the command executes. A filename escaping scheme designed for another representation cannot be assumed to preserve this boundary.
+
+Inspect every consumer, including loops and logging statements. Use a structured list or an explicitly defined filename transport, and pass each filename as an argument. A quoted environment variable containing the whole list prevents source injection but does not magically split the list into the original files; representation and execution safety both need attention.
 
 ## Documentation example
 

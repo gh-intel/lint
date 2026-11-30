@@ -14,6 +14,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 - [tj-actions-changed-files-incident.yaml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/tj-actions-changed-files-incident.yaml)
 - [baseline_checks.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/baseline_checks.yml)
 
+## Understanding the scenario
+
+An advisory match requires a package identity and evidence about its selected version. A tag string alone does not establish that the installed code lies in an affected range, especially when the incident involved moved tags. An offline run without those facts can report a mutable reference while leaving the advisory rule unevaluated.
+
+For a follow-up investigation, preserve the workflow revision, resolve the action reference with the intended fact source, and inspect the advisory conditions. Keep that enriched run separate from the recorded offline baseline. A resolved current tag also cannot prove what a historical run fetched during a supply-chain incident.
+
 ## Current behavior and interpretation
 
 The default offline run **skips `known-vulnerable-actions`** because no advisory and version facts are supplied. This is not a result saying that the actions have no known vulnerabilities. To evaluate affected versions, use recorded facts or run the named rule with `--online`, and retain the exact ref and advisory data used.

@@ -14,6 +14,12 @@ The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-secur
 - [hosted-file-monitor-without-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/hosted-file-monitor-without-hr.yml)
 - [self-hosted-file-monitor-with-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/self-hosted-file-monitor-with-hr.yml)
 
+## Understanding the scenario
+
+A build output can be altered after source checkout, for example by a tool or dependency running during the build. Reviewing workflow YAML identifies the operations allowed to run; it does not reveal every file write made by their implementation.
+
+Investigate which process changed which file and when, and whether the final artifact corresponds to the reviewed inputs. A reproducibility check, dependency review and runtime file observation provide different pieces of that evidence. SHA-pinning a setup action stabilizes one dependency choice but does not establish the provenance of every file produced later.
+
 ## Current behavior and interpretation
 
 These demonstrations concern code in a build tool or dependency modifying files during a run. The recorded sisakulint scan parses workflows and action definitions; it does not execute an npm lifecycle script or compare a runner’s filesystem before and after the build.

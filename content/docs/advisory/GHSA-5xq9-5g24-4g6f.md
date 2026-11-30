@@ -1,9 +1,9 @@
 ---
-title: "GHSA-5xq9-5g24-4g6f"
+title: "SonarQube Scan: Windows argument bypass"
 weight: 6
 ---
 
-# GHSA-5xq9-5g24-4g6f
+# GHSA-5xq9-5g24-4g6f: SonarQube Scan: Windows argument bypass
 
 ## Advisory
 
@@ -20,6 +20,12 @@ The [GitHub Advisory Database record](https://github.com/advisories/GHSA-5xq9-5g
 | Package | Affected versions | First patched version in this range |
 |---|---|---|
 | `SonarSource/sonarqube-scan-action` | `>= 4.0.0, < 6.0.0` | `6.0.0` |
+
+## How the vulnerability works
+
+Argument handling must be correct for the interpreter that actually launches the scanner. An escaping strategy suitable for a Unix shell does not establish safety for a Windows command path. This advisory concerns a bypass of an earlier remediation, which is why testing only the original payload or platform is insufficient.
+
+Determine whether external data can reach `args`, and include the runner platform in the assessment. Upgrade to a release that covers the Windows issue, then prefer a fixed set of scanner options over an arbitrary user-supplied command fragment. A version that fixed the earlier SonarQube advisory can still fall in this advisory's affected range.
 
 ## Documentation example
 

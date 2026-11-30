@@ -11,6 +11,81 @@ A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/outputclobbering.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
+<!-- sisakulint-rule-lesson:start -->
+
+## Understand the problem
+
+`GITHUB_OUTPUT` is a serialization boundary between steps. Its lines define named outputs. If attacker-controlled text can introduce another line, it can overwrite or create an output that a later step treats as a filename, command argument, release tag, or authorization signal.
+
+### Follow the example
+
+The `publish` step has an ID and its `body` output is consumed by the next step. An issue body containing a newline followed by another `body=` record can replace the value that consumer receives. The writing command can be correctly quoted and still emit multiple output records. The problem occurs when the runner interprets those records after the shell exits. The consumer prints the result as quoted data, so this example demonstrates output replacement without claiming that the print executes code. This differs from direct code injection: the first step writes data, and a later output consumer determines how dangerous the forged value becomes.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: publish
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: echo "body=$BODY" >> "$GITHUB_OUTPUT"
+      - env:
+          RESULT: ${{ steps.publish.outputs.body }}
+        run: printf '%s\n' "$RESULT"
+```
+
+### Change the relevant boundary
+
+Write the intended output with a format that the value cannot break. The comparison removes newlines for a deliberately single-line value. Rejecting invalid input can be preferable when silently changing it would cause a wrong release or deployment decision. For multiline output, use robust delimiter framing and keep the later consumer's own parsing rules in mind.
+
+```yaml
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: publish
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: echo "body=$(printf '%s' "${BODY}" | tr -d '\n')" >> "$GITHUB_OUTPUT"
+      - env:
+          RESULT: ${{ steps.publish.outputs.body }}
+        run: printf '%s\n' "$RESULT"
+```
+
+### Read the result in context
+
+Removing this record-injection path does not prove every downstream use of an output safe. The engine reports some unknown output producers as inconclusive instead of claiming complete cross-step taint tracking. Do not interpolate an output into executable script text merely because its producer uses the modern output file.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `output-clobbering.controlled` (1 confirmed) | `1` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/output-clobbering/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/output-clobbering/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/output-clobbering/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/output-clobbering/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule output-clobbering \
+  --facts controlled.facts.json \
+  controlled.yml
+```
+
+**Related checks:** [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}) · [set-output-injection]({{< ref "docs/rules/set-output-injection.md" >}}) · [code-injection]({{< ref "docs/rules/code-injection.md" >}}).
+
+<!-- sisakulint-rule-lesson:end -->
+
 ## Scope and selection
 
 | Property | Behavior |
