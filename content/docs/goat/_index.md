@@ -1,75 +1,84 @@
 ---
-title: 'github-actions-goat'
-date: 2026-03-14T00:00:00+09:00
-draft: false
+title: "GitHub Actions GOAT"
 weight: 100
 bookCollapseSection: true
 ---
 
-# github-actions-goat Verification Report
+# GitHub Actions GOAT: v0.4.2 Scan
 
-## Overview
+This is a reproducible static scan of a fixed snapshot of [StepSecurity’s GitHub Actions GOAT](https://github.com/step-security/github-actions-goat), an intentionally vulnerable demonstration repository. The workflow commands were not executed.
 
-[github-actions-goat](https://github.com/step-security/github-actions-goat) is a deliberately vulnerable GitHub Actions CI/CD environment provided by StepSecurity. It reproduces threat scenarios based on the CISA/NSA CI/CD Security Guidance and serves as an educational project for learning defense strategies.
+## Recorded scope
 
-This report documents the results of static analysis performed by sisakulint on all 24 workflow files in the repository, evaluating detection coverage for each vulnerability scenario.
+- **Source commit:** [`4da23c8602b4589bacdf7de77240113e02cdb884`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- **Scanner:** sisakulint v0.4.2, commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`
+- **Inputs:** 24 workflow files, all read successfully
+- **Mode:** default rules, offline, no supplied repository facts or acceptances
+- **Exit code:** 11 (`1 + 2 + 8`: confirmed, conditional and inconclusive results)
 
-## Detection Rate Summary
+## Report counts
 
-| Category | Detected | Missed | Rate |
-|---|---|---|---|
-| Statically detectable scenarios (12) | 10 | 2 | **83%** |
-| Runtime/operational scenarios (5) | 0 | 5 | 0% (out of scope by design) |
-| **All scenarios (17)** | **10** | **7** | **59%** |
-
-## Detection Statistics
-
-- **Total findings**: 295
-- **Files analyzed**: 24
-- **Rules triggered**: 10 distinct rules
-
-| Rule | Count | Description |
+| Result class | Records | Meaning |
 |---|---|---|
-| `missing-timeout-minutes` | 134 | Missing timeout configuration |
-| `commit-sha` | 72 | Actions not pinned to commit SHA |
-| `artipacked` | 25 | Credential persistence in .git/config |
-| `dependabot-github-actions` | 24 | Missing Dependabot configuration |
-| `permissions` | 20 | Missing or overly broad permissions |
-| `known-vulnerable-actions` | 8 | Actions with known CVEs/GHSAs |
-| `self-hosted-runner` | 7 | Self-hosted runner risks |
-| `dangerous-triggers-critical` | 1 | Dangerous privileged trigger |
-| `untrusted-checkout` | 1 | Untrusted checkout in privileged context |
+| Confirmed security findings | 72 | Supported patterns under the available facts |
+| Conditional security findings | 38 | Require unanswered facts |
+| Inconclusive locations | 3 | Scanner could not decide the output’s attacker control |
+| Quality findings | 24 | No security severity or exit-code bit |
 
-## Case Index
+These are report records, not counts of independently exploitable vulnerabilities. Some conditional records describe mutually exclusive public/private repository settings for the same location. The baseline intentionally supplies no `repo.public` fact even though the source repository is publicly accessible.
 
-| # | Case | Status | Details |
+| Kind | Certainty | Severity/category | Count |
 |---|---|---|---|
-| 1 | [Dangerous Triggers (pull_request_target)]({{< ref "case01-dangerous-triggers.md" >}}) | Detected | PRTargetWorkflow.yml |
-| 2 | [TOCTOU Vulnerability]({{< ref "case02-toctou.md" >}}) | Detected | toc-tou.yml |
-| 3 | [Supply Chain: Vulnerable Third-Party Actions]({{< ref "case03-vulnerable-actions.md" >}}) | Detected | tj-actions, changed-files |
-| 4 | [Supply Chain: Unpinned Actions]({{< ref "case04-unpinned-actions.md" >}}) | Detected | All 24 files |
-| 5 | [Overly Broad Permissions]({{< ref "case05-permissions.md" >}}) | Detected | 20 files |
-| 6 | [Credential Persistence (Artipacked)]({{< ref "case06-artipacked.md" >}}) | Detected | 22 files |
-| 7 | [Self-Hosted Runner Risks]({{< ref "case07-self-hosted-runners.md" >}}) | Detected | 7 files |
-| 8 | [Missing Timeout]({{< ref "case08-timeout.md" >}}) | Detected | All 24 files |
-| 9 | [Missing Dependabot]({{< ref "case09-dependabot.md" >}}) | Detected | All 24 files |
-| 10 | [Code Injection via Action Output]({{< ref "case10-code-injection-output.md" >}}) | Not Detected | changed-files workflows |
-| 11 | [Secret Exposure in Build Logs]({{< ref "case11-secret-in-log.md" >}}) | Not Detected | secret-in-build-log.yml |
-| 12 | [Network Exfiltration (Runtime)]({{< ref "case12-runtime-network.md" >}}) | Out of Scope | exfiltration-demo workflows |
-| 13 | [Build-Time File Tampering (Runtime)]({{< ref "case13-runtime-tampering.md" >}}) | Out of Scope | backdoor-demo workflows |
+| `code-injection.step-output-remote-action` | inconclusive | critical | 3 |
+| `commit-sha.unpinned` | confirmed | high | 72 |
+| `dangerous-triggers.token-write` | conditional | high | 1 |
+| `dependabot-github-actions.no-update-tool` | confirmed | quality | 24 |
+| `permissions.unwritten` | conditional | high | 21 |
+| `secret-in-log.private` | conditional | high | 1 |
+| `secret-in-log.public` | conditional | critical | 1 |
+| `self-hosted-runner.private` | conditional | high | 7 |
+| `self-hosted-runner.public` | conditional | high | 7 |
 
-## Complementary Relationship: sisakulint and harden-runner
+The previous unpinned March 2026 report’s 295-findings total and 83%/59% detection rates are not carried forward as v0.4.2 measurements. Runtime demonstrations, quality checks, known-version matches and supported vulnerability patterns do not form one interchangeable detection denominator.
 
-github-actions-goat is specifically designed to demonstrate StepSecurity's harden-runner, a runtime security tool. sisakulint is a static analysis tool, so runtime scenarios such as network filtering, file tampering detection, and DNS exfiltration prevention are out of scope by design.
+## Case index
 
-The two tools are **complementary** — defense in depth is best achieved by combining static analysis (sisakulint) with runtime protection (harden-runner).
+| Case | What v0.4.2 establishes in this scan |
+|---|---|
+| [Dangerous Triggers]({{< ref "case01-dangerous-triggers.md" >}}) | Conditional token/trigger exposure; no proof of untrusted checkout |
+| [Approval and Checkout Races]({{< ref "case02-toctou.md" >}}) | No checkout-race finding for the gh pr checkout demonstration |
+| [Known Vulnerable Actions]({{< ref "case03-vulnerable-actions.md" >}}) | Fact-dependent advisory rule skipped |
+| [Unpinned Action References]({{< ref "case04-unpinned-actions.md" >}}) | 72 confirmed action-reference findings |
+| [Token Permissions]({{< ref "case05-permissions.md" >}}) | 21 conditional permission findings |
+| [Credential Files in Artifacts]({{< ref "case06-artipacked.md" >}}) | No credential-artifact finding |
+| [Self-Hosted Runner Access]({{< ref "case07-self-hosted-runners.md" >}}) | 14 conditional records across seven files |
+| [Job Timeouts]({{< ref "case08-timeout.md" >}}) | Named quality rule skipped |
+| [Dependency Update Configuration]({{< ref "case09-dependabot.md" >}}) | 24 quality findings; Dependabot and Renovate considered |
+| [Action Output in Shell Source]({{< ref "case10-code-injection-output.md" >}}) | Three inconclusive remote-action-output locations |
+| [Derived Secrets in Logs]({{< ref "case11-secret-in-log.md" >}}) | Two conditional alternatives for one jq-derived secret location |
+| [Runtime Network Activity]({{< ref "case12-runtime-network.md" >}}) | No recorded request/exfiltration finding; runtime traffic unobserved |
+| [Build-Time File Tampering]({{< ref "case13-runtime-tampering.md" >}}) | Runtime filesystem behavior not evaluated |
 
-## Verification Workflows
+## Reproduce the scan
 
-All github-actions-goat workflow files used for verification are stored in `script/actions/goat-*.yml` and `script/actions/goat-*.yaml`.
+Use the recorded source commit and official v0.4.2 binary. The commands below check out source and run static analysis; they do not run the demonstration workflows.
 
-## Verification Environment
+```sh
+git clone https://github.com/step-security/github-actions-goat.git
+git -C github-actions-goat checkout --detach 4da23c8602b4589bacdf7de77240113e02cdb884
+sisakulint --root github-actions-goat --format json > goat-report.json
+```
 
-- **sisakulint version**: main branch latest (2026-03-14)
-- **github-actions-goat**: https://github.com/step-security/github-actions-goat (latest)
-- **Date**: 2026-03-14
+The nonzero exit code is expected for this fixture. From the documentation repository, verify both the 51 inline case examples and the GOAT checkout against the recorded manifest:
+
+```sh
+python3 scripts/check-case-examples.py \
+  --binary /path/to/sisakulint \
+  --goat-root /path/to/github-actions-goat
+```
+
+The script verifies the engine version and commit, the GOAT commit and input hashes, and normalized report contents. Online scans, supplied facts, named rules or another source revision can change the results. In particular, `known-vulnerable-actions` needs facts and `missing-timeout-minutes` must be selected explicitly.
+
+## Interpretation limits
+
+This scan does not observe network traffic, execute package lifecycle scripts, test runner isolation or prove that runtime controls are enforced. Conversely, it is too broad to claim that static analysis cannot detect any exfiltration: supported visible request patterns are covered by specific rules. Read each case’s scope and the [current rule catalog]({{< ref "docs/rules/_index.md" >}}), not a universal detected/not-detected label.

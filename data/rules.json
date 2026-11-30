@@ -1,0 +1,464 @@
+{
+  "version": "v0.4.2",
+  "source": "https://github.com/gh-intel/sisakulint/tree/v0.4.2",
+  "security": [
+    {
+      "id": "action-list",
+      "summary": "A uses names an action, a reusable workflow or a Docker image, or a job names the image of its container or of a service, that the repository's list of allowed uses (the fact repo.action-list) does not allow, so that code of someone the repository did not list as trusted can run in the job, or in a service container beside the job",
+      "path": "docs/rules/action-list/",
+      "severity": "high",
+      "defaultRun": "given-facts",
+      "fixes": []
+    },
+    {
+      "id": "ai-action-excessive-tools",
+      "summary": "A step of an action that runs an AI agent allows it tools that give an attacker whose text steers it more than the task needs: any code, writes with the token where the agent chooses, sending to a host it chooses; or a value an attacker writes is in an input the action splits into flags or reads as JSON, which adds tools or takes the sandbox off",
+      "path": "docs/rules/ai-action-excessive-tools/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "ai-action-execution-order",
+      "summary": "A step of an action that runs an AI agent an attacker's text reaches is followed in its job by a step that runs what the agent may leave on the runner, and holds more than the agent: an agent that edits the workspace leaves code a later step runs; one that runs any code without sudo leaves a process, an environment file or another action's source that a later step with more secrets runs",
+      "path": "docs/rules/ai-action-execution-order/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "ai-action-prompt-injection",
+      "summary": "A value an attacker writes reaches an AI agent as text: a ${{ }} in an input the action writes into the agent's prompt, or a ${{ }} in the env of the step, in the env of the job or in the env of the workflow, which the agent reads, on a run that gets past the action's check of the actor",
+      "path": "docs/rules/ai-action-prompt-injection/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "ai-action-unrestricted-trigger",
+      "summary": "A step of an action that runs an AI agent (claude-code-action, codex-action, claude-code's base-action, run-gemini-cli, ai-inference) lets an outsider who opens an issue, comments or reviews start the agent: an input opens the action's check of the actor, or the action has none",
+      "path": "docs/rules/ai-action-unrestricted-trigger/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "ai-action-unsafe-sandbox",
+      "summary": "A setting of an action that runs an AI agent takes a layer of its sandbox off: the limits on the commands it runs (claude's bypassPermissions, codex's danger-full-access), or the privileges of its process (codex's safety-strategy unsafe), so that nothing holds back an agent an attacker's text steers",
+      "path": "docs/rules/ai-action-unsafe-sandbox/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "argument-injection",
+      "summary": "An attacker's value is passed to a command so that a word the command gets starts with the attacker's value; the command reads a word that starts with - as an option, and some options make the command run a program or code that is written after the name of the option",
+      "path": "docs/rules/argument-injection/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "artifact-poisoning",
+      "summary": "A job that no one approves, and that has the repository's secrets or a token that may write, downloads the artifact of a run that a pull request from a fork drives, either into the workspace of the job or to a directory from which a step after the download runs the files of the artifact",
+      "path": "docs/rules/artifact-poisoning/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "runner-temp-path",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "artipacked",
+      "summary": "A step leaves a git credential in .git/config, or, for actions/checkout v6 and later, in a file of RUNNER_TEMP, and actions/upload-artifact after the step puts the file in an artifact, which anyone who can read the repository downloads",
+      "path": "docs/rules/artipacked/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "persist-credentials-false",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "bot-conditions",
+      "summary": "An if lets only Dependabot in by comparing the actor of the run with dependabot[bot], but the actor is whoever made the latest change: an attacker has Dependabot push to their own pull request, and the run of that push passes the if",
+      "path": "docs/rules/bot-conditions/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "author-context",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "cache-poisoning",
+      "summary": "A job that an attacker's event runs, which no one approves, has a cache-mode that saves to the cache of the default branch's scope: what the attacker saves there, through a flaw that runs their code or by the job's own steps, later runs of the repository restore and run",
+      "path": "docs/rules/cache-poisoning/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "cache-mode-no-write",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "code-injection",
+      "summary": "A value an attacker controls is written by ${{ }} into a run script or the script of actions/github-script, where it runs as code; or the script of a run of bash passes such a value, through a variable of env, to a command or a place that reads the value as code",
+      "path": "docs/rules/code-injection/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "env-var",
+          "safety": "review"
+        },
+        {
+          "id": "env-var-review",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "commit-sha",
+      "summary": "A uses of another repository names its ref by anything but a full commit SHA (a tag, a branch, a shortened SHA); a tag or a branch can be moved to other code by whoever controls that repository",
+      "path": "docs/rules/commit-sha/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "pin-sha",
+          "safety": "safe"
+        }
+      ]
+    },
+    {
+      "id": "credentials",
+      "summary": "The password of a registry is written in the workflow, where whoever reads the repository reads it, and its history keeps it, or is read from a configuration variable (vars.NAME), whose value GitHub keeps as plain text",
+      "path": "docs/rules/credentials/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "dangerous-triggers",
+      "summary": "A job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN that may write or the repository's secrets: a flaw that runs the attacker's code there gives them all of it",
+      "path": "docs/rules/dangerous-triggers/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "envpath-injection",
+      "summary": "A value an attacker controls is written to $GITHUB_PATH, whose lines are directories put before the PATH of the steps after it",
+      "path": "docs/rules/envpath-injection/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "envvar-injection",
+      "summary": "A value an attacker writes with line breaks is written to $GITHUB_ENV, where each line break starts another variable of the steps after it",
+      "path": "docs/rules/envvar-injection/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "env-var-review",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "impostor-commit",
+      "summary": "A step's uses is pinned to a full SHA that no branch and no tag of the repository it names has, such as a commit only in a fork",
+      "path": "docs/rules/impostor-commit/",
+      "severity": "high",
+      "defaultRun": "facts",
+      "fixes": []
+    },
+    {
+      "id": "known-vulnerable-actions",
+      "summary": "A uses of another repository runs a version that an advisory of the GitHub Advisory Database says is vulnerable",
+      "path": "docs/rules/known-vulnerable-actions/",
+      "severity": "critical",
+      "defaultRun": "facts",
+      "fixes": [
+        {
+          "id": "upgrade-version",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "output-clobbering",
+      "summary": "A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step",
+      "path": "docs/rules/output-clobbering/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "env-var-review",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "summary": "A job's GITHUB_TOKEN may write more than the job needs, write-all or the repository's default when no permissions are written; every action, reusable workflow and package the job runs holds it, and one whose maintainer turns or is taken over writes to the repository with it",
+      "path": "docs/rules/permissions/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "request-forgery",
+      "summary": "An attacker's value decides the host to which a command or an action sends a request. When the request carries a secret or the job's token, the attacker's server receives the secret or the token. When the job runs on a self-hosted runner, the request reaches services of the runner's network, with or without a credential",
+      "path": "docs/rules/request-forgery/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "secret-exfiltration",
+      "summary": "A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold",
+      "path": "docs/rules/secret-exfiltration/",
+      "severity": "medium",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "secret-exposure",
+      "summary": "A ${{ }} reads the secrets without naming a secret, and GitHub then sends the job every secret of the repository, including the secrets that no expression of the job names, and also every secret of the environment of the job when the job references an environment (the key environment of the job)",
+      "path": "docs/rules/secret-exposure/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "secret-in-log",
+      "summary": "A value the shell made from a secret is printed to the log of the run; the runner registers the secret, each line of the secret and encoded forms of the secret such as the base64 of the secret, and masks only those strings",
+      "path": "docs/rules/secret-in-log/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "secrets-in-artifacts",
+      "summary": "A step leaves a credential in a file of the workspace, and actions/upload-artifact after it puts the file in an artifact, which anyone who can read the repository downloads",
+      "path": "docs/rules/secrets-in-artifacts/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "secrets-inherit",
+      "summary": "A job lets the reusable workflow that it calls reference every secret that the job has, of the organization and the repository, not only the secrets that the workflow needs",
+      "path": "docs/rules/secrets-inherit/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "self-hosted-runner",
+      "summary": "A repository has a self-hosted runner, which the code of a pull request from a fork reaches, of anyone in a public repository, of whoever may read it in a private or internal one that runs the workflows of such pull requests, and whose state persists for the jobs after it",
+      "path": "docs/rules/self-hosted-runner/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "set-output-injection",
+      "summary": "A step that has an id prints a value an attacker controls to the log of the step, and the runner reads a set-output command in the printed value as a command that sets an output of the step; the runner sets the outputs of a step only when the step has an id",
+      "path": "docs/rules/set-output-injection/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "unmasked-secret-exposure",
+      "summary": "A value taken out of a secret by fromJSON is written where the runner prints it, and the runner masks only whole secrets",
+      "path": "docs/rules/unmasked-secret-exposure/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "unpinned-images",
+      "summary": "An image to run (a job's container or service, a step's docker://, an action's runs.image) is named by a tag or by nothing, which whoever can push to the image's repository moves to another image",
+      "path": "docs/rules/unpinned-images/",
+      "severity": "high",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "unsecure-commands",
+      "summary": "A value an attacker controls is printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true, and the runner reads a set-env or add-path command in the log",
+      "path": "docs/rules/unsecure-commands/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "unsound-contains",
+      "summary": "An if compares a reference with a string by contains, startsWith or endsWith, which is true for a part of a value: with the string first, a value the attacker chooses, such as the attacker's login, passes when the value is only a part of a name in the string; with the reference first, a value of the attacker's that has the string as a part passes",
+      "path": "docs/rules/unsound-contains/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "contains-array",
+          "safety": "review"
+        },
+        {
+          "id": "equality",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "untrusted-checkout",
+      "summary": "A privileged job that no one approves checks out the code of a pull request, which a step after it may run with the job's secrets and token",
+      "path": "docs/rules/untrusted-checkout/",
+      "severity": "critical",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "base-checkout",
+          "safety": "review"
+        }
+      ]
+    },
+    {
+      "id": "untrusted-checkout-toctou",
+      "summary": "A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved",
+      "path": "docs/rules/untrusted-checkout-toctou/",
+      "severity": "medium",
+      "defaultRun": "always",
+      "fixes": [
+        {
+          "id": "pin-head-sha",
+          "safety": "safe"
+        },
+        {
+          "id": "pin-head-sha-review",
+          "safety": "review"
+        }
+      ]
+    }
+  ],
+  "quality": [
+    {
+      "id": "allowed-actions",
+      "summary": "A uses names an action, a reusable workflow or a Docker image that the setting of allowed actions of GitHub (the fact repo.allowed-actions) does not allow, or names an action by a tag or a branch where the setting requires a full commit SHA: GitHub does not start the run of a workflow that has a uses that the setting does not allow, and fails the job when a step of a composite action that the job runs has a uses that the setting does not allow, or when any step of the job names an action by a tag or a branch where the setting requires a full commit SHA",
+      "path": "docs/rules/allowed-actions/",
+      "severity": null,
+      "defaultRun": "given-facts",
+      "fixes": []
+    },
+    {
+      "id": "archived-uses",
+      "summary": "A uses names an action or a reusable workflow of a repository that is archived",
+      "path": "docs/rules/archived-uses/",
+      "severity": null,
+      "defaultRun": "facts",
+      "fixes": []
+    },
+    {
+      "id": "cache-bloat",
+      "summary": "A step saves under a new key the content of a cache that restore-keys restored from another key, so the content of the older caches stays in each new cache",
+      "path": "docs/rules/cache-bloat/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "cond",
+      "summary": "An if has text outside its ${{ }} (white space counts as text in an action.yml, not in a workflow), or more than one ${{ }}, and GitHub reads such an if as a string, which is true whatever the expressions in the if give",
+      "path": "docs/rules/cond/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "dependabot-github-actions",
+      "summary": "No update tool keeps the uses of a workflow or an action metadata file current: no entry of Dependabot version updates reads the file, and Renovate does not update the uses (the rule keeps the name of the rule of sisakulint, and reads the configuration of Renovate too)",
+      "path": "docs/rules/dependabot-github-actions/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "dependency-review-settings",
+      "summary": "A step of actions/dependency-review-action turns off a check of the action, or asks for a pull request comment that the GITHUB_TOKEN of the job cannot write",
+      "path": "docs/rules/dependency-review-settings/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "deprecated-commands",
+      "summary": "The run script of a step prints to the log of the step, as ::name at the head of a line or ##[name anywhere in a line (such as ##[set-output name=x;]v), a workflow command that GitHub deprecated (set-output, save-state) or disabled (set-env, add-path)",
+      "path": "docs/rules/deprecated-commands/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "deprecated-node-runtime",
+      "summary": "An action.yml of the repository, or an action of another repository that a step uses, declares an older Node.js version than node24; an env sets a setting of the Node.js version of actions; or actions/setup-node sets up a Node.js version whose support ended",
+      "path": "docs/rules/deprecated-node-runtime/",
+      "severity": null,
+      "defaultRun": "facts",
+      "fixes": []
+    },
+    {
+      "id": "env-var",
+      "summary": "A key of env has = in it, or names a variable that the runner writes in each step after the env of the step is set, with a value other than the value that the runner writes, so no step gets the variable with the name and the value as written",
+      "path": "docs/rules/env-var/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "expression",
+      "summary": "A ${{ }} that GitHub accepts in the file does not work when the workflow runs: the value of the ${{ }} has a type that the key of the ${{ }} does not take, a call of format(), case() or fromJSON() in the ${{ }} fails, the value of a ${{ }} in a text is an object or an array (the text of an if is the rule cond's, not this rule's), or the ${{ }} reads a configuration variable by a name that no level of GitHub can define",
+      "path": "docs/rules/expression/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "missing-timeout-minutes",
+      "summary": "A job on a runner writes no timeout-minutes, so a job that stops making progress runs for 360 minutes before GitHub cancels the job",
+      "path": "docs/rules/missing-timeout-minutes/",
+      "severity": null,
+      "defaultRun": "named",
+      "fixes": []
+    },
+    {
+      "id": "unset-configuration-variable",
+      "summary": "A ${{ }} of a workflow reads a configuration variable (vars.<name>) as a value, or gives the configuration variable to fromJSON(), and no level (repository, organization, environment) defines the name: GitHub gives the empty string for the name and reports no error, so a misspelled name shows only in what the workflow run does",
+      "path": "docs/rules/unset-configuration-variable/",
+      "severity": null,
+      "defaultRun": "given-facts",
+      "fixes": []
+    },
+    {
+      "id": "uses-path",
+      "summary": "A step's uses writes its owner, repository or path with parts that GitHub drops or resolves (empty parts such as // or a / before @, a part that is . or .., or, in a uses of another repository, a backslash, which GitHub reads as /), or with .. that goes above the root of the repository or of the workspace, so that the uses as written does not name the action that runs",
+      "path": "docs/rules/uses-path/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    }
+  ]
+}

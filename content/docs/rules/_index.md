@@ -1,180 +1,103 @@
 ---
-title: "Rules"
-weight: 1
-bookCollapseSection: true
+title: "Rules (v0.4.2)"
+weight: 2
 ---
 
-# sisakulint Rules
+# Rules in sisakulint v0.4.2
 
-sisakulint provides comprehensive security rules for GitHub Actions workflows. Rules are categorized by severity and the security risks they address.
+The public v0.4.2 registry contains **35 security rules and 13 quality rules**. The pages below follow the registry emitted by the released binary; rule IDs, finding kinds, default selection, fixes, examples, and limitations are version-specific. [Release source](https://github.com/gh-intel/sisakulint/tree/v0.4.2/) · [Migration from older releases](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md).
 
-## Severity Summary
+## Reading results
 
-sisakulint categorizes security rules by severity based on CVSS scores, attack impact, and exploitability.
+A security finding carries both a **severity** and a **certainty**. Severity comes from its finding kind; the maximum severity shown in the catalog is the rule’s worst case. `confirmed` means its condition holds under the analysis inputs and supplied facts. `conditional` means it depends on an unanswered fact. `inconclusive` means the rule examined a place but could not decide it. A confirmed finding is not a claim that an exploit was executed.
 
-| Severity | Count | CVSS Range | Description |
-|----------|-------|------------|-------------|
-| **Critical** | 14 | 9.0-10.0 | Immediate risk, can lead to RCE or full compromise |
-| **High** | 19 | 7.0-8.9 | Significant risk, enables serious attacks |
-| **Medium** | 14 | 4.0-6.9 | Moderate risk, requires specific conditions |
-| **Low** | 6 | 0.1-3.9 | Best practices, minimal direct security impact |
+Quality findings concern reliability or maintainability. They have no security severity, CVSS, or threat declaration, appear in `quality_findings`, and set no exit-code bit. Invalid workflow structure is handled separately as a model diagnostic; the old `syntax`, `needs`, `id`, and `workflow-call` names are not selectable rules.
 
-## Security Rules Overview
+The default attacker model and each rule’s threat declaration determine the attack being assessed. `--add-attacker` can add supported credentials individually. Neither a clean result nor a released fixture implies coverage of every attacker, input, runtime value, or dependency. A form marked `no-added-gain` means this rule’s flaw adds no gain for the stated attacker; the workflow may still be dangerous, and another rule may report it. Each rule page includes its declared undetected, inconclusive, and false-positive forms. [Public model and CLI description](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md).
 
-### Code Injection / Poisoned Pipeline Execution (CICD-SEC-04)
+## Selecting rules
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [code-injection-critical]({{< ref "codeinjectioncritical.md" >}}) | Critical | Detects untrusted input in privileged workflow triggers |
-| [code-injection-medium]({{< ref "codeinjectionmedium.md" >}}) | Medium | Detects untrusted input in normal workflow triggers |
-| [envvar-injection-critical]({{< ref "envvarinjection.md" >}}) | Critical | Detects untrusted input written to $GITHUB_ENV in privileged triggers |
-| [envvar-injection-medium]({{< ref "envvarinjection.md" >}}) | Medium | Detects untrusted input written to $GITHUB_ENV in normal triggers |
-| [envpath-injection-critical]({{< ref "envpathinjectioncritical.md" >}}) | Critical | Detects untrusted input written to $GITHUB_PATH in privileged triggers |
-| [envpath-injection-medium]({{< ref "envpathinjectionmedium.md" >}}) | Medium | Detects untrusted input written to $GITHUB_PATH in normal triggers |
-| [output-clobbering-critical]({{< ref "outputclobbering.md" >}}) | Critical | Detects untrusted input written to $GITHUB_OUTPUT in privileged triggers |
-| [output-clobbering-medium]({{< ref "outputclobbering.md" >}}) | Medium | Detects untrusted input written to $GITHUB_OUTPUT in normal triggers |
-| [argument-injection-critical]({{< ref "argumentinjection.md" >}}) | Critical | Detects command-line argument injection in privileged triggers |
-| [argument-injection-medium]({{< ref "argumentinjection.md" >}}) | Medium | Detects command-line argument injection in normal triggers |
-| [request-forgery-critical]({{< ref "requestforgery.md" >}}) | Critical | Detects SSRF vulnerabilities in privileged triggers |
-| [request-forgery-medium]({{< ref "requestforgery.md" >}}) | Medium | Detects SSRF vulnerabilities in normal triggers |
-| [untrusted-checkout]({{< ref "untrustedcheckout.md" >}}) | Critical | Detects checkout of untrusted PR code in privileged contexts |
-| [untrusted-checkout-toctou-critical]({{< ref "untrustedcheckouttoctoucritical.md" >}}) | Critical | Detects TOCTOU vulnerabilities with labeled event type and mutable refs |
-| [untrusted-checkout-toctou-high]({{< ref "untrustedcheckouttoctouhigh.md" >}}) | High | Detects TOCTOU vulnerabilities with deployment environment and mutable refs |
-| [reusable-workflow-taint]({{< ref "reusableworkflowtaint.md" >}}) | Critical | Detects untrusted input passed to reusable workflows |
-| [unsound-contains]({{< ref "unsoundcontains.md" >}}) | Medium | Detects bypassable contains() function usage |
+```bash
+sisakulint --registry
+sisakulint --explain code-injection
+sisakulint --root . --rule code-injection,commit-sha --format json
+```
 
-### Insufficient Flow Control (CICD-SEC-01)
+`--rule` runs only the exact rule IDs named. `--skip-rule` excludes exact IDs. A finding kind such as `code-injection.controlled` is not a valid rule-selection ID. The default-selection labels below mean:
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [dangerous-triggers-critical]({{< ref "dangeroustriggersrulecritical.md" >}}) | Critical | Detects privileged triggers without any security mitigations |
-| [dangerous-triggers-medium]({{< ref "dangeroustriggersrulemedium.md" >}}) | Medium | Detects privileged triggers with partial security mitigations |
-| [improper-access-control]({{< ref "improperaccesscontrol.md" >}}) | High | Detects label-based approval bypass vulnerabilities |
-| [bot-conditions]({{< ref "botconditions.md" >}}) | High | Detects spoofable bot detection conditions |
+| Selection | When the rule runs without an explicit `--rule` |
+|---|---|
+| `always` | Unless excluded with `--skip-rule` |
+| `facts` | With `--online`, or an applicable found/absent answer supplied through `--facts` or `--fact` |
+| `given-facts` | With an applicable found/absent answer supplied through `--facts` or `--fact`; `--online` alone does not select it |
+| `named` | It does not run until explicitly selected |
 
-### Artifact and Cache Poisoning (CICD-SEC-09)
+An explicitly selected rule runs even when its required facts are unavailable; its declared uncertainty behavior still applies. [Selection contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/defaultrun.go).
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [artifact-poisoning-critical]({{< ref "artifactpoisoningcritical.md" >}}) | Critical | Detects artifact poisoning in privileged workflows |
-| [artifact-poisoning-medium]({{< ref "artifactpoisoningmedium.md" >}}) | Medium | Detects artifact poisoning in normal workflows |
-| [cache-poisoning]({{< ref "cachepoisoningrule.md" >}}) | High | Detects cache poisoning vulnerabilities |
-| [cache-poisoning-poisonable-step]({{< ref "cachepoisoningpoisonablesteprule.md" >}}) | High | Detects poisonable steps after unsafe checkout |
-| [cache-bloat]({{< ref "cachebloatrule.md" >}}) | Low | Detects cache bloat issues with cache/restore and cache/save |
-| [artipacked]({{< ref "artipacked.md" >}}) | Critical | Detects credential leakage via persisted checkout credentials |
-| [secrets-in-artifacts]({{< ref "secretsinartifacts.md" >}}) | High | Detects secrets exposure in uploaded artifacts |
+## Security rules
 
-### Identity and Access Management (CICD-SEC-02)
+| Rule | Maximum severity | Default selection | Automatic fix |
+|---|---|---|---|
+| [`action-list`]({{< ref "docs/rules/action-list.md" >}}) | `high` | `given-facts` | None |
+| [`ai-action-excessive-tools`]({{< ref "docs/rules/ai-action-excessive-tools.md" >}}) | `critical` | `always` | None |
+| [`ai-action-execution-order`]({{< ref "docs/rules/ai-action-execution-order.md" >}}) | `high` | `always` | None |
+| [`ai-action-prompt-injection`]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}) | `high` | `always` | None |
+| [`ai-action-unrestricted-trigger`]({{< ref "docs/rules/ai-action-unrestricted-trigger.md" >}}) | `high` | `always` | None |
+| [`ai-action-unsafe-sandbox`]({{< ref "docs/rules/ai-action-unsafe-sandbox.md" >}}) | `high` | `always` | None |
+| [`argument-injection`]({{< ref "docs/rules/argument-injection.md" >}}) | `critical` | `always` | None |
+| [`artifact-poisoning`]({{< ref "docs/rules/artifact-poisoning.md" >}}) | `critical` | `always` | review |
+| [`artipacked`]({{< ref "docs/rules/artipacked.md" >}}) | `critical` | `always` | review |
+| [`bot-conditions`]({{< ref "docs/rules/bot-conditions.md" >}}) | `critical` | `always` | review |
+| [`cache-poisoning`]({{< ref "docs/rules/cache-poisoning.md" >}}) | `high` | `always` | review |
+| [`code-injection`]({{< ref "docs/rules/code-injection.md" >}}) | `critical` | `always` | review |
+| [`commit-sha`]({{< ref "docs/rules/commit-sha.md" >}}) | `high` | `always` | safe |
+| [`credentials`]({{< ref "docs/rules/credentials.md" >}}) | `critical` | `always` | None |
+| [`dangerous-triggers`]({{< ref "docs/rules/dangerous-triggers.md" >}}) | `high` | `always` | None |
+| [`envpath-injection`]({{< ref "docs/rules/envpath-injection.md" >}}) | `high` | `always` | None |
+| [`envvar-injection`]({{< ref "docs/rules/envvar-injection.md" >}}) | `critical` | `always` | review |
+| [`impostor-commit`]({{< ref "docs/rules/impostor-commit.md" >}}) | `high` | `facts` | None |
+| [`known-vulnerable-actions`]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) | `critical` | `facts` | review |
+| [`output-clobbering`]({{< ref "docs/rules/output-clobbering.md" >}}) | `critical` | `always` | review |
+| [`permissions`]({{< ref "docs/rules/permissions.md" >}}) | `high` | `always` | None |
+| [`request-forgery`]({{< ref "docs/rules/request-forgery.md" >}}) | `critical` | `always` | None |
+| [`secret-exfiltration`]({{< ref "docs/rules/secret-exfiltration.md" >}}) | `medium` | `always` | None |
+| [`secret-exposure`]({{< ref "docs/rules/secret-exposure.md" >}}) | `high` | `always` | None |
+| [`secret-in-log`]({{< ref "docs/rules/secret-in-log.md" >}}) | `critical` | `always` | None |
+| [`secrets-in-artifacts`]({{< ref "docs/rules/secrets-in-artifacts.md" >}}) | `critical` | `always` | None |
+| [`secrets-inherit`]({{< ref "docs/rules/secrets-inherit.md" >}}) | `high` | `always` | None |
+| [`self-hosted-runner`]({{< ref "docs/rules/self-hosted-runner.md" >}}) | `high` | `always` | None |
+| [`set-output-injection`]({{< ref "docs/rules/set-output-injection.md" >}}) | `critical` | `always` | None |
+| [`unmasked-secret-exposure`]({{< ref "docs/rules/unmasked-secret-exposure.md" >}}) | `critical` | `always` | None |
+| [`unpinned-images`]({{< ref "docs/rules/unpinned-images.md" >}}) | `high` | `always` | None |
+| [`unsecure-commands`]({{< ref "docs/rules/unsecure-commands.md" >}}) | `critical` | `always` | None |
+| [`unsound-contains`]({{< ref "docs/rules/unsound-contains.md" >}}) | `critical` | `always` | review |
+| [`untrusted-checkout`]({{< ref "docs/rules/untrusted-checkout.md" >}}) | `critical` | `always` | review |
+| [`untrusted-checkout-toctou`]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}) | `medium` | `always` | review; safe |
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [permissions]({{< ref "permissions.md" >}}) | High | Validates GITHUB_TOKEN permission scopes |
-| [secret-exposure]({{< ref "secretexposure.md" >}}) | High | Detects excessive secrets exposure patterns |
-| [unmasked-secret-exposure]({{< ref "unmaskedsecretexposure.md" >}}) | High | Detects unmasked secret exposure from fromJson() |
-| [secrets-inherit]({{< ref "secretsinherit.md" >}}) | High | Detects excessive secret inheritance in reusable workflow calls |
-| [secret-exfiltration]({{< ref "secretexfiltration.md" >}}) | Critical | Detects secret exfiltration to external services |
+## Quality rules
 
-### Credential Hygiene (CICD-SEC-06)
+| Rule | Default selection | Automatic fix |
+|---|---|---|
+| [`allowed-actions`]({{< ref "docs/rules/allowed-actions.md" >}}) | `given-facts` | None |
+| [`archived-uses`]({{< ref "docs/rules/archived-uses.md" >}}) | `facts` | None |
+| [`cache-bloat`]({{< ref "docs/rules/cache-bloat.md" >}}) | `always` | None |
+| [`cond`]({{< ref "docs/rules/cond.md" >}}) | `always` | None |
+| [`dependabot-github-actions`]({{< ref "docs/rules/dependabot-github-actions.md" >}}) | `always` | None |
+| [`dependency-review-settings`]({{< ref "docs/rules/dependency-review-settings.md" >}}) | `always` | None |
+| [`deprecated-commands`]({{< ref "docs/rules/deprecated-commands.md" >}}) | `always` | None |
+| [`deprecated-node-runtime`]({{< ref "docs/rules/deprecated-node-runtime.md" >}}) | `facts` | None |
+| [`env-var`]({{< ref "docs/rules/env-var.md" >}}) | `always` | None |
+| [`expression`]({{< ref "docs/rules/expression.md" >}}) | `always` | None |
+| [`missing-timeout-minutes`]({{< ref "docs/rules/missing-timeout-minutes.md" >}}) | `named` | None |
+| [`unset-configuration-variable`]({{< ref "docs/rules/unset-configuration-variable.md" >}}) | `given-facts` | None |
+| [`uses-path`]({{< ref "docs/rules/uses-path.md" >}}) | `always` | None |
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [credentials]({{< ref "credentialrules.md" >}}) | High | Detects hardcoded credentials using Rego |
+## Fixes
 
-### Third Party Services (CICD-SEC-08)
+The release declares **15 fix kinds across 12 security rules**. A fix kind does not promise a fix for every finding. Only the `pin-sha` fix of `commit-sha` and the `pin-head-sha` fix of `untrusted-checkout-toctou` are classified `safe`; the other 13 fix kinds require review. Quality rules declare no automatic fixes in this release.
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [action-list]({{< ref "actionlist.md" >}}) | Low | Enforces action allowlist/blocklist policies |
-| [commit-sha]({{< ref "commitsharule.md" >}}) | High | Validates commit SHA pinning in actions |
-| [known-vulnerable-actions]({{< ref "knownvulnerableactions.md" >}}) | Varies | Detects actions with known security vulnerabilities |
-| [archived-uses]({{< ref "archiveduses.md" >}}) | Medium | Detects usage of archived actions |
-| [impostor-commit]({{< ref "impostorcommit.md" >}}) | Critical | Detects impostor commits from fork network |
-| [ref-confusion]({{< ref "refconfusion.md" >}}) | High | Detects ref confusion attacks |
-| [unpinned-images]({{< ref "unpinnedimages.md" >}}) | Medium | Detects container images not pinned by SHA256 |
+`--fix` selects safe fixes. `--fix=review` also includes review fixes, with their side effects stated in the report. `--dry-run` emits a diff. Unknown facts, unsupported edit forms, and findings in another repository can prevent a fix. The engine rechecks selected rules; this is not proof of every runtime property. [Fix contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/registry.go) · [Fix application](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/apply.go).
 
-### Workflow Validation
+## Older documentation URLs
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [id]({{< ref "idrule.md" >}}) | Low | Validates job and step IDs |
-| [job-needs]({{< ref "jobneeds.md" >}}) | Low | Validates job dependencies |
-| [workflow-call]({{< ref "workflowcall.md" >}}) | Medium | Validates reusable workflow calls |
-| [timeout-minutes]({{< ref "timeoutminutesrule.md" >}}) | Low | Ensures timeout-minutes is set |
-
-### Expression and Syntax Validation
-
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [expression]({{< ref "expressionrule.md" >}}) | Medium | Validates GitHub Actions expression syntax |
-| [conditional]({{< ref "conditionalrule.md" >}}) | Medium | Validates conditional expressions |
-| [environment-variable]({{< ref "environmentvariablerule.md" >}}) | Low | Validates environment variable names |
-| [deprecated-commands]({{< ref "deprecatedcommandsrule.md" >}}) | High | Detects deprecated workflow commands |
-
-### Runner Security
-
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [self-hosted-runners]({{< ref "selfhostedrunners.md" >}}) | High | Detects self-hosted runner usage in public repos |
-
-### AI Agent Security
-
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [ai-action-unrestricted-trigger]({{< ref "aiactionunrestrictedtrigger.md" >}}) | High | Detects AI actions allowing any user to trigger execution via `allowed_non_write_users: "*"` |
-| [ai-action-excessive-tools]({{< ref "aiactionexcessivetools.md" >}}) | High | Detects dangerous tool grants (Bash/Write/Edit) to AI agents in untrusted trigger contexts |
-| [ai-action-prompt-injection]({{< ref "aiactionpromptinjection.md" >}}) | High | Detects untrusted input interpolated into AI agent prompt parameters (Clinejection) |
-
-### Obfuscation Detection
-
-| Rule | Severity | Description |
-|------|----------|-------------|
-| [obfuscation]({{< ref "obfuscation.md" >}}) | High | Detects obfuscated workflow patterns |
-
-## Auto-Fix Support
-
-The following rules support automatic fixing with `sisakulint -fix on`:
-
-- **timeout-minutes** - Adds default timeout-minutes: 5
-- **commit-sha** - Converts action tags to commit SHAs
-- **credentials** - Removes hardcoded passwords
-- **code-injection-critical/medium** - Moves untrusted expressions to environment variables
-- **envvar-injection-critical/medium** - Sanitizes untrusted input before writing to $GITHUB_ENV
-- **envpath-injection-critical/medium** - Validates paths with `realpath` before writing to $GITHUB_PATH
-- **output-clobbering-critical/medium** - Transforms vulnerable patterns to heredoc syntax
-- **argument-injection-critical/medium** - Adds end-of-options marker and environment variables
-- **request-forgery-critical/medium** - Moves untrusted expressions to environment variables
-- **untrusted-checkout** - Adds explicit ref to checkout in privileged contexts
-- **untrusted-checkout-toctou-critical/high** - Fixes TOCTOU vulnerabilities
-- **reusable-workflow-taint** - Converts unsafe patterns to use environment variables
-- **artifact-poisoning-critical/medium** - Adds validation steps for artifact downloads
-- **improper-access-control** - Replaces mutable refs with immutable SHAs and changes event types
-- **conditional** - Removes unnecessary `${{ }}` wrappers
-- **secret-exposure** - Converts bracket notation to dot notation
-- **unmasked-secret-exposure** - Adds `::add-mask::` command for derived secrets
-- **secrets-inherit** - Replaces `secrets: inherit` with explicit secret mappings
-- **bot-conditions** - Replaces spoofable bot conditions with safe alternatives
-- **artipacked** - Adds `persist-credentials: false` to checkout steps
-- **secrets-in-artifacts** - Adds `include-hidden-files: false` for upload-artifact v3
-- **unsound-contains** - Converts string literal to fromJSON() array format
-- **impostor-commit** - Pins action to commit SHA
-- **ref-confusion** - Pins action to commit SHA when ref confusion is detected
-- **obfuscation** - Normalizes obfuscated paths and shell commands
-- **known-vulnerable-actions** - Updates vulnerable actions to patched versions
-- **cache-poisoning** - Removes unsafe ref from checkout step
-- **cache-bloat** - Adds appropriate `if` conditions for cache/restore and cache/save
-- **dangerous-triggers-critical/medium** - Adds `permissions: {}` to workflows
-
-## OWASP CI/CD Top 10 Mapping
-
-| OWASP Risk | Description | sisakulint Rules |
-|------------|-------------|------------------|
-| CICD-SEC-01 | Insufficient Flow Control Mechanisms | improper-access-control, bot-conditions, unsound-contains, dangerous-triggers-* |
-| CICD-SEC-02 | Inadequate Identity and Access Management | permissions, secret-exposure, unmasked-secret-exposure, secrets-inherit, ai-action-unrestricted-trigger |
-| CICD-SEC-03 | Dependency Chain Abuse | known-vulnerable-actions, archived-uses, impostor-commit, ref-confusion, reusable-workflow-taint |
-| CICD-SEC-04 | Poisoned Pipeline Execution (PPE) | code-injection-*, envvar-injection-*, envpath-injection-*, output-clobbering-*, argument-injection-*, untrusted-checkout-* |
-| CICD-SEC-05 | Insufficient PBAC (Pipeline-Based Access Controls) | self-hosted-runners |
-| CICD-SEC-06 | Insufficient Credential Hygiene | credentials, artipacked, secrets-in-artifacts, secret-exfiltration, ai-action-excessive-tools, ai-action-prompt-injection |
-| CICD-SEC-07 | Insecure System Configuration | timeout-minutes, deprecated-commands, cache-bloat |
-| CICD-SEC-08 | Ungoverned Usage of 3rd Party Services | action-list, commit-sha, unpinned-images |
-| CICD-SEC-09 | Improper Artifact Integrity Validation | artifact-poisoning-*, cache-poisoning-* |
-| CICD-SEC-10 | Insufficient Logging and Visibility | obfuscation, request-forgery-* |
+Previous page URLs remain available as migration pages. Severity-suffixed rule names, `reusable-workflow-taint`, `improper-access-control`, and other renamed checks must be translated to current IDs. `dependabot-ecosystem` has no current rule. See the [complete published mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).

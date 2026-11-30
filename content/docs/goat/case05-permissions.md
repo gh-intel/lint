@@ -1,39 +1,33 @@
-+++
-title = 'Case 05: Overly Broad Permissions'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 5
-+++
+---
+title: "Case 05: Token Permissions"
+weight: 5
+---
 
-# Case 05: Overly Broad Permissions
+# Case 05: Token Permissions
 
-## Target Files
+## Checked inputs
 
-20 files (missing explicit `permissions` block)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+Scope: all 24 workflow inputs in that fixed repository snapshot.
 
-When the `permissions` block is omitted, the repository's default permissions apply. In many repositories, the default is read-write, granting workflows more access than necessary. If an attacker compromises the workflow, they gain write access to repository contents and access to secrets.
+## Current behavior and interpretation
 
-## Detection Example
+The run reports **21 conditional `permissions` findings**. When no applicable permissions are written, the result depends on `repo.default-token-write`; absence of a YAML block does not prove the actual repository default is writable.
 
-```
-PRTargetWorkflow.yml:1:1: workflow does not have explicit 'permissions' block. Without explicit
-permissions, the workflow uses the default repository permissions which may be overly broad.
-Add a 'permissions:' block to follow the principle of least privilege. [permissions]
-```
+`GITHUB_TOKEN` scopes and exposure of separately supplied secrets are different controls. Reducing token permissions does not remove a secret passed to a process, and an explicit permissions block is not automatically least privilege.
 
-## Files with Proper Permissions (Not Flagged)
+The v0.4.2 `permissions` rule provides **no automatic fix**. Determine the scopes each job needs and write them explicitly. The earlier promise that `-fix on` would safely add `permissions: {}` was incorrect for this release.
 
-These 4 files correctly set explicit permissions:
+Current rules: [permissions]({{< ref "docs/rules/permissions.md" >}}).
 
-- `changed-files-vulnerability-with-hr.yml`: `permissions: { pull-requests: read }`
-- `changed-files-vulnerability-without-hr.yml`: `permissions: { pull-requests: read }`
-- `tj-actions-changed-files-incident.yaml`: `permissions: { pull-requests: read }`
-- `toc-tou.yml`: `permissions: {}` (least privilege)
+| Kind | Certainty | Severity/category | Count |
+|---|---|---|---|
+| `permissions.unwritten` | conditional | high | 21 |
 
-## Auto-Fix
+## Sources and reproduction
 
-sisakulint can automatically add `permissions: {}` using `-fix on`.
-
-## Verdict: DETECTED
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released permissions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/permissions.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

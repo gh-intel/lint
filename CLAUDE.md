@@ -1,126 +1,39 @@
-# CLAUDE.md
+# Repository guidance
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This repository publishes the sisakulint documentation at https://gh-intel.github.io/lint/. It is a Hugo static site using the pinned hugo-book module.
 
-## Project Overview
+## Build and preview
 
-This is the documentation website for **sisakulint**, a static analysis security tool (SAST) for GitHub Actions workflows. The site is built using Hugo and the hugo-book theme, and is deployed to GitHub Pages.
+Use Hugo extended **0.168.0**, matching the workflow, and a Go toolchain compatible with `go.mod`:
 
-**What is sisakulint?** A CI-friendly static linter with SAST semantic analysis for GitHub Actions that detects security vulnerabilities in workflow files (e.g., credential leaks, injection attacks, permission issues, deprecated commands).
-
-## Development Commands
-
-### Initial Setup
-
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Linux/Mac
-# OR
-.venv\Scripts\activate  # On Windows
-pip install -r requirements.txt
-```
-
-### Running the Development Server
-
-```bash
-# Start the OGP proxy server (required for link previews)
-python ogp_proxy.py &
-
-# Start Hugo server
-hugo server
-
-# With cache invalidation (useful when debugging)
-hugo server --disableFastRender --ignoreCache
-```
-
-The site will be available at `http://localhost:1313/`
-
-### Building for Production
-
-```bash
+```sh
+hugo server --disableFastRender
 hugo --minify
 ```
 
-Output goes to `./public` directory.
+Output goes to `public/`. Current content uses ordinary links and does not call the legacy `popup_link2` shortcode, so the OGP proxy is not part of the build. If reintroducing that shortcode, account for its localhost dependency rather than assuming it works in a normal Hugo build.
 
-## Architecture
+## Content structure
 
-### Hugo + Python Hybrid
+- `layouts/index.html` is the custom landing page. `content/_index.md` is the home content/metadata, not the landing layout.
+- `content/docs/_index.md` links the getting started, CLI, configuration, and migration guides.
+- `content/docs/rules/` contains current rule documentation and hidden legacy migration pages that preserve existing URLs.
+- `data/rules.json` is the versioned catalog used by the landing page for counts and links.
+- `content/docs/advisory/`, `ghsl/`, and `goat/` contain case studies; `blog/` contains dated analysis.
+- `static/css/landing.css` styles the home page; `static/css/sisaku-theme.css` is shared with the documentation.
 
-This is a Hugo static site with a Python Flask service for fetching Open Graph Protocol (OGP) metadata:
+## Accuracy requirements
 
-- **Hugo**: Static site generator using the `hugo-book` theme module
-- **OGP Proxy** (`ogp_proxy.py`): Flask server running on port 3000 that fetches OGP metadata for link previews
-- **Custom Shortcode** (`layouts/shortcodes/popup_link2.html`): Hugo shortcode that calls the OGP proxy to render rich link previews
+Document the release declared by the site, currently **v0.4.2**, using public tagged source and the official binary. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
 
-### Content Structure
+Each current rule page should describe its scope, default selection, finding kinds, severity where applicable, fixes with safety and side effects, declared limits, and versioned source/fixture links. Quality rules have no security severity. Legacy rule IDs need migration explanations.
 
-```
-content/
-├── _index.md              # Homepage with tool overview and usage examples
-└── docs/
-    ├── author/            # Author profiles (fujioka.md, sada.md)
-    └── rules/             # Documentation for each security rule
-        ├── CredentialsRule.md
-        ├── commitSHARule.md
-        ├── idRule.md
-        ├── permissions.md
-        ├── timeoutminutesrule.md
-        └── workflowcall.md
-```
-
-### Theme Configuration
-
-The site uses the `hugo-book` theme (imported as a Hugo module via `go.mod`). The theme is not vendored locally - Hugo fetches it from GitHub.
-
-### OGP Proxy Dependency
-
-**Important**: The OGP proxy server MUST be running during development for the `popup_link2` shortcode to work. This shortcode is used extensively on the homepage to render GitHub repository links with rich previews. If the proxy isn't running:
-- Hugo builds will hang or fail when calling `http://localhost:3000/ogp`
-- Link preview cards won't render properly
-
-The proxy fetches OGP metadata (title, description, image, favicon) from external URLs and provides fallbacks using Google's favicon service if fetching fails.
-
-## Adding New Rule Documentation
-
-When documenting a new sisakulint rule:
-
-1. Create a new markdown file in `content/docs/rules/`
-2. Add frontmatter with title and weight (for ordering)
-3. Reference the GitHub Actions documentation for the relevant security feature
-4. Include examples of what the rule detects and why it matters
-
-Example structure:
-```markdown
----
-title: "Rule Name"
-weight: N
----
-
-## Overview
-Brief description of what this rule checks
-
-## Why This Matters
-Security implications of violations
-
-## Examples
-Example workflow snippets showing violations
-```
+Run CLI examples against the documented binary. Keep full version information and exact inputs/facts for measured results. Do not present a generic finding as proof of detecting the advisory's original vulnerability. Do not infer universal coverage or fix safety from a limited example run.
 
 ## Deployment
 
-The site is automatically deployed via GitHub Actions (`.github/workflows/*.yml`) when changes are pushed to the `main` branch. The workflow:
+The GitHub Actions workflow builds PRs and pushes to `main`. A separate job deploys only `main` to GitHub Pages. The build runs `hugo --minify`; it does not start the Python OGP service.
 
-1. Sets up Python environment and installs dependencies
-2. Starts the OGP proxy server in the background
-3. Runs `hugo --minify` to build the site
-4. Deploys to GitHub Pages using `actions/deploy-pages`
+## Theme updates
 
-## Module Management
-
-This project uses Go modules for Hugo theme dependencies. To update the hugo-book theme:
-
-```bash
-hugo mod get -u github.com/alex-shpak/hugo-book
-hugo mod tidy
-```
+The theme is pinned in `go.mod` and `go.sum`. A theme upgrade is a separate compatibility change; when needed, use `hugo mod get -u github.com/alex-shpak/hugo-book` and `hugo mod tidy`, then inspect the rendered documentation.

@@ -1,52 +1,32 @@
-+++
-title = 'Case 02: TOCTOU Vulnerability'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 2
-+++
+---
+title: "Case 02: Approval and Checkout Races"
+weight: 2
+---
 
-# Case 02: TOCTOU (Time-of-Check-Time-of-Use) Vulnerability
+# Case 02: Approval and Checkout Races
 
-## Target File
+## Checked inputs
 
-- `toc-tou.yml` → [`script/actions/goat-toc-tou.yml`](../../script/actions/goat-toc-tou.yml)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+- [toc-tou.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/toc-tou.yml)
 
-A TOCTOU vulnerability occurs when an attacker can modify code between the approval check and the actual code execution. This workflow uses `pull_request_target` with a `labeled` event type and checks for the `approved` label. The `vulnerable-pattern` job uses `gh pr checkout` to fetch the latest code, meaning an attacker can push malicious commits after label approval but before code execution.
+## Current behavior and interpretation
 
-## Attack Scenario
+The demonstration compares `gh pr checkout` after a delay with `actions/checkout` using the event’s head SHA. These select code differently: the first can fetch a branch head changed after the label event, while the second identifies the commit recorded in that event.
 
-1. Attacker creates a benign PR
-2. Reviewer inspects the code and applies the `approved` label
-3. Workflow starts, waits 2 minutes (`sleep 120`)
-4. During the wait, attacker pushes a malicious commit
-5. `gh pr checkout` fetches the latest code → unapproved code executes in a privileged context
+The recorded v0.4.2 scan reports **neither `untrusted-checkout-toctou` nor `untrusted-checkout`** for this workflow. The TOCTOU rule’s supported checkout forms do not turn the `gh pr checkout` command in this example into a reported finding. Unrelated `commit-sha` warnings concern action version references, not the reviewed pull request commit.
 
-## sisakulint Detection Results
+An event SHA does not establish that a maintainer reviewed that SHA. A push between review and labeling is the separate `sha-ref` runtime limitation described by the rule and by [GHSL-2025-077]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}). Bind approval to the exact reviewed commit and keep untrusted code away from privileged credentials.
 
-### Rules Triggered
+Current rules: [untrusted-checkout-toctou]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}), [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}).
 
-| Rule | Severity | Description |
-|---|---|---|
-| `untrusted-checkout` | Critical | Untrusted checkout in `pull_request_target` context |
-| `commit-sha` | High | Actions not pinned to commit SHA |
-| `artipacked` | Medium | `persist-credentials: false` not set |
-| `missing-timeout-minutes` | Low | No timeout configured |
+No findings from the listed rule(s) were reported for these targets in the recorded run.
 
-### Secure vs. Vulnerable Pattern
+## Sources and reproduction
 
-The workflow contains both patterns for comparison:
-
-```yaml
-# VULNERABLE: Could get different code than what was approved
-- name: Checkout PR (Vulnerable)
-  run: gh pr checkout ${{ github.event.pull_request.number }}
-
-# SECURE: Gets exactly the code that was approved
-- uses: actions/checkout@v4
-  with:
-    ref: ${{ github.event.pull_request.head.sha }}
-```
-
-## Verdict: DETECTED
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released untrusted-checkout-toctou implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/untrustedcheckouttoctou.go)
+- [Released untrusted-checkout implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/untrustedcheckout.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

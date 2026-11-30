@@ -1,193 +1,27 @@
 ---
-title: "Obfuscation Rule"
-weight: 1
+title: "Migration: obfuscation"
+weight: 1000
+bookHidden: true
 ---
 
-### Obfuscation Rule Overview
+# Migration: obfuscation
 
-This rule detects **obfuscated workflow patterns** that may be used to evade security scanners. Obfuscation techniques can hide malicious behavior from code review and automated security tools.
+This URL is preserved for links to the previous documentation. The current documentation is versioned against **sisakulint v0.4.2**.
 
-### Security Impact
+## Current rule
 
-**Severity: High (7/10)**
+- [`uses-path`]({{< ref "docs/rules/uses-path.md" >}}) — Quality rule. A step's uses writes its owner, repository or path with parts that GitHub drops or resolves (empty parts such as // or a / before @, a part that is . or .., or, in a uses of another repository, a backslash, which GitHub reads as /), or with .. that goes above the root of the repository or of the workspace, so that the uses as written does not name the action that runs.
 
-Obfuscated workflow patterns pose significant detection evasion risks:
+The `uses` path part of the old `obfuscation` rule maps to the quality rule `uses-path`. It has no security severity and does not set an exit-code bit.
 
-1. **Security Scanner Bypass**: Malicious code hidden from automated analysis tools
-2. **Code Review Evasion**: Obfuscated patterns difficult for humans to identify
-3. **Payload Concealment**: Encoded commands hide actual malicious behavior
-4. **Persistence**: Undetected malicious workflows remain active indefinitely
+Quality findings have no security severity or CVSS and do not set an exit-code bit. The current pages describe when the rules run and their detection limits.
 
-This vulnerability aligns with **CWE-116: Improper Encoding or Escaping of Output** and **OWASP CI/CD Security Risk CICD-SEC-4: Poisoned Pipeline Execution**.
-
-**Vulnerable Example:**
-
-```yaml
-name: Build
-on: push
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      # SUSPICIOUS: Path contains obfuscation
-      - uses: actions/checkout/./src/../@v4
-      - name: Run script
-        shell: cmd
-        run: |
-          set CMD=po
-          set CMD=%CMD%wershell
-          %CMD% -encodedcommand ZWNobyAiSGVsbG8i
-```
-
-**Detection Output:**
+Use the current ID:
 
 ```bash
-vulnerable.yaml:9:9: obfuscated action path detected: 'actions/checkout/./src/../@v4' contains '.' (current directory reference), '..' (parent directory traversal). This may indicate an attempt to evade security scanners. [obfuscation]
-      9 |      - uses: actions/checkout/./src/../@v4
-
-vulnerable.yaml:12:9: obfuscated shell command detected: 'cmd' shell with PowerShell invocation pattern. This may indicate an attempt to hide malicious commands. [obfuscation]
-     12 |        run: |
+sisakulint --root . --rule uses-path --format json
 ```
 
-### Security Background
+See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run) for the change of names. The linked current pages document the detection contract, known limitations, released fixtures, and automatic-fix availability.
 
-#### What is Workflow Obfuscation?
-
-Attackers may use various techniques to hide malicious code in workflows:
-
-1. **Path Obfuscation**: Using `.`, `..`, or empty path segments
-2. **Shell Obfuscation**: Using `cmd` shell to invoke PowerShell
-3. **Variable Concatenation**: Building commands from parts
-4. **Encoded Commands**: Base64 encoded PowerShell commands
-
-#### Why is this dangerous?
-
-| Technique | Risk |
-|-----------|------|
-| **Path Traversal** | May resolve to unexpected actions |
-| **Shell Switching** | Hides actual command being run |
-| **String Building** | Evades pattern-based detection |
-| **Encoding** | Hides payload from review |
-
-#### OWASP and CWE Mapping
-
-- **CWE-116**: Improper Encoding or Escaping of Output
-- **CWE-94**: Improper Control of Generation of Code
-- **OWASP Top 10 CI/CD Security Risks:**
-  - **CICD-SEC-4:** Poisoned Pipeline Execution (PPE)
-
-### Detection Logic
-
-#### Path Obfuscation Detection
-
-Detects suspicious path patterns in `uses`:
-
-```yaml
-# Detected patterns:
-uses: owner/repo/./action@v1      # Current directory reference
-uses: owner/repo/../other@v1      # Parent directory traversal
-uses: owner/repo//action@v1       # Empty path component
-```
-
-#### Shell Obfuscation Detection
-
-Detects suspicious shell usage:
-
-```yaml
-# Detected patterns:
-shell: cmd
-run: powershell ...               # PowerShell via cmd
-
-shell: cmd
-run: |
-  set X=power
-  %X%shell ...                    # Variable concatenation
-```
-
-#### What Is NOT Detected (Legitimate Patterns)
-
-Normal action references:
-```yaml
-- uses: actions/checkout@v4
-- uses: owner/repo/subdir/action@v1
-```
-
-Standard shell usage:
-```yaml
-- run: echo "Hello"
-- shell: bash
-  run: ./script.sh
-```
-
-### Auto-Fix
-
-This rule supports automatic fixing for path obfuscation. When you run sisakulint with the `-fix on` flag, it will normalize obfuscated paths.
-
-**Example:**
-
-Before auto-fix:
-```yaml
-- uses: actions/checkout/./src/../@v4
-```
-
-After running `sisakulint -fix on`:
-```yaml
-- uses: actions/checkout@v4
-```
-
-### Remediation Steps
-
-1. **Normalize action paths**
-   ```yaml
-   # Instead of: actions/checkout/./src/../@v4
-   - uses: actions/checkout@v4
-   ```
-
-2. **Use explicit shell**
-   ```yaml
-   # Instead of cmd + powershell
-   - shell: pwsh
-     run: echo "Hello"
-   ```
-
-3. **Avoid variable concatenation for commands**
-   ```yaml
-   # Instead of building command names
-   - run: npm install
-   ```
-
-4. **Review encoded commands**
-   - Decode and inspect any base64 content
-   - Prefer plain text commands
-
-### Best Practices
-
-1. **Use standard action references**
-   ```yaml
-   - uses: owner/repo@v1
-   - uses: owner/repo/subdir@v1
-   ```
-
-2. **Use appropriate shells directly**
-   ```yaml
-   - shell: bash
-     run: ./script.sh
-   - shell: pwsh
-     run: Get-Process
-   ```
-
-3. **Keep commands readable**
-   - Avoid unnecessary encoding
-   - Use comments for complex scripts
-   - Store scripts in files when they're long
-
-4. **Review third-party actions**
-   - Check for obfuscation in action code
-   - Prefer well-maintained official actions
-
-### References
-
-- [GitHub: Workflow Syntax](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions)
-- [zizmor: Obfuscation Detection](https://github.com/woodruffw/zizmor)
-- [OWASP: Code Injection](https://owasp.org/www-community/attacks/Code_Injection)
+[Browse all 48 current rules]({{< ref "docs/rules/_index.md" >}}).

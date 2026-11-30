@@ -5,39 +5,27 @@ weight: 33
 
 # GHSA-qmg3-hpqr-gqvc
 
-## Summary
-| Field | Value |
-|-------|-------|
+## Advisory
+
+reviewdog/action-setup@v1 was compromised on March 11, 2025, from 18:42 to 20:31 UTC. Actions that called that mutable reference could be affected even if the outer action was pinned.
+
+The [GitHub Advisory Database record](https://github.com/advisories/GHSA-qmg3-hpqr-gqvc) is the source for the affected versions and publication date below. Advisory severity is separate from sisakulint finding severity.
+
+| Field | Advisory record |
+|---|---|
 | CVE | CVE-2025-30154 |
-| Affected Action | reviewdog/action-setup |
-| Severity | High |
-| CVSS Score | 8.6/10 |
-| Vulnerability Type | Embedded Malicious Code (CWE-506) |
-| Published | March 11, 2025 |
-| Compromise Window | March 11, 2025 18:42-20:31 UTC |
+| Advisory severity | high |
+| Database publication | 2025-03-19 |
 
-## Vulnerability Description
+| Package | Affected versions | First patched version in this range |
+|---|---|---|
+| `reviewdog/action-setup` | `= 1` | Not listed; consult the advisory |
 
-The `reviewdog/action-setup@v1` GitHub Action was compromised on March 11, 2025, between 18:42 and 20:31 UTC. Malicious code was added that dumps exposed secrets to GitHub Actions Workflow Logs.
+## Documentation example
 
-Actions affected when their tag/commit pointed to compromised commits during the window
-- reviewdog/action-shellcheck
-- reviewdog/action-composite-template
-- reviewdog/action-staticcheck
-- reviewdog/action-ast-grep
-- reviewdog/action-typos
+This simplified example is retained from the site’s earlier case study. It is not a complete checkout of the affected project or an exact copy of the advisory’s proof of concept. The result below applies only to this YAML.
 
-The vulnerability is classified as CWE-506 (Embedded Malicious Code): "The product contains code that appears to be malicious in nature." This supply chain attack highlights the critical risk of using mutable tags (like `v1`, `v2`) instead of pinned commit SHAs. When an action's tag is compromised, all workflows using that tag automatically pull the malicious version on the next run.
-
-**EPSS Score:** 15.395% (94th percentile) - indicating high probability of exploitation
-
-**Note:** This vulnerability is listed in CISA's Known Exploited Vulnerabilities Catalog.
-
-**Affected versions:** v1 (all versions using the v1 tag during compromise window)
-**Patched versions:** v1 (retagged to safe commit 3f401fe1d58fe77e10d665ab713057375e39b887)
-
-## Vulnerable Pattern
-
+<!-- sisakulint-case-example:start -->
 ```yaml
 name: Vulnerable Pattern
 on:
@@ -56,76 +44,51 @@ jobs:
       - name: Run linter
         run: reviewdog -reporter=github-pr-review -runners=golint
 ```
+<!-- sisakulint-case-example:end -->
 
-**Why this is vulnerable:**
-- Mutable tags can be force-pushed to point to malicious commits
-- No integrity verification of action code
-- Automatic updates to compromised versions
-- Executes with full workflow permissions
+## Reproduced result with v0.4.2
 
-## Safe Pattern
+This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
-```yaml
-name: Safe Pattern
-on:
-  pull_request:
-
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4 - Pinned to specific commit SHA
-
-      # Safe: Pinned to specific commit SHA
-      # Immutable - cannot be changed by attacker
-      - uses: reviewdog/action-setup@3f401fe1d58fe77e10d665ab713057375e39b887 # v1.0.0 - Pinned to specific commit SHA
-
-      - name: Run linter
-        run: reviewdog -reporter=github-pr-review -runners=golint
+```sh
+sisakulint --root example-root --format json
 ```
 
-**Why this is safe:**
-- Commit SHA is immutable and cryptographically verified
-- Prevents automatic updates to compromised versions
-- Explicit version control through comments
-- Can be monitored by Dependabot for updates
+| Reported kind | Certainty | Severity | Locations |
+|---|---|---|---|
+| [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) · `unpinned` | confirmed | high | 13:38 |
+| [permissions]({{< ref "docs/rules/permissions.md" >}}) · `unwritten` | conditional | high | 7:5 |
 
-## sisakulint Detection Result
+Exit code: **3**. Locations are `line:column` in the displayed example. `conditional` requires an unanswered fact; `inconclusive` means the scanner did not establish whether the reported location has the vulnerability. Neither means a confirmed exploit.
 
-```
-script/actions/advisory/GHSA-qmg3-hpqr-gqvc-vulnerable.yaml:15:9: the action ref in 'uses' for step '<unnamed>' should be a full length commit SHA for immutability and security. See https://gh-intel.github.io/lint/docs/rules/commitsharule/ [commit-sha]
-script/actions/advisory/GHSA-qmg3-hpqr-gqvc-vulnerable.yaml:19:9: the action ref in 'uses' for step '<unnamed>' should be a full length commit SHA for immutability and security. See https://gh-intel.github.io/lint/docs/rules/commitsharule/ [commit-sha]
-```
+The conditional results depend on these unanswered facts (JSON conditions from the report):
 
-### Analysis
+- `{"eq":true,"query":{"kind":"repo.default-token-write"}}`
 
-| Detected | Rule | Category Match |
-|----------|------|----------------|
-| Yes | CommitShaRule | Yes |
+### Quality results
 
-**Detection Details:**
-- `CommitShaRule` detects the use of mutable tags `@v4` and `@v1` instead of commit SHA at lines 15 and 19
-- This is directly relevant to preventing the supply chain attack, as pinning to commit SHAs prevents malicious tag updates
-- Auto-fix available: Converts tags to commit SHAs
+| Reported kind | Certainty | Locations |
+|---|---|---|
+| [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 9:32 |
 
-sisakulint successfully identifies the supply chain risk by detecting the use of mutable tags, which is the root cause of this vulnerability class.
+These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
-## Mitigation Recommendations
+## Relationship to the advisory
 
-1. **Pin all actions to commit SHAs**: Use `uses: owner/action@<commit-sha> # version-comment` format
-2. **Enable Dependabot**: Configure `dependabot.yml` to monitor GitHub Actions for updates
-3. **Use KnownVulnerableActionsRule**: Keep sisakulint's vulnerability database updated
-4. **Review action source code**: Before updating, review the diff of action changes
-5. **Limit workflow permissions**: Use `permissions:` block to restrict GITHUB_TOKEN scope
+[known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}), [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}) distinguish a known affected version from a mutable reference. Neither finding proves that a particular historical job executed a compromised commit. That requires the actual resolved commit, incident window and run evidence.
 
-## References
-- [GitHub Advisory: GHSA-qmg3-hpqr-gqvc](https://github.com/advisories/GHSA-qmg3-hpqr-gqvc)
-- [reviewdog Security Advisory](https://github.com/reviewdog/reviewdog/security/advisories/GHSA-qmg3-hpqr-gqvc)
-- [Malicious Commit f0d342d](https://github.com/reviewdog/action-setup/commit/f0d342d)
-- [Fix/Retag Commit](https://github.com/reviewdog/action-setup/commit/3f401fe1d58fe77e10d665ab713057375e39b887)
-- [Issue #2079](https://github.com/reviewdog/reviewdog/issues/2079)
-- [CVE-2025-30154](https://nvd.nist.gov/vuln/detail/CVE-2025-30154)
-- [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
-- [sisakulint: CommitShaRule]({{< ref "../rules/commitsharule.md" >}})
-- [sisakulint: KnownVulnerableActionsRule]({{< ref "../rules/knownvulnerableactions.md" >}})
-- [GitHub: Security hardening for Actions](https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions)
+The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
+
+## Remediation
+
+Investigate the executed transitive action commits and the incident window, review logs and rotate exposed credentials. Pinning only a wrapper action does not pin its mutable dependencies.
+
+A rule appearing in a result does not imply an automatic fix is available. Consult the current rule page for its fix kinds and review requirements.
+
+## Sources and reproducibility
+
+- [Primary advisory](https://github.com/advisories/GHSA-qmg3-hpqr-gqvc)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [Released commit-sha implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/commitsha.go)
+- [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

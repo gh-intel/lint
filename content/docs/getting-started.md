@@ -1,0 +1,129 @@
+---
+title: "Getting started"
+weight: 10
+---
+
+# Getting started with sisakulint v0.4.2
+
+This guide describes **v0.4.2**, the release of the rewritten **v1 linter**. “v1” names the implementation; the release version is still v0.4.2. Commands and configuration from v0.3.8 and earlier need [migration]({{< relref "migration.md" >}}).
+
+## Install a release
+
+With a Go toolchain that satisfies the release's `go 1.26.11` requirement:
+
+```sh
+go install github.com/gh-intel/sisakulint/cmd/sisakulint@v0.4.2
+```
+
+Make sure your Go binary installation directory is on `PATH`. The module path for these releases is `github.com/gh-intel/sisakulint`.
+
+You can also download a prebuilt executable and its checksums from the [v0.4.2 release](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2). This release supplies macOS `amd64` and `arm64`, and Linux `amd64`, `arm64`, and `armv6` archives. Choose the archive for your operating system and processor, verify it against the published checksums, and put the extracted `sisakulint` executable on `PATH`.
+
+The Homebrew tap provides another installation route:
+
+```sh
+brew install gh-intel/sisakulint/sisakulint
+```
+
+The [verified tap formula](https://github.com/gh-intel/homebrew-sisakulint/blob/686792935c6bd919632b7a8e3ba64a90ea414966/sisakulint.rb) installs v0.4.2. Homebrew follows the tap's current version; the versioned `go install` command and release archive above select v0.4.2 explicitly.
+
+Check the executable you will run:
+
+```sh
+sisakulint --version
+```
+
+The official Linux `amd64` executable for this release prints:
+
+```text
+sisakulint v0.4.2
+commit 3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8
+go go1.26.11 linux/amd64
+schemas sisakulint/report/v0 sisakulint/registry/v0 sisakulint/facts/v0 sisakulint/acceptances/v0
+```
+
+Sources: [module and Go version](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/go.mod), [release build targets](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/.goreleaser.yml), [version output](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/cli/version.go).
+
+## Read a repository
+
+From the repository root:
+
+```sh
+sisakulint --root .
+```
+
+A local run is offline unless you add `--online`. The root defaults to the working directory; sisakulint does not walk up to find a Git repository. It reads workflows directly inside `.github/workflows/` with a `.yml` or `.yaml` extension, and `action.yml` files throughout the repository (`action.yaml` is used when there is no `action.yml`). A workflow in a subdirectory of `.github/workflows/` is not a workflow input.
+
+To inspect one workflow while preserving the context of local actions and reusable workflows, use:
+
+```sh
+sisakulint --root . --read-all .github/workflows/ci.yml
+```
+
+Replace the path with your workflow. `--read-all` reads the whole repository and narrows the report to related findings. In v0.4.2, that includes findings in local callees when the named file lies on one of their call paths. Passing a path without `--read-all` reads only that file; an unread local callee can make analysis inconclusive.
+
+Source: [v0.4.2 usage and input selection](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+
+## Read the result
+
+The release has **35 security rules and 13 quality rules**, with different default activation conditions. A default offline run does not run every rule. The [rule catalog]({{< relref "rules/_index.md" >}}) describes their scope and activation.
+
+| Result | Meaning | What to review |
+|---|---|---|
+| `confirmed` | The finding holds under the rule's model and the answers available to this run. | Its consequence, evidence, and remedy. |
+| `conditional` | Whether the finding holds depends on facts that have no answer. | The condition and the missing facts. |
+| `inconclusive` | The rule examined the location but cannot decide it within its supported analysis. | The reported limitation and the relevant code. |
+| Quality finding | A quality rule reports a problem without an attacker threat model. | `quality_findings` in JSON; these findings set no exit-code bit. |
+
+These are different analysis outcomes. A finding's certainty does not replace its severity. A run with no reported security findings is not a proof that every workflow behavior is safe: rule declarations also describe undetected forms, and `unread_uses` records external actions or workflows whose definitions were not requested.
+
+The simplest CI gate fails on any nonzero exit status. Review the [exit-status reference]({{< relref "cli.md#exit-status" >}}) before changing that policy; checking only bit 1 misses conditional findings and other incomplete results.
+
+Source: [report schema and certainty definitions](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json), [rule registry contract](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/registry-v0.json).
+
+## Supply missing facts
+
+To ask GitHub for available facts, set `GITHUB_TOKEN` in the environment and identify the repository:
+
+```sh
+sisakulint --root . --online --repo OWNER/REPOSITORY
+```
+
+Replace `OWNER/REPOSITORY`. In a workflow, use `--repo "$GITHUB_REPOSITORY"`. The CLI does not infer this name from Git or the environment, and reads no token variable other than `GITHUB_TOKEN`.
+
+`--online` cannot answer every fact. For example, `checkout.executed` and `request.destination-trusted` require answers from a user. Reading `repo.default-token-write` requires access to the repository's Actions settings that a workflow's `GITHUB_TOKEN` does not provide. Since v0.4.1, unanswered facts stay unknown and dependent findings remain conditional. See [configuration and facts]({{< relref "configuration.md" >}}) for explicit answers and repeatable offline runs.
+
+Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+
+## Review and apply fixes
+
+Preview the safe fixes as a unified diff:
+
+```sh
+sisakulint --root . --fix --dry-run
+```
+
+Apply safe fixes, or preview all available fixes including those requiring review:
+
+```sh
+sisakulint --root . --fix
+sisakulint --root . --fix=review --dry-run
+```
+
+`--fix=review` without `--dry-run` writes all available fixes. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
+
+Source: [fix options](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+
+## Keep reports in CI
+
+This command retains the text output, writes JSON and SARIF files, and sets the security threshold to `high`:
+
+```sh
+sisakulint --root . --fail-on high \
+  --report sisakulint-report.json \
+  --sarif sisakulint.sarif
+```
+
+Report files are outputs of the analysis; writing them does not turn a failing result into success. Configure any CI artifact or SARIF upload step to run after a failed analysis step when you need those files. The [CLI reference]({{< relref "cli.md" >}}) explains report formats and statuses. When replacing an older wrapper action, verify that its selected version passes the current CLI flags and preserves these statuses.
+
+Source: [output and migration](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/MIGRATION.md#5-output).

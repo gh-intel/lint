@@ -1,47 +1,53 @@
+{{- $catalog := hugo.Data.rules -}}
+{{- $counts := newScratch -}}
+{{- $counts.Set "fixRules" 0 -}}
+{{- $counts.Set "fixKinds" 0 -}}
+{{- $counts.Set "safeFixes" 0 -}}
+{{- range (slice $catalog.security $catalog.quality) -}}
+  {{- range . -}}
+    {{- if .fixes -}}{{- $counts.Add "fixRules" 1 -}}{{- end -}}
+    {{- range .fixes -}}
+      {{- $counts.Add "fixKinds" 1 -}}
+      {{- if eq .safety "safe" -}}{{- $counts.Add "safeFixes" 1 -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ .Site.Title }} — Auto-fixing SAST CLI for GitHub Actions, built for AI coding agents</title>
-  <meta name="description" content="A deterministic SAST CLI for GitHub Actions workflows, built to be invoked by AI coding agents. 38+ heuristic auto-fixes, 52 rules, taint propagation across jobs, 100% GHSL detection." />
-
+  <title>{{ .Site.Title }} — GitHub Actions static analysis</title>
+  <meta name="description" content="sisakulint {{ $catalog.version }}: static analysis for GitHub Actions workflows and actions, with explicit facts, evidence, detection limits, and reviewable fixes." />
+  <link rel="canonical" href="{{ .Permalink }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="{{ "css/sisaku-theme.css" | relURL }}">
   <link rel="stylesheet" href="{{ "css/landing.css" | relURL }}">
 </head>
-
 <body class="sk-landing">
-
-  <!-- ============ NAVBAR ============ -->
   <header class="sk-nav">
     <div class="sk-container sk-nav-inner">
-      <a class="sk-brand" href="{{ "/" | relURL }}">
+      <a class="sk-brand" href="{{ "" | relURL }}">
         <span class="sk-brand-dot"></span>
         <span class="sk-brand-text">
           <span class="sk-brand-name">sisakulint</span>
-          <span class="sk-brand-tag">CI-friendly static linter with autofix, SAST, and semantic analysis for GitHub Actions</span>
+          <span class="sk-brand-tag">Static analysis for GitHub Actions</span>
         </span>
       </a>
-      <nav class="sk-nav-links">
+      <nav class="sk-nav-links" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="#rules">Rules</a>
         <a href="#install">Install</a>
         <a href="{{ "docs/" | relURL }}">Docs</a>
-        <a class="sk-nav-cta" href="https://github.com/sisaku-security/sisakulint" target="_blank" rel="noopener">
-          GitHub →
-        </a>
+        <a class="sk-nav-cta" href="https://github.com/gh-intel/sisakulint" target="_blank" rel="noopener">GitHub →</a>
       </nav>
     </div>
   </header>
-
-  <!-- ============ HERO ============ -->
+  <main>
   <section class="sk-hero">
-    <!-- cyberpunk Tokyo background layers -->
+
     <div class="sk-hero-bg" aria-hidden="true">
       <span class="sk-hero-blob sk-hero-blob-pink"></span>
       <span class="sk-hero-blob sk-hero-blob-cyan"></span>
@@ -71,600 +77,176 @@
     </div>
     <div class="sk-container sk-hero-grid">
       <div>
-        <span class="sk-eyebrow">Selected for DEF CON 34 Demo Labs</span>
-        <h1>
-          Find and <span class="sk-accent">auto-fix</span> security holes<br />
-          in your GitHub Workflows.
-        </h1>
-        <p class="sk-hero-sub">
-          The deterministic SAST CLI that <strong class="sk-hero-emph">AI coding agents call</strong> —
-          38+ heuristic auto-fixes, 52 rules, and taint propagation across steps, jobs, and reusable
-          workflows. Findings are traceable rules, not LLM guesses.
-        </p>
-
+        <span class="sk-eyebrow">Documentation for {{ $catalog.version }}</span>
+        <h1>Understand the threats<br />in your <span class="sk-accent">GitHub Actions.</span></h1>
+        <p class="sk-hero-sub">Analyze workflows and actions with explicit rules, traceable evidence, and reviewable fixes. See what is confirmed, what depends on missing facts, and what the analyzer cannot decide.</p>
         <div class="sk-cta-row">
-          <a class="sk-btn sk-btn-primary" href="#install">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 5v14M5 12l7 7 7-7" />
-            </svg>
-            brew install sisakulint
-          </a>
-          <a class="sk-btn sk-btn-ghost" href="https://github.com/sisaku-security/sisakulint" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.24 3.34.95.1-.75.4-1.24.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z" />
-            </svg>
-            View on GitHub
-          </a>
+          <a class="sk-btn sk-btn-primary" href="{{ "docs/getting-started/" | relURL }}">Get started →</a>
+          <a class="sk-btn sk-btn-ghost" href="{{ "docs/migration/" | relURL }}">Upgrading from v0.3?</a>
         </div>
-
-        <div class="sk-hero-meta">
-          <span>SARIF output</span>
-          <span>reviewdog ready</span>
-          <span>100% GHSL detection</span>
-        </div>
+        <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Explicit fix safety</span></div>
       </div>
-
-      <!-- Terminal demo -->
-      <div class="sk-term" aria-hidden="true">
-        <div class="sk-term-bar">
-          <i></i><i></i><i></i>
-          <span class="sk-term-title">~/repo — sisakulint</span>
-        </div>
-        <div class="sk-term-body" id="sk-term-body">
-          <span class="sk-term-line"><span class="sk-term-prompt">$</span> <span class="sk-term-cmd">sisakulint</span></span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-path">.github/workflows/release.yml:42:18</span>: <span class="sk-sev-crit">[Critical]</span> untrusted input flows into shell context. See https://sisaku-security.github.io/lint/docs/rules/codeinjectioncritical/ <span class="sk-rule-tag sk-sev-crit">[code-injection-critical]</span></span>
-          <span class="sk-term-line"> 42 <span class="sk-term-pointer">👈|</span> run: echo "${{`{{ github.event.pull_request.title }}`}}"</span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-path">.github/workflows/CI.yaml:1:1</span>: workflow does not have explicit 'permissions' block. Follow the principle of least privilege. See https://sisaku-security.github.io/lint/docs/rules/permissions/ <span class="sk-rule-tag">[permissions]</span></span>
-          <span class="sk-term-line"> 1 <span class="sk-term-pointer">👈|</span>name: CI</span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-path">.github/workflows/reviewdog.yaml:13:9</span>: the action ref should be a full length commit SHA. See https://sisaku-security.github.io/lint/docs/rules/commitsharule/ <span class="sk-rule-tag">[commit-sha]</span></span>
-          <span class="sk-term-line"> 13 <span class="sk-term-pointer">👈|</span> - uses: actions/checkout@v5</span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-path">.github/workflows/reviewdog.yaml:13:9</span>: <span class="sk-sev-med">[Medium]</span> actions/checkout without 'persist-credentials: false'. Credentials stored in .git/config. <span class="sk-rule-tag sk-sev-med">[artipacked]</span></span>
-          <span class="sk-term-line"> 13 <span class="sk-term-pointer">👈|</span> - uses: actions/checkout@v5</span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-ok">[sisaku:🤔]</span> <span class="sk-term-dim">Detected 4 errors in 3 files checked</span></span>
-          <span class="sk-term-line"></span>
-          <span class="sk-term-line"><span class="sk-term-prompt">$</span> <span class="sk-term-cmd">sisakulint -fix on</span><span class="sk-cursor"></span></span>
+      <div class="sk-term" role="region" aria-label="Executed v0.4.2 example">
+        <div class="sk-term-bar"><i></i><i></i><i></i><span class="sk-term-title">{{ hugo.Data.home_example.version }} · public example repository</span></div>
+        <div class="sk-term-body">
+          <span class="sk-term-line sk-term-dim"># Analyze the code-injection rule only</span>
+          <span class="sk-term-line"><span class="sk-term-prompt">$</span> {{ hugo.Data.home_example.command }}</span>
+          <span class="sk-term-line"> </span>
+          <span class="sk-term-line sk-term-warn">{{ hugo.Data.home_example.stdout }}</span>
+          <span class="sk-term-line"> </span>
+          <span class="sk-term-line sk-term-dim"># Exit {{ hugo.Data.home_example.exitCode }}: a confirmed security finding</span>
+          <span class="sk-term-line"> </span>
+          <span class="sk-term-line sk-term-dim"># Preview fixes with the default rule set</span>
+          <span class="sk-term-line"><span class="sk-term-prompt">$</span> sisakulint --root . --fix=review --dry-run</span>
+          <p class="sk-term-dim">Recorded from the <a href="{{ "examples/code-injection.yml" | relURL }}">example workflow</a>. The fact <code>repo.public=true</code> describes this example; supply facts that match your repository.</p>
         </div>
       </div>
     </div>
-
-    <!-- floating kawaii mascot sitting on the Tokyo skyline -->
     <div class="sk-mascot-wrap" aria-hidden="true">
       <img class="sk-mascot" src="{{ "img/sisakulint-mascot.jpeg" | relURL }}" alt="" />
       <span class="sk-mascot-tag">CI に潜む脆弱性を狩る</span>
     </div>
   </section>
 
-  <!-- ============ STAT STRIP ============ -->
-  <section class="sk-stats">
+  <section class="sk-stats" aria-label="Version-scoped rule registry">
     <div class="sk-container sk-stats-grid">
-      <div class="sk-stat">
-        <div class="sk-stat-num">52</div>
-        <div class="sk-stat-label">Security rules</div>
-      </div>
-      <div class="sk-stat">
-        <div class="sk-stat-num">38+</div>
-        <div class="sk-stat-label">Auto-fix rules</div>
-      </div>
-      <div class="sk-stat">
-        <div class="sk-stat-num">100%</div>
-        <div class="sk-stat-label">GHSL advisory detection</div>
-      </div>
-      <div class="sk-stat">
-        <div class="sk-stat-num">10/10</div>
-        <div class="sk-stat-label">OWASP CI/CD Top 10</div>
-      </div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.security }}</div><div class="sk-stat-label">Security rules · {{ $catalog.version }}</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.quality }}</div><div class="sk-stat-label">Quality rules · {{ $catalog.version }}</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "fixKinds" }}</div><div class="sk-stat-label">Fix kinds across {{ $counts.Get "fixRules" }} rules</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "safeFixes" }}</div><div class="sk-stat-label">Fix kinds classified as safe</div></div>
     </div>
   </section>
 
-  <!-- ============ FEATURES ============ -->
   <section class="sk-section" id="features">
     <div class="sk-container">
-      <span class="sk-section-tag">// capabilities</span>
-      <h2>Built for real-world CI/CD security.</h2>
-      <p class="sk-section-lede">
-        Where single-step pattern matchers stop, sisakulint keeps going — tracing untrusted input
-        across steps, jobs, and reusable workflows.
-      </p>
-
+      <span class="sk-section-tag">// analysis and evidence</span>
+      <h2>Read the finding. Check the conditions.</h2>
+      <p class="sk-section-lede">The released rule registry describes each threat, finding kind, fix, and known limitation. Counts describe available rules; some rules need facts or explicit selection to run.</p>
       <div class="sk-features">
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 17l6-6 4 4 6-6" />
-            </svg>
-          </div>
-          <h3>Taint propagation</h3>
-          <p>Tracks untrusted input across steps, jobs, and reusable workflows. No other GitHub Actions scanner does this.</p>
-        </div>
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2v6m0 0l-3-3m3 3l3-3M3 12h6m0 0l-3-3m3 3l-3 3M21 12h-6m0 0l3 3m-3-3l3-3M12 22v-6m0 0l-3 3m3-3l3 3" />
-            </svg>
-          </div>
-          <h3>Auto-fix (38+ rules)</h3>
-          <p>Don't just report — fix. Deterministic remediation that turns CI scans into a self-healing loop.</p>
-        </div>
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2L3 7v6c0 5 4 9 9 10 5-1 9-5 9-10V7l-9-5z" />
-            </svg>
-          </div>
-          <h3>Supply chain</h3>
-          <p>Impostor commits, ref confusion, archived actions, unpinned images. CVSS 9.8 coverage out of the box.</p>
-        </div>
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </div>
-          <h3>OWASP CI/CD Top 10</h3>
-          <p>Full coverage of all 10 risk categories. Map every finding back to the OWASP framework.</p>
-        </div>
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 12h4l3-9 4 18 3-9h4" />
-            </svg>
-          </div>
-          <h3>SARIF native</h3>
-          <p>Integrates directly with reviewdog and GitHub Code Scanning. No format adapters needed.</p>
-        </div>
-        <div class="sk-feature">
-          <div class="sk-feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 6v6l4 2" />
-            </svg>
-          </div>
-          <h3>CI-friendly speed</h3>
-          <p>Completes in seconds on large monorepo workflows. Designed for pre-commit and PR checks.</p>
-        </div>
+        <div class="sk-feature"><h3>Workflow and action analysis</h3><p>Inspect workflow triggers, permissions, expression sources, and supported local calls. Each rule states which flows it can follow and which outputs remain inconclusive.</p></div>
+        <div class="sk-feature"><h3>Facts you can inspect</h3><p>Local analysis is offline by default. Supply facts about the repository or use <code>--online</code> to request unanswered facts from GitHub. A finding that depends on an unanswered fact stays conditional.</p></div>
+        <div class="sk-feature"><h3>Threats and quality findings</h3><p>Security findings describe an attacker and a consequence. Quality findings cover reliability and maintainability; they have no security severity and set no exit-code bit.</p></div>
+        <div class="sk-feature"><h3>Fixes with a safety class</h3><p><code>--fix</code> applies available safe fixes. <code>--fix=review</code> also applies fixes with declared side effects. Start with <code>--fix --dry-run</code> and review the changes.</p></div>
+        <div class="sk-feature"><h3>Structured reports</h3><p>Use text, line, JSON, or SARIF output. In {{ $catalog.version }}, JSON findings include <code>call_paths</code> and SARIF includes corresponding <code>codeFlows</code>.</p></div>
+        <div class="sk-feature"><h3>Documented limits</h3><p>A rule lists forms it does not detect and situations it cannot decide. A clean report does not establish the absence of vulnerabilities.</p></div>
       </div>
+      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
     </div>
   </section>
 
-  <!-- ============ COMPARISON ============ -->
-  <section class="sk-section">
+  <section class="sk-section" id="results">
     <div class="sk-container">
-      <span class="sk-section-tag">// where it fits</span>
-      <h2>How sisakulint compares.</h2>
-      <p class="sk-section-lede">
-        The GitHub Actions security tooling landscape is fragmented.
-        Each tool addresses a different slice — sisakulint combines deep semantic analysis,
-        deterministic auto-fix, and supply chain coverage in one place.
-      </p>
-
-      <div style="overflow-x: auto;">
+      <span class="sk-section-tag">// interpreting a run</span>
+      <h2>Different results call for different next steps.</h2>
+      <div class="sk-table-scroll">
         <table class="sk-compare">
-          <thead>
-            <tr>
-              <th>Capability</th>
-              <th class="sk-us">sisakulint</th>
-              <th>actionlint</th>
-              <th>zizmor</th>
-              <th>stepsecurity</th>
-              <th>semgrep</th>
-              <th>gh adv. sec.（CodeQL）</th>
-              <th>ai agents*</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Result</th><th>Meaning</th><th>Next step</th></tr></thead>
           <tbody>
-            <tr>
-              <td>Security-focused rules</td>
-              <td class="sk-us">52</td>
-              <td class="sk-lim">Limited</td>
-              <td>24</td>
-              <td class="sk-no">runtime</td>
-              <td class="sk-yes">Yes</td>
-              <td>23</td>
-              <td class="sk-lim">AI-based</td>
-            </tr>
-            <tr>
-              <td>Taint propagation</td>
-              <td class="sk-us">Yes</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">—</td>
-              <td class="sk-lim">Pro</td>
-              <td class="sk-yes">Yes</td>
-              <td class="sk-lim">Partial</td>
-            </tr>
-            <tr>
-              <td>Supply chain detection</td>
-              <td class="sk-us">secret-exfil flow</td>
-              <td class="sk-no">—</td>
-              <td class="sk-lim">Limited</td>
-              <td class="sk-lim">runtime only</td>
-              <td class="sk-lim">Limited</td>
-              <td class="sk-lim">Limited</td>
-              <td class="sk-lim">Limited</td>
-            </tr>
-            <tr>
-              <td>Multi-step analysis</td>
-              <td class="sk-us">Yes</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">—</td>
-              <td class="sk-lim">Limited</td>
-              <td class="sk-yes">Yes</td>
-              <td class="sk-yes">Yes</td>
-            </tr>
-            <tr>
-              <td>Auto-fix (target code)</td>
-              <td class="sk-us">38+ heuristic rules</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">—</td>
-              <td class="sk-no">N/A</td>
-              <td class="sk-lim">Limited</td>
-              <td class="sk-yes">Yes ⚠️</td>
-              <td class="sk-yes">Yes ⚠️</td>
-            </tr>
+            <tr><td>Confirmed</td><td>The rule's threat holds under the analyzed model and supplied facts.</td><td>Review the evidence, consequence, and remediation.</td></tr>
+            <tr><td>Conditional</td><td>The finding depends on facts that have no answer.</td><td>Inspect the condition and supply the missing facts. Since v0.4.1, unanswered facts are never silently replaced by worst-case assumptions.</td></tr>
+            <tr><td>Inconclusive</td><td>The rule cannot decide the reported location.</td><td>Review that location manually. A reviewed acceptance can suppress its exit-code bit while keeping it in the report.</td></tr>
+            <tr><td>Quality finding</td><td>A reliability or maintainability issue with no security severity.</td><td>Review the workflow's behavior. Quality findings alone do not fail the security gate.</td></tr>
           </tbody>
         </table>
       </div>
-      <p style="color: var(--sk-text-dim); font-size: 12.5px; margin-top: 14px;">
-        *AI Security Agents: Claude Code Security (Anthropic, Feb 2026), Codex Security (OpenAI, Mar 2026).
-        ⚠️ AI-based auto-fix (Copilot Autofix, AI agents) is non-deterministic — when a false positive
-        occurs, there is no specific rule to trace or fix.
-      </p>
-
-      <div class="sk-chart-wrap">
-        <div class="sk-chart-head">
-          <span class="sk-section-tag" style="margin: 0;">// CI build time</span>
-          <h3>
-            <span style="color: var(--sk-green-2);">4× faster</span>
-            CI builds than CodeQL.
-          </h3>
-          <p>Single-pass parser plus a cached taint graph — no background indexing service, no LLM round-trip. Run it on every push.</p>
-        </div>
-        <div class="sk-chart" role="img" aria-label="sisakulint runs in approximately one quarter of the time CodeQL takes">
-          <div class="sk-chart-row">
-            <div class="sk-chart-label sk-chart-label-us">sisakulint</div>
-            <div class="sk-chart-track">
-              <div class="sk-chart-bar sk-chart-bar-us" style="--sk-w: 25%;"></div>
-            </div>
-            <div class="sk-chart-value sk-chart-value-us">1×</div>
-          </div>
-          <div class="sk-chart-row">
-            <div class="sk-chart-label">gh adv. sec.（CodeQL）</div>
-            <div class="sk-chart-track">
-              <div class="sk-chart-bar" style="--sk-w: 100%;"></div>
-            </div>
-            <div class="sk-chart-value">~4×</div>
-          </div>
-        </div>
-      </div>
+      <p class="sk-source-note">Exit statuses combine bits for confirmed findings, conditional findings, inconclusive analysis, and input errors. Read the <a href="{{ "docs/cli/#exit-status" | relURL }}">CLI guide</a> before building a CI gate.</p>
     </div>
   </section>
 
-  <!-- ============ RULE CATALOG ============ -->
   <section class="sk-section" id="rules">
     <div class="sk-container">
-      <span class="sk-section-tag">// 52 rules</span>
-      <h2>Security rule catalog.</h2>
-      <p class="sk-section-lede">
-        Categorized by attack surface. Click any rule to read its detection logic and remediation guidance.
-      </p>
-
+      <span class="sk-section-tag">// {{ $catalog.version }} registry</span>
+      <h2>Current rule catalog.</h2>
+      <p class="sk-section-lede">Find detection conditions, finding kinds, fix safety, and limits on each rule page. The old severity-suffixed IDs were consolidated in v0.4.0; severity now belongs to the finding.</p>
       <div class="sk-cats">
         <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>Code injection &amp; expression safety</h3>
-            <span class="sk-cat-count">10</span>
-          </div>
+          <div class="sk-cat-head"><h3>Security rules</h3><span class="sk-cat-count">{{ len $catalog.security }}</span></div>
           <div class="sk-rule-list">
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/codeinjectioncritical/" | relURL }}">code-injection-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/codeinjectionmedium/" | relURL }}">code-injection-medium</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/envvarinjectioncritical/" | relURL }}">envvar-injection-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/envvarinjectionmedium/" | relURL }}">envvar-injection-medium</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/envpathinjectioncritical/" | relURL }}">envpath-injection-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/envpathinjectionmedium/" | relURL }}">envpath-injection-medium</a>
-            <a class="sk-rule" href="{{ "docs/rules/argumentinjection/" | relURL }}">argument-injection</a>
-            <a class="sk-rule" href="{{ "docs/rules/outputclobbering/" | relURL }}">output-clobbering</a>
-            <a class="sk-rule" href="{{ "docs/rules/unsoundcontains/" | relURL }}">unsound-contains</a>
-            <a class="sk-rule" href="{{ "docs/rules/expressionrule/" | relURL }}">expression</a>
+            {{ range $catalog.security }}<a class="sk-rule" href="{{ .path | relURL }}">{{ .id }}</a>{{ end }}
           </div>
         </div>
-
         <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>Supply chain &amp; dependencies</h3>
-            <span class="sk-cat-count">8</span>
-          </div>
+          <div class="sk-cat-head"><h3>Quality rules</h3><span class="sk-cat-count">{{ len $catalog.quality }}</span></div>
           <div class="sk-rule-list">
-            <a class="sk-rule" href="{{ "docs/rules/commitSHARule/" | relURL }}">commit-sha</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/knownvulnerableactions/" | relURL }}">known-vulnerable-actions</a>
-            <a class="sk-rule" href="{{ "docs/rules/archiveduses/" | relURL }}">archived-uses</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/impostorcommit/" | relURL }}">impostor-commit</a>
-            <a class="sk-rule" href="{{ "docs/rules/refconfusion/" | relURL }}">ref-confusion</a>
-            <a class="sk-rule" href="{{ "docs/rules/unpinnedimages/" | relURL }}">unpinned-images</a>
-            <a class="sk-rule" href="{{ "docs/rules/actionlist/" | relURL }}">action-list</a>
-            <a class="sk-rule" href="{{ "docs/rules/dependabotgithubactionsrule/" | relURL }}">dependabot-github-actions</a>
+            {{ range $catalog.quality }}<a class="sk-rule" href="{{ .path | relURL }}">{{ .id }}</a>{{ end }}
           </div>
-        </div>
-
-        <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>Credential &amp; secret protection</h3>
-            <span class="sk-cat-count">7</span>
-          </div>
-          <div class="sk-rule-list">
-            <a class="sk-rule" href="{{ "docs/rules/credentialrules/" | relURL }}">credentials</a>
-            <a class="sk-rule" href="{{ "docs/rules/secretexposure/" | relURL }}">secret-exposure</a>
-            <a class="sk-rule" href="{{ "docs/rules/unmaskedsecretexposure/" | relURL }}">unmasked-secret-exposure</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/secretexfiltration/" | relURL }}">secret-exfiltration</a>
-            <a class="sk-rule" href="{{ "docs/rules/secretsinartifacts/" | relURL }}">secrets-in-artifacts</a>
-            <a class="sk-rule" href="{{ "docs/rules/secretsinherit/" | relURL }}">secrets-inherit</a>
-            <a class="sk-rule" href="{{ "docs/rules/artipacked/" | relURL }}">artipacked</a>
-          </div>
-        </div>
-
-        <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>Pipeline poisoning &amp; artifact integrity</h3>
-            <span class="sk-cat-count">8</span>
-          </div>
-          <div class="sk-rule-list">
-            <a class="sk-rule" href="{{ "docs/rules/untrustedcheckout/" | relURL }}">untrusted-checkout</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/untrustedcheckouttoctoucritical/" | relURL }}">untrusted-checkout-toctou-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/untrustedcheckouttoctouhigh/" | relURL }}">untrusted-checkout-toctou-high</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/artifactpoisoningcritical/" | relURL }}">artifact-poisoning-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/artifactpoisoningmedium/" | relURL }}">artifact-poisoning-medium</a>
-            <a class="sk-rule" href="{{ "docs/rules/cachepoisoningrule/" | relURL }}">cache-poisoning</a>
-            <a class="sk-rule" href="{{ "docs/rules/cachepoisoningpoisonablesteprule/" | relURL }}">cache-poisoning-poisonable-step</a>
-            <a class="sk-rule" href="{{ "docs/rules/reusableworkflowtaint/" | relURL }}">reusable-workflow-taint</a>
-          </div>
-        </div>
-
-        <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>Triggers &amp; access control</h3>
-            <span class="sk-cat-count">7</span>
-          </div>
-          <div class="sk-rule-list">
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/dangeroustriggersrulecritical/" | relURL }}">dangerous-triggers-critical</a>
-            <a class="sk-rule" href="{{ "docs/rules/dangeroustriggersrulemedium/" | relURL }}">dangerous-triggers-medium</a>
-            <a class="sk-rule" href="{{ "docs/rules/permissions/" | relURL }}">permissions</a>
-            <a class="sk-rule" href="{{ "docs/rules/botconditions/" | relURL }}">bot-conditions</a>
-            <a class="sk-rule" href="{{ "docs/rules/improperaccesscontrol/" | relURL }}">improper-access-control</a>
-            <a class="sk-rule" href="{{ "docs/rules/selfhostedrunners/" | relURL }}">self-hosted-runners</a>
-            <a class="sk-rule" href="{{ "docs/rules/requestforgery/" | relURL }}">request-forgery</a>
-          </div>
-        </div>
-
-        <div class="sk-cat">
-          <div class="sk-cat-head">
-            <h3>AI agent security</h3>
-            <span class="sk-cat-count">3</span>
-          </div>
-          <div class="sk-rule-list">
-            <a class="sk-rule" href="{{ "docs/rules/aiactionunrestrictedtrigger/" | relURL }}">ai-action-unrestricted-trigger</a>
-            <a class="sk-rule" href="{{ "docs/rules/aiactionexcessivetools/" | relURL }}">ai-action-excessive-tools</a>
-            <a class="sk-rule sk-rule-crit" href="{{ "docs/rules/aiactionpromptinjection/" | relURL }}">ai-action-prompt-injection</a>
-          </div>
-        </div>
-
-        <div class="sk-cat" style="grid-column: 1 / -1;">
-          <div class="sk-cat-head">
-            <h3>Workflow quality &amp; best practices</h3>
-            <span class="sk-cat-count">9</span>
-          </div>
-          <div class="sk-rule-list">
-            <a class="sk-rule" href="{{ "docs/rules/idRule/" | relURL }}">id</a>
-            <a class="sk-rule" href="{{ "docs/rules/timeoutminutesrule/" | relURL }}">timeout-minutes</a>
-            <a class="sk-rule" href="{{ "docs/rules/workflowcall/" | relURL }}">workflow-call</a>
-            <a class="sk-rule" href="{{ "docs/rules/conditionalrule/" | relURL }}">conditional</a>
-            <a class="sk-rule" href="{{ "docs/rules/deprecatedcommandsrule/" | relURL }}">deprecated-commands</a>
-            <a class="sk-rule" href="{{ "docs/rules/environmentvariablerule/" | relURL }}">environment-variable</a>
-            <a class="sk-rule" href="{{ "docs/rules/jobneeds/" | relURL }}">job-needs</a>
-            <a class="sk-rule" href="{{ "docs/rules/cachebloatrule/" | relURL }}">cache-bloat</a>
-            <a class="sk-rule" href="{{ "docs/rules/obfuscation/" | relURL }}">obfuscation</a>
-          </div>
+          <p class="sk-source-note">Run <code>sisakulint --registry</code> to inspect the machine-readable catalog, or <code>sisakulint --explain all</code> to read the rule descriptions.</p>
         </div>
       </div>
+      <p class="sk-source-note"><a href="{{ "docs/rules/" | relURL }}">Rule defaults and migration links →</a></p>
     </div>
   </section>
 
-  <!-- ============ OWASP ============ -->
-  <section class="sk-section">
-    <div class="sk-container">
-      <span class="sk-section-tag">// OWASP CI/CD top 10</span>
-      <h2>Full OWASP CI/CD Top 10 coverage.</h2>
-      <p class="sk-section-lede">Every risk category maps to one or more sisakulint rules.</p>
-
-      <div class="sk-owasp">
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-01</span>
-          <div>
-            <p class="sk-owasp-title">Insufficient Flow Control</p>
-            <p class="sk-owasp-rules">improper-access-control · bot-conditions · unsound-contains · ai-action-unrestricted-trigger</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-02</span>
-          <div>
-            <p class="sk-owasp-title">Inadequate IAM</p>
-            <p class="sk-owasp-rules">permissions</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-03</span>
-          <div>
-            <p class="sk-owasp-title">Dependency Chain Abuse</p>
-            <p class="sk-owasp-rules">known-vulnerable-actions · archived-uses · impostor-commit · ref-confusion · reusable-workflow-taint</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-04</span>
-          <div>
-            <p class="sk-owasp-title">Poisoned Pipeline Execution</p>
-            <p class="sk-owasp-rules">dangerous-triggers-* · code-injection-* · envvar-injection-* · envpath-injection-* · output-clobbering · argument-injection · untrusted-checkout-* · request-forgery · ai-action-prompt-injection</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-05</span>
-          <div>
-            <p class="sk-owasp-title">Insufficient PBAC</p>
-            <p class="sk-owasp-rules">self-hosted-runners · ai-action-excessive-tools</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-06</span>
-          <div>
-            <p class="sk-owasp-title">Insufficient Credential Hygiene</p>
-            <p class="sk-owasp-rules">credentials · artipacked · secrets-in-artifacts · secret-exfiltration · secret-exposure · unmasked-secret-exposure · secrets-inherit</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-07</span>
-          <div>
-            <p class="sk-owasp-title">Insecure System Configuration</p>
-            <p class="sk-owasp-rules">timeout-minutes · deprecated-commands · cache-bloat</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-08</span>
-          <div>
-            <p class="sk-owasp-title">Ungoverned 3rd-Party Services</p>
-            <p class="sk-owasp-rules">action-list · commit-sha · unpinned-images · dependabot-github-actions</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-09</span>
-          <div>
-            <p class="sk-owasp-title">Improper Artifact Integrity</p>
-            <p class="sk-owasp-rules">artifact-poisoning-* · cache-poisoning-*</p>
-          </div>
-        </div>
-        <div class="sk-owasp-row">
-          <span class="sk-owasp-id">CICD-SEC-10</span>
-          <div>
-            <p class="sk-owasp-title">Insufficient Logging</p>
-            <p class="sk-owasp-rules">obfuscation</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ INSTALL / USAGE ============ -->
   <section class="sk-section" id="install">
     <div class="sk-container">
-      <span class="sk-section-tag">// install</span>
-      <h2>Get started in 30 seconds.</h2>
-      <p class="sk-section-lede">Drop it into your CI, run it locally, or auto-fix in place.</p>
-
+      <span class="sk-section-tag">// install and run</span>
+      <h2>Start with your repository.</h2>
+      <p class="sk-section-lede">These pages document {{ $catalog.version }}. Check <code>sisakulint --version</code> after installation, especially when upgrading an existing CI job.</p>
       <div class="sk-install-grid">
         <div class="sk-install-card">
-          <h4>macOS</h4>
-          <div class="sk-codebox">
-            <span class="sk-prompt">$</span> brew tap sisaku-security/homebrew-sisakulint
-            <span class="sk-prompt">$</span> brew install sisakulint
-          </div>
+          <h4>Homebrew</h4>
+          <pre class="sk-codebox"><code>brew tap gh-intel/sisakulint
+brew install sisakulint
+sisakulint --version</code></pre>
         </div>
         <div class="sk-install-card">
-          <h4>Linux</h4>
-          <div class="sk-codebox">
-            <span class="sk-comment"># download from the release page</span>
-            <span class="sk-prompt">$</span> mv ./sisakulint /usr/local/bin/sisakulint
-          </div>
+          <h4>Release archives</h4>
+          <p>Choose the archive for your operating system and architecture from the <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">v0.4.2 release</a>, verify it against the published checksums, and put the extracted binary on your PATH.</p>
+          <p><a href="{{ "docs/getting-started/" | relURL }}">Installation and first scan →</a></p>
         </div>
       </div>
+      <pre class="sk-codebox"><code><span class="sk-comment"># Read workflows and action.yml files under this repository</span>
+sisakulint --root .
 
-      <h3 style="font-size: 18px; margin: 40px 0 14px;">Common usage</h3>
-      <div class="sk-codebox">
-        <span class="sk-comment"># Scan .github/workflows/ in current directory</span>
-        <span class="sk-prompt">$</span> sisakulint
+<span class="sk-comment"># Write a JSON report and a SARIF file</span>
+sisakulint --root . --report report.json --sarif results.sarif
 
-        <span class="sk-comment"># Remote scan — any GitHub repo without cloning</span>
-        <span class="sk-prompt">$</span> sisakulint -remote owner/repo
+<span class="sk-comment"># Preview safe fixes; no input files are changed</span>
+sisakulint --root . --fix --dry-run
 
-        <span class="sk-comment"># Auto-fix (preview)</span>
-        <span class="sk-prompt">$</span> sisakulint -fix dry-run
+<span class="sk-comment"># Include review-class fixes in the preview</span>
+sisakulint --root . --fix=review --dry-run</code></pre>
+      <p class="sk-source-note">Fix availability depends on the finding and available facts. Read <a href="{{ "docs/cli/" | relURL }}">CLI and output</a>, <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>, and the <a href="{{ "docs/migration/" | relURL }}">v0.4 migration guide</a>.</p>
+    </div>
+  </section>
 
-        <span class="sk-comment"># Auto-fix (apply)</span>
-        <span class="sk-prompt">$</span> sisakulint -fix on
-
-        <span class="sk-comment"># SARIF for reviewdog / GitHub Code Scanning</span>
-        <span class="sk-prompt">$</span> sisakulint -format "{{`{{sarif .}}`}}"
+  <section class="sk-section" id="case-studies">
+    <div class="sk-container">
+      <span class="sk-section-tag">// case studies</span>
+      <h2>Examine a case, its example, and its limits.</h2>
+      <p class="sk-section-lede">The case library links public advisories and explains how their patterns relate to the current rules. Results for a documented example are scoped to that input and its facts; they are not a measurement of coverage across every affected repository.</p>
+      <div class="sk-achv">
+        <a class="sk-achv-card" href="{{ "docs/ghsl/" | relURL }}"><span class="sk-achv-tag">GHSL</span><h3>GitHub Security Lab cases</h3><p>Follow the original disclosure and the analysis of the documented workflow.</p></a>
+        <a class="sk-achv-card" href="{{ "docs/advisory/" | relURL }}"><span class="sk-achv-tag">GHSA</span><h3>GitHub Advisory Database cases</h3><p>Distinguish a vulnerable action version from a workflow pattern and a general hardening finding.</p></a>
+        <a class="sk-achv-card" href="{{ "docs/goat/" | relURL }}"><span class="sk-achv-tag">GOAT</span><h3>Training scenarios</h3><p>Read what static analysis can establish and what requires runtime evidence.</p></a>
       </div>
     </div>
   </section>
 
-  <!-- ============ FAQ ============ -->
-  <section class="sk-section">
+  <section class="sk-section" id="faq">
     <div class="sk-container">
-      <span class="sk-section-tag">// FAQ</span>
-      <h2>Frequently asked.</h2>
-      <p class="sk-section-lede">The differences from neighbouring tools, in one place.</p>
-
+      <span class="sk-section-tag">// common questions</span>
+      <h2>Before you automate a scan.</h2>
       <div class="sk-faq">
-        <details>
-          <summary>How is sisakulint different from actionlint?</summary>
-          <p>actionlint is an excellent syntax and best-practice linter. sisakulint builds on that foundation with 52 security-focused rules, taint propagation across steps and jobs, and 38+ auto-fixes. If actionlint is a spell checker, sisakulint is a security auditor.</p>
-        </details>
-        <details>
-          <summary>How is it different from zizmor?</summary>
-          <p>zizmor performs single-step pattern matching. sisakulint tracks data flow across multiple steps, jobs, and reusable workflows via taint propagation — catching vulnerabilities that single-step analysis fundamentally cannot detect (e.g., TOCTOU in checkout-to-use chains, cross-job secret exfiltration).</p>
-        </details>
-        <details>
-          <summary>Will it slow down my CI?</summary>
-          <p>No. sisakulint is designed for CI/CD and completes in seconds on large monorepo workflows. SARIF output integrates directly with reviewdog and GitHub Code Scanning.</p>
-        </details>
-        <details>
-          <summary>What about false positives?</summary>
-          <p>sisakulint achieves 100% detection on GitHub Security Lab advisories with a low false positive rate. Our Level 2 self-correction system continuously improves rule precision — when a false positive is confirmed, the scanner's own detection logic is automatically fixed and regression-tested.</p>
-        </details>
-        <details>
-          <summary>Can't AI agents (Claude Code Security, Codex Security) replace a static linter?</summary>
-          <p>AI agents excel at finding novel, context-dependent vulnerabilities. However, they operate non-deterministically — when a false positive occurs, there is no specific rule to trace, debug, or fix. sisakulint provides deterministic, reproducible results with traceable rules, while our self-healing architecture bridges the gap by using AI to improve the rules themselves.</p>
-        </details>
+        <details><summary>Does sisakulint need network access?</summary><p>A local run is offline by default. <code>--online</code> asks GitHub for unanswered facts and can read supported external composite actions and reusable workflows. <code>--remote</code> reads a repository through the GitHub API. The token source is the <code>GITHUB_TOKEN</code> environment variable. See <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>.</p></details>
+        <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> runs only when named. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> selects exact rule IDs.</p></details>
+        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in {{ $catalog.version }}, and only {{ $counts.Get "safeFixes" }} kinds are classified as safe. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
+        <details><summary>Will my old commands and configuration still work?</summary><p>v0.4.0 introduced the rewritten engine with breaking changes to flags, rule IDs, report formats, and exit statuses. Configuration is read only with <code>--config FILE</code>. v0.4.1 removed <code>--no-assumptions</code>, and v0.4.2 added required <code>call_paths</code> to JSON findings without changing the schema identifier. Use the <a href="{{ "docs/migration/" | relURL }}">migration guide</a>.</p></details>
+        <details><summary>Does a clean report prove that a workflow is safe?</summary><p>No. Interpret the result with the rules that ran, supplied facts, attacker model, and each rule's documented undetected forms. <code>--explain all</code> and the individual rule pages expose those limits.</p></details>
       </div>
     </div>
   </section>
-
-  <!-- ============ ACHIEVEMENTS ============ -->
-  <section class="sk-section">
-    <div class="sk-container">
-      <span class="sk-section-tag">// recognition</span>
-      <h2>Selected for DEF CON 34 Demo Labs.</h2>
-
-      <div class="sk-achv" style="margin-top: 28px;">
-        <a class="sk-achv-card" href="https://defcon.org/html/defcon-34/dc-34-demolabs.html#content_66530" target="_blank" rel="noopener">
-          <span class="sk-achv-tag">2026 · LAS VEGAS</span>
-          <h4>DEF CON 34 — Demo Labs</h4>
-          <p>Two live 45-minute demonstrations of sisakulint's GitHub Actions security analysis.</p>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FOOTER ============ -->
+  </main>
   <footer class="sk-footer">
     <div class="sk-container sk-footer-inner">
-      <div>
-        <span class="sk-mono">© sisakulint</span>
-        <span style="margin: 0 8px;">·</span>
-        <span>Built by <a href="{{ "docs/author/sada/" | relURL }}" style="color: var(--sk-text-muted);">Sada</a> &amp; <a href="{{ "docs/author/fujioka/" | relURL }}" style="color: var(--sk-text-muted);">Fujioka</a></span>
-      </div>
-      <nav class="sk-footer-links">
-        <a href="https://github.com/sisaku-security/sisakulint" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.youtube.com/watch?v=DhgqKOmzLSk" target="_blank" rel="noopener">Demo video</a>
-        <a href="https://speakerdeck.com/4su_para/sisakulint-ci-friendly-static-linter-with-sast-semantic-analysis-for-github-actions" target="_blank" rel="noopener">Slides</a>
+      <div><span class="sk-mono">sisakulint {{ $catalog.version }}</span><span> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">Released specification</a></span></div>
+      <nav class="sk-footer-links" aria-label="Footer navigation">
+        <a href="https://github.com/gh-intel/sisakulint">GitHub</a>
+        <a href="https://github.com/gh-intel/lint">Documentation source</a>
+        <a href="{{ "docs/author/" | relURL }}">Authors</a>
         <a href="{{ "docs/" | relURL }}">Docs</a>
       </nav>
     </div>
   </footer>
-
 </body>
-
 </html>

@@ -1,38 +1,40 @@
-+++
-title = 'Case 07: Self-Hosted Runner Risks'
-date = 2026-03-14T00:00:00+09:00
-draft = false
-weight = 7
-+++
+---
+title: "Case 07: Self-Hosted Runner Access"
+weight: 7
+---
 
-# Case 07: Self-Hosted Runner Risks
+# Case 07: Self-Hosted Runner Access
 
-## Target Files
+## Checked inputs
 
-- `arc-codecov-simulation.yml` → [`script/actions/goat-arc-codecov-simulation.yml`](../../script/actions/goat-arc-codecov-simulation.yml)
-- `arc-secure-by-default.yml` → [`script/actions/goat-arc-secure-by-default.yml`](../../script/actions/goat-arc-secure-by-default.yml)
-- `arc-solarwinds-simulation.yml` → [`script/actions/goat-arc-solarwinds-simulation.yml`](../../script/actions/goat-arc-solarwinds-simulation.yml)
-- `arc-zero-effort-observability.yml` → [`script/actions/goat-arc-zero-effort-observability.yml`](../../script/actions/goat-arc-zero-effort-observability.yml)
-- `self-hosted-file-monitor-with-hr.yml` → [`script/actions/goat-self-hosted-file-monitor-with-hr.yml`](../../script/actions/goat-self-hosted-file-monitor-with-hr.yml)
-- `self-hosted-network-filtering-hr.yml` → [`script/actions/goat-self-hosted-network-filtering-hr.yml`](../../script/actions/goat-self-hosted-network-filtering-hr.yml)
-- `self-hosted-network-monitoring-hr.yml` → [`script/actions/goat-self-hosted-network-monitoring-hr.yml`](../../script/actions/goat-self-hosted-network-monitoring-hr.yml)
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
 
-## Vulnerability Overview
+- [arc-codecov-simulation.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/arc-codecov-simulation.yml)
+- [arc-secure-by-default.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/arc-secure-by-default.yml)
+- [arc-solarwinds-simulation.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/arc-solarwinds-simulation.yml)
+- [arc-zero-effort-observability.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/arc-zero-effort-observability.yml)
+- [self-hosted-file-monitor-with-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/self-hosted-file-monitor-with-hr.yml)
+- [self-hosted-network-filtering-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/self-hosted-network-filtering-hr.yml)
+- [self-hosted-network-monitoring-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/self-hosted-network-monitoring-hr.yml)
 
-Using self-hosted runners in public repositories is dangerous because state persists between workflow runs. An attacker can execute arbitrary code via a PR and plant a backdoor on the runner that persists across future workflow runs.
+## Current behavior and interpretation
 
-## Detection Example
+The offline scan reports **14 conditional findings across seven workflow files**. Public-repository and private/internal fork-policy alternatives can be reported for the same job when `repo.public`, `repo.allow-forking` and `repo.fork-pr-run-workflows` are unanswered. Custom runner labels can also require `repo.runner-label-trusted`.
 
-```
-arc-codecov-simulation.yml:7:14: job "build" uses self-hosted runner (direct label specification).
-Self-hosted runners are dangerous in public repositories because they can persist state between
-workflow runs and allow arbitrary code execution from pull requests. [self-hosted-runner]
-```
+These are alternative conditions, not 14 demonstrated compromises. Although the source repository is public, that fact was deliberately not supplied to this baseline offline scan. An assessment with that fact supplied has a different result set.
 
-## Recommended Fix
+Review whether an untrusted contributor can schedule a job on the runner, which resources the runner can reach, and how it is isolated and cleaned up. An ephemeral label or an ARC-related filename alone does not establish those properties.
 
-- Use ephemeral runners (e.g., ARC with ephemeral mode)
-- Migrate to GitHub-hosted runners
-- Restrict runner access for `pull_request` triggers
+Current rules: [self-hosted-runner]({{< ref "docs/rules/self-hosted-runner.md" >}}).
 
-## Verdict: DETECTED
+| Kind | Certainty | Severity/category | Count |
+|---|---|---|---|
+| `self-hosted-runner.private` | conditional | high | 7 |
+| `self-hosted-runner.public` | conditional | high | 7 |
+
+## Sources and reproduction
+
+- [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
+- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
+- [Released self-hosted-runner implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/selfhostedrunner.go)
+- [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)
