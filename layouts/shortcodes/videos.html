@@ -1,0 +1,23 @@
+{{- /* Lists the videos that scripts/fetch-videos.sh put into data/videos/ and static/videos/:
+       newest sisakulint version first; within a version, the release videos (v<version>,
+       v<version>-en) before the other videos, and the Japanese narration before the English one. */ -}}
+{{- $videos := slice -}}
+{{- range $name, $v := hugo.Data.videos -}}
+  {{- $p := split $v.version "." -}}
+  {{- $key := add (mul (int (index $p 0)) 1000000) (mul (int (index $p 1)) 1000) (int (index $p 2)) -}}
+  {{- $release := in (slice (printf "v%s" $v.version) (printf "v%s-en" $v.version)) $v.name -}}
+  {{- $key = add (mul $key 100) (cond $release 10 0) (cond (eq $v.language "ja") 1 0) -}}
+  {{- $videos = $videos | append (dict "key" $key "v" $v) -}}
+{{- end -}}
+{{- if $videos -}}
+  {{- range sort $videos "key" "desc" -}}
+    {{- $v := .v }}
+<section class="release-video">
+  <h2 id="video-{{ $v.name }}">{{ $v.title }}</h2>
+  <video controls preload="metadata" width="100%" src="{{ printf "videos/%s.mp4" $v.name | relURL }}"></video>
+  <p>sisakulint v{{ $v.version }} · {{ cond (eq $v.language "ja") "Japanese narration" "English narration" }} · {{ math.Round $v.duration }} seconds</p>
+</section>
+  {{- end -}}
+{{- else }}
+<p>No release videos have been published yet.</p>
+{{- end -}}
