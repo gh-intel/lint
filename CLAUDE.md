@@ -11,7 +11,7 @@ hugo server --disableFastRender
 hugo --minify
 ```
 
-Output goes to `public/`. Current content uses ordinary links and does not call the legacy `popup_link2` shortcode, so the OGP proxy is not part of the build. If reintroducing that shortcode, account for its localhost dependency rather than assuming it works in a normal Hugo build.
+Output goes to `public/`. Pages use ordinary links; the site makes no live Open Graph fetches.
 
 ## Content structure
 
@@ -41,7 +41,7 @@ Run CLI examples against the documented binary. Keep full version information an
 
 ## Deployment
 
-The GitHub Actions workflow builds PRs and pushes to `main`, and rebuilds `main` once a day to take in new release videos. A separate job deploys only `main` to GitHub Pages. The build fetches the release videos (`scripts/fetch-videos.sh`, three attempts; a failed fetch fails the build and leaves the deployed site as it was), then runs `hugo --minify`; it does not start the Python OGP service.
+The GitHub Actions workflow builds PRs and pushes to `main`, and rebuilds `main` once a day to take in new release videos. A separate job deploys only `main` to GitHub Pages. The build fetches the release videos (`scripts/fetch-videos.sh`, three attempts; a failed fetch fails the build and leaves the deployed site as it was), then runs `hugo --minify`.
 
 ## Theme updates
 

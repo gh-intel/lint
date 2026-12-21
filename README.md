@@ -11,7 +11,7 @@ hugo server --disableFastRender
 hugo --minify
 ```
 
-The production output is `public/`. The site has no live Open Graph fetches: the current pages use ordinary source links, so building does not require the Python OGP proxy. The old `popup_link2` utility remains in the repository but is unused by published content.
+The production output is `public/`. The site has no live Open Graph fetches: pages use ordinary source links.
 
 ## Documentation sources
 
