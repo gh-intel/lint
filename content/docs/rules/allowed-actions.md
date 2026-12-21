@@ -109,7 +109,7 @@ the setting of allowed actions of GitHub (repo.allowed-actions) does not allow {
 
 **Remedy:** Ask an administrator of the repository, or of the organization that owns the repository, to allow the uses in the setting of allowed actions, or replace the uses with a uses that the setting allows.
 
-**Facts used by this finding kind:** `repo.allowed-actions`.
+**Facts used by this finding kind:** `repo.allowed-actions`, `input.repository`.
 
 [Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/allowed-actions/unstarted-run.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/allowed-actions/unstarted-run.yml).
 
@@ -123,7 +123,7 @@ the setting of allowed actions of GitHub (repo.allowed-actions) does not allow {
 
 **Remedy:** Ask an administrator of the repository, or of the organization that owns the repository, to allow the uses in the setting of allowed actions, or replace the uses with a uses that the setting allows.
 
-**Facts used by this finding kind:** `repo.allowed-actions`.
+**Facts used by this finding kind:** `repo.allowed-actions`, `input.repository`.
 
 [Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/allowed-actions/failed-job.action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/allowed-actions/failed-job.action.yml).
 
@@ -172,9 +172,8 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 A fact listed for a form can remove that finding when the answer rules out its consequence.
 
-{{< details "5 declared known false-positive forms" >}}
+{{< details "4 declared known false-positive forms" >}}
 
-- **`owner-unknown`** — A run without --repo, and a uses of an action or a reusable workflow of another repository of the same owner: the setting allows each action and each reusable workflow of the same owner, and without the name of the repository the rule does not know the owner, so the rule reports the uses; pass --repo to the linter. Applies to: `allowed-actions.unstarted-run`, `allowed-actions.failed-job`. Registry status: `todo`; requires `fact`.
 - **`same-enterprise`** — A repository of an organization of an enterprise of GitHub Enterprise Cloud, and a uses of a repository of another organization of the same enterprise: the setting allows each action of the enterprise, and the rule, which knows only the owner of the repository, reports the uses. Applies to: `allowed-actions.unstarted-run`, `allowed-actions.failed-job`. Registry status: `todo`; requires `fact`.
 - **`lockfile-sha`** — A workflow that a dependency lockfile of the repository covers, and a uses by a tag, where a pattern of the setting names the commit SHA to which the lockfile locks the tag: GitHub compares a locked uses by the commit SHA of the lockfile, so the pattern allows the uses, and the rule, which does not read the lockfile, reports the uses. Applies to: `allowed-actions.unstarted-run`, `allowed-actions.failed-job`. Registry status: `todo`; requires `repo-file`.
 - **`lockfile-pinned`** — A workflow that a dependency lockfile of the repository covers, and a uses of an action by a tag or a branch that the lockfile locks, where the setting requires a full commit SHA: a locked uses satisfies the requirement of a full commit SHA, so GitHub runs the job, and the rule, which does not read the lockfile, reports the uses. Applies to: `allowed-actions.unpinned-action`. Registry status: `todo`; requires `repo-file`.
@@ -196,7 +195,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/allowedactions.go).
+- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/allowedactions.go).
 - [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/allowed-actions).
 - [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/allowed-actions).
 - [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).

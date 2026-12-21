@@ -164,7 +164,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 - **`no-third-party-code`** — A job that runs no code of others, only commands of the runner: no one else holds the token, which the rule does not tell apart. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
 - **`called-narrows`** — A job that only calls a reusable workflow of the same repository, which writes permissions that narrow the token before any code of others runs: the called workflow can only downgrade the caller's token, and the rule does not read it. Applies to all finding kinds of this rule. Registry status: `todo`; requires `repo-file`.
-- **`default-token-read`** — A job that writes no permissions, in a repository whose default token is read. Applies to: `permissions.unwritten`. Facts that can resolve this form: `repo.default-token-write`.
+- **`default-token-read`** — A job that writes no permissions, in a repository whose default token is read. Applies to: `permissions.unwritten`. Facts that can resolve this form: `repo.default-token-write` (the answer `false` removes the finding).
 - **`actions-not-allowed`** — A workflow whose run GitHub does not start, or a job that GitHub fails in the step "Set up job", because of the setting of allowed actions of GitHub (the fact repo.allowed-actions, which the quality rule allowed-actions reads): GitHub does not start a run of a workflow that has a uses, or that calls a reusable workflow that has a uses, that the setting does not allow, and fails a job before any step of the job runs when a step of a composite action that the job runs has a uses that the setting does not allow, or when the setting requires a full commit SHA and a step names an action by a tag or a branch. The harm that the finding reports happens only when GitHub runs the workflow or the job, and the rule does not read repo.allowed-actions. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
@@ -183,7 +183,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go).
+- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go).
 - [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/permissions).
 - [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/permissions).
 - [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).

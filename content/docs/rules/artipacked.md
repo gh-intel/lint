@@ -198,7 +198,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 - **`credential-removed`** — A step before the upload that removes the credential that actions/checkout wrote to .git/config: a second checkout of the same path with persist-credentials false, or git config --unset-all http.https://github.com/.extraheader. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
 - **`fork-pull-request`** — Pull_request from a fork, whose token is read whatever permissions say, unless a private repository sends a token that writes to the runs of pull requests from forks: the rule reads permissions only. Applies to: `artipacked.github-token`. Registry status: `todo`; requires `same-file`, `fact`.
 - **`unknown-version`** — A ref whose version is not known (@main) of actions/checkout or actions/upload-artifact, read in the worst case: the main of actions/checkout now keeps the token out of .git/config. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
-- **`default-token-read`** — A job that writes no permissions, in a repository whose default token is read. Applies to: `artipacked.github-token`. Facts that can resolve this form: `repo.default-token-write`.
+- **`default-token-read`** — A job that writes no permissions, in a repository whose default token is read. Applies to: `artipacked.github-token`. Facts that can resolve this form: `repo.default-token-write` (the answer `false` removes the finding).
 - **`actions-not-allowed`** — A workflow whose run GitHub does not start, or a job that GitHub fails in the step "Set up job", because of the setting of allowed actions of GitHub (the fact repo.allowed-actions, which the quality rule allowed-actions reads): GitHub does not start a run of a workflow that has a uses, or that calls a reusable workflow that has a uses, that the setting does not allow, and fails a job before any step of the job runs when a step of a composite action that the job runs has a uses that the setting does not allow, or when the setting requires a full commit SHA and a step names an action by a tag or a branch. The harm that the finding reports happens only when GitHub runs the workflow or the job, and the rule does not read repo.allowed-actions. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
@@ -225,7 +225,7 @@ The fix check covers the selected rules. Run the full rule selection as well bef
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artipacked.go).
+- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artipacked.go).
 - [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/artipacked).
 - [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/artipacked).
 - [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).

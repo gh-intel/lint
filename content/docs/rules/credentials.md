@@ -186,7 +186,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 {{< details "1 declared known false-positive forms" >}}
 
-- **`private-repository`** — A private or internal repository, where the password is credentials.private: whoever may read the repository reads it. Applies to: `credentials.public`. Facts that can resolve this form: `repo.public`.
+- **`private-repository`** — A private or internal repository, where the password is credentials.private: whoever may read the repository reads it. Applies to: `credentials.public`. Facts that can resolve this form: `repo.public` (the answer `false` removes the finding).
 
 {{< /details >}}
 
@@ -204,7 +204,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/credentials.go).
+- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/credentials.go).
 - [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/credentials).
 - [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/credentials).
 - [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).

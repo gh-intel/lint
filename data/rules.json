@@ -1,6 +1,6 @@
 {
-  "version": "v0.4.2",
-  "source": "https://github.com/gh-intel/sisakulint/tree/v0.4.2",
+  "version": "v0.4.5",
+  "source": "https://github.com/gh-intel/sisakulint/tree/v0.4.5",
   "security": [
     {
       "id": "action-list",
@@ -136,7 +136,7 @@
       "fixes": [
         {
           "id": "pin-sha",
-          "safety": "safe"
+          "safety": "review"
         }
       ]
     },
@@ -200,7 +200,7 @@
     },
     {
       "id": "output-clobbering",
-      "summary": "A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step",
+      "summary": "A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too",
       "path": "docs/rules/output-clobbering/",
       "severity": "critical",
       "defaultRun": "always",
@@ -245,7 +245,7 @@
     },
     {
       "id": "secret-in-log",
-      "summary": "A value the shell made from a secret is printed to the log of the run; the runner registers the secret, each line of the secret and encoded forms of the secret such as the base64 of the secret, and masks only those strings",
+      "summary": "A value the shell made from a secret is printed to the log of the run; the runner masks only what it registers (derived-unmasked)",
       "path": "docs/rules/secret-in-log/",
       "severity": "critical",
       "defaultRun": "always",
@@ -346,7 +346,7 @@
       "fixes": [
         {
           "id": "pin-head-sha",
-          "safety": "safe"
+          "safety": "review"
         },
         {
           "id": "pin-head-sha-review",
@@ -440,6 +440,22 @@
       "id": "missing-timeout-minutes",
       "summary": "A job on a runner writes no timeout-minutes, so a job that stops making progress runs for 360 minutes before GitHub cancels the job",
       "path": "docs/rules/missing-timeout-minutes/",
+      "severity": null,
+      "defaultRun": "named",
+      "fixes": []
+    },
+    {
+      "id": "never-true-job-if",
+      "summary": "The if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event",
+      "path": "docs/rules/never-true-job-if/",
+      "severity": null,
+      "defaultRun": "always",
+      "fixes": []
+    },
+    {
+      "id": "private-key-in-secrets",
+      "summary": "A step passes a secret to private-key of actions/create-github-app-token, ssh-key of actions/checkout or ssh-private-key of webfactory/ssh-agent, so a private key that does not expire is kept in the secrets of the repository or the organization",
+      "path": "docs/rules/private-key-in-secrets/",
       "severity": null,
       "defaultRun": "named",
       "fixes": []

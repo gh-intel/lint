@@ -123,11 +123,15 @@ Fix availability is decided for each finding. A declared fix can still be unavai
 
 | Fix kind | Safety | Change |
 |---|---|---|
-| `pin-sha` | `safe` | Pin the ref to the full SHA of the commit the runner runs for it now. |
+| `pin-sha` | `review` | Pin the ref to the full SHA of the commit the runner runs for it now. |
 
 `--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
 
 **`pin-sha` required facts:** `git.ref-commit`.
+
+**`pin-sha` possible side effects:**
+
+- `ref-resolution-assumed`: The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix.
 
 The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
 
@@ -202,7 +206,7 @@ Earlier releases used `ref-confusion` for checks now covered wholly or partly by
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/commitsha.go).
+- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/commitsha.go).
 - [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/commit-sha).
 - [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/commit-sha).
 - [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
