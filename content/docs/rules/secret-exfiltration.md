@@ -80,7 +80,7 @@ sisakulint --root . --rule secret-exfiltration \
 
 ### Detection condition
 
-The registry's message template under [Findings and remedies](#findings-and-remedies) keeps the older file-of-facts-only wording. The condition below describes v0.4.5 behavior.
+The registry's message template under [Findings and remedies](#findings-and-remedies) keeps the older file-of-facts-only wording, which is reported upstream as [sisakulint#1037](https://github.com/gh-intel/sisakulint/issues/1037). The condition below describes v0.4.5 behavior.
 
 **Detection condition:** A modeled request carries a named secret or the job's token, and request.destination-trusted for that secret and destination equals false. For a non-GITHUB_TOKEN secret in a fork-only pull-request job, repo.fork-pr-secrets must also equal true. If no other condition rules the finding out, unanswered required facts leave this condition unresolved and the finding conditional.
 

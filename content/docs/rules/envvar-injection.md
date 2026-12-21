@@ -55,7 +55,7 @@ jobs:
 
 ### Read the result in context
 
-Keeping data in the same step's environment avoids this cross-step serialization when no later step needs it. An environment-file fix does not make the eventual consumer safe if it interprets the value as code. Carriage returns, shell behavior, and the runner's exact framing matter for custom serializers.
+Keeping data in the same step's environment avoids this cross-step serialization when no later step needs it. An environment-file fix does not make the eventual consumer safe if it interprets the value as code. A custom serializer must also control line endings. The runner splits the file into lines at `\n`, and a bare carriage return ends no line. On Linux and macOS runners, a carriage return before `\n` stays in the line: a value keeps it, and in a `NAME<<DELIMITER` block it becomes part of the delimiter, so the block closes only on a line that ends the way the opening line does. Windows runners also accept `\r\n` as a line end. Source: [runner file-command parser at v2.337.0](https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/FileCommandManager.cs#L382-L495).
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|

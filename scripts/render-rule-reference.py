@@ -210,12 +210,14 @@ def apply_corrections(registry, corrections):
     rules = {r["id"]: r for section in KINDS for r in registry[section]}
     for correction in corrections:
         where = f"{correction['rule']} {'/'.join(correction['field'])}"
-        target = rules[correction["rule"]]
+        target = rules.get(correction["rule"])
         *parents, key = correction["field"]
         for name in parents:
-            target = target[name] if isinstance(target, dict) else next(
-                item for item in target if item["id"] == name)
-        if target.get(key) != correction["registry"]:
+            if isinstance(target, dict):
+                target = target.get(name)
+            elif isinstance(target, list):
+                target = next((item for item in target if item["id"] == name), None)
+        if not isinstance(target, dict) or target.get(key) != correction["registry"]:
             raise SystemExit(f"{where}: the registry text is not the corrected one; "
                              "check the correction against this release")
         target[key] = correction["text"]

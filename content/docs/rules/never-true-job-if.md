@@ -15,7 +15,7 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 ## Understand the problem
 
-GitHub evaluates a job's `if` against the payload of the event that started the run. When no event and activity type in the workflow's `on` can make the `if` true, GitHub skips the job in every run. The job's steps never run, and by default GitHub also skips the jobs that need it. The `if` still reads like a working guard, so a reviewer can miss that the job never runs.
+GitHub evaluates a job's `if` against the payload of the event that started the run. When no event and activity type in the workflow's `on` can make the `if` true, GitHub skips the job in every run. The job's steps never run. GitHub also skips a job that needs it unless that job's `if` uses a status check function such as `always()` to continue ([GitHub documentation of `needs`](https://github.com/github/docs/blob/5815d11586b0796688963a98c889680e60d72dc4/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md)); the released fixture [`job.needs.yml`](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.needs.yml) notes the skip for a dependent job with no `if` and for one with `if: failure()`. The `if` still reads like a working guard, so a reviewer can miss that the job never runs.
 
 ### Follow the example
 
@@ -58,7 +58,7 @@ jobs:
 
 ### Read the result in context
 
-This rule runs in the default selection (`default_run: always`). It is a quality rule, so its finding has no severity and sets no exit-code bit. A literal `if: false` or `if: ${{ false }}` turns a job or a step off on purpose and is not reported. A job that GitHub skips only because a job it needs is skipped is not reported either, because its own `if` can still be true. The `never-true-job-if.step` kind reports a `run:` step whose `if` is false in every run, by the values of the job's matrix or by the payload of every event. In v0.4.5, the rule does not report a `uses:` step whose `if` is false in every run.
+This rule runs in the default selection (`default_run: always`). It is a quality rule, so its finding has no severity and sets no exit-code bit. A literal `if: false` or `if: ${{ false }}` turns a job or a step off on purpose and is not reported. A job that GitHub skips only because a job it needs is skipped is not reported either, because its own `if` can still be true. The `never-true-job-if.step` kind reports a `run:` step whose `if` is false in every run, by the values of the job's matrix or by the payload of every event. In v0.4.5, the rule does not report a `uses:` step whose `if` is false in every run. The consequence that v0.4.5 prints for `never-true-job-if.job` says that the jobs that need the job do not run; the reference below states GitHub's exception for a status check function instead, as reported upstream in [sisakulint#1039](https://github.com/gh-intel/sisakulint/issues/1039).
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
@@ -105,7 +105,7 @@ The detection text below is the release registry’s template. Braced names stan
 the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}
 ```
 
-**Consequence:** GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either.
+**Consequence:** GitHub skips the job in every run, so the job never runs, and its steps do not run either; a job that needs it is skipped too, unless that job's if uses a status check function such as always() to continue.
 
 **Remedy:** Write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if.
 
