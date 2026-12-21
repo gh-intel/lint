@@ -11,7 +11,7 @@ A request of the workflow is configured to carry a secret or the job's token to 
 
 This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
-**Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.2 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
+**Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.5 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
 
 <!-- sisakulint-rule-lesson:start -->
 

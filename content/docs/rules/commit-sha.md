@@ -34,7 +34,7 @@ jobs:
 
 ### Change the relevant boundary
 
-Resolve and review the intended release, then write its full commit SHA. The comparison uses a tagged-source fixture's full checkout SHA. Keep a version comment and configure an update tool so that pinning does not leave the dependency permanently stale. The automatic pin fix needs a resolution fact and is one of the release's two `safe` fix kinds.
+Resolve and review the intended release, then write its full commit SHA. The comparison uses a tagged-source fixture's full checkout SHA. Keep a version comment and configure an update tool so that pinning does not leave the dependency permanently stale. The automatic pin fix needs a resolution fact. Its safety is `review`, so plain `--fix` does not write it and `--fix=review` does: the fix pins the commit that the fact gives for the name, which is the tag when a tag and a branch share that name.
 
 ```yaml
 on: push
