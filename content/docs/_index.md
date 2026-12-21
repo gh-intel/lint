@@ -66,8 +66,8 @@ The [case-study reading guide](case-studies/) groups useful starting points by t
 
 ## Release sources
 
-**Verification baseline:** the current rule catalog and general reference were checked against [v0.4.2](https://github.com/gh-intel/sisakulint/tree/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8). Individual features can differ between releases: version-specific changes are noted where relevant, source links are pinned, and reproduced examples identify the binary used. For your installed version, consult `sisakulint --version`, `--help`, `--registry=full`, and the matching release notes.
+**Verification baseline:** the current rule catalog and general reference were checked against [v0.4.5](https://github.com/gh-intel/sisakulint/tree/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3). Individual features can differ between releases: version-specific changes are noted where relevant, source links are pinned, and reproduced examples identify the binary used. For your installed version, consult `sisakulint --version`, `--help`, `--registry=full`, and the matching release notes.
 
 Reference sources include the [released README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md), [migration specification](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md), and the registry emitted by `sisakulint --registry=full`.
 
-The [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), and [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2) release notes explain the changes between those versions.
+The [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), and [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5) release notes explain the changes between those versions.

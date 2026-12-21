@@ -45,7 +45,7 @@
     "id": "quality",
     "title": "Workflow quality",
     "kind": "quality",
-    "description": "Find reliability and maintenance problems in expressions, conditions, action paths, runtimes, caching, timeouts, private keys, and repository configuration. These findings have no security severity.",
+    "description": "Find reliability and maintenance problems in expressions, conditions that never hold, action paths, runtimes, caching, timeouts, private keys kept in secrets, and repository configuration. These findings have no security severity.",
     "rules": ["expression", "cond", "never-true-job-if", "env-var", "uses-path", "missing-timeout-minutes", "cache-bloat", "deprecated-commands", "deprecated-node-runtime", "archived-uses", "dependabot-github-actions", "dependency-review-settings", "allowed-actions", "unset-configuration-variable", "private-key-in-secrets"]
   }
 ]

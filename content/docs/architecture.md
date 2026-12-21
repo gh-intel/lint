@@ -102,7 +102,7 @@ The CLI consults explicit `--fact` answers, relevant repository files, a supplie
 
 Sources: [fact states](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/facts/doc.go), [CLI resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go).
 
-There is a separate boundary when the implementation cannot construct a query for a location at all. In v0.4.2, checkout/artifact operations inside a remote called workflow, or inputs that cannot be named by a fact, can omit the execution query and proceed as though execution were possible. An unnameable input can also omit the `pull_request_target` policy query. Other conditions still apply, but these paths need not become conditional merely because that particular question was not asked. Inspect the finding's actual condition and the rule's scope; absence of a fact entry is not evidence that the answer was verified.
+There is a separate boundary when the implementation cannot construct a query for a location at all. In v0.4.2, checkout/artifact operations inside a remote called workflow, or inputs that cannot be named by a fact, could omit the execution query and proceed as though execution were possible, and an unnameable input could omit the `pull_request_target` policy query. Since v0.4.3, the condition holds a leaf `{"kind": "<fact kind>", "unasked": true}` for each such fact instead. No source can answer that leaf, so the finding is conditional rather than confirmed. Inspect the finding's actual condition and the rule's scope; absence of a fact entry is not evidence that the answer was verified.
 
 Sources: [checkout query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/untrustedcheckout.go), [artifact query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artifactpoisoning.go), [event-policy query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/eventpolicy.go).
 
@@ -128,7 +128,7 @@ sisakulint --root . --rule permissions --format json --fact repo.default-token-w
 sisakulint --root . --rule permissions --format json --fact repo.default-token-write=true
 ```
 
-| Answer about the repository default | Recorded v0.4.2 result | Exit status |
+| Answer about the repository default | Recorded v0.4.5 result | Exit status |
 |---|---|---|
 | No answer | `permissions.unwritten`, high, conditional on the default allowing writes | `2` |
 | `false` | No finding from the selected rule | `0` |
@@ -136,7 +136,7 @@ sisakulint --root . --rule permissions --format json --fact repo.default-token-w
 
 These runs select only `permissions` to isolate the fact's effect. They do not assess every rule. A confirmed result establishes the declared permission exposure under the rule's prerequisites; it does not establish that the pinned checkout action is malicious. Likewise, `false` removes this finding without certifying the entire workflow. Write the scopes the job actually needs rather than supplying a convenient answer to silence a result.
 
-Source: [permission rule and its prerequisites](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go). The table was reproduced with the official v0.4.2 binary at commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`.
+Source: [permission rule and its prerequisites](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go). The table was reproduced with the official v0.4.5 binary at commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`.
 
 ## Certainty and severity answer different questions
 
@@ -161,7 +161,7 @@ Use `--add-attacker` when the review deliberately includes a supported additiona
 
 ## Call paths and boundaries
 
-For local composite actions and reusable workflows, caller context can supply the events and inputs relevant to the callee. The v0.4.2 report also records `call_paths`: routes from a workflow's `uses` calls to a reported location. These routes help a reviewer find the caller that exposes the action; they are distinct from the finding's data-flow evidence. A call path does not mean every step output or job output has been traced through arbitrary producer code.
+For local composite actions and reusable workflows, caller context can supply the events and inputs relevant to the callee. Since v0.4.2, the report also records `call_paths`: routes from a workflow's `uses` calls to a reported location. These routes help a reviewer find the caller that exposes the action; they are distinct from the finding's data-flow evidence. A call path does not mean every step output or job output has been traced through arbitrary producer code.
 
 Online or supplied definitions can expose remote composite actions to depth 4 and remote reusable workflows to depth 3. Rule coverage within those definitions varies. `unread_uses` identifies external definitions that were not requested; it is report metadata, not a finding or an exit-status bit. A requested definition that cannot be read can instead produce a rule-specific inconclusive finding.
 
@@ -184,7 +184,7 @@ flowchart TD
     D -->|No| F["Reject the proposed edit set"]
 {{< /mermaid >}}
 
-This is a bounded verification contract. Inconclusive findings are excluded from the confirmed/conditional fingerprint comparison, skipped rules do not participate, and the engine does not execute the resulting workflow to prove behavior preservation. The released catalog has 15 fix kinds across 12 rules; only action SHA pinning and the supported checkout head-SHA fix are classified as safe. Other declared fixes require review, including the environment-variable rewrite for code injection.
+This is a bounded verification contract. Inconclusive findings are excluded from the confirmed/conditional fingerprint comparison, skipped rules do not participate, and the engine does not execute the resulting workflow to prove behavior preservation. The released catalog has 15 fix kinds across 12 rules, and v0.4.5 classifies all of them as review fixes, including the environment-variable rewrite for code injection. Action SHA pinning and the supported checkout head-SHA fix, safe through v0.4.4, now declare the possible side effects `ref-resolution-assumed` and `approved-head-assumed`.
 
 Fix descriptions distinguish the intended change from possible side effects. Disabling persisted checkout credentials can break a later authenticated push; moving an artifact out of the workspace can break a later step's path; replacing a merge checkout with a head checkout changes the code being tested. The registry lists a fix kind's possible side effects, while an individual reported fix records the applicable side-effect identifiers. Review those alongside the diff, especially when the intended workflow behavior matters as much as removing the finding.
 

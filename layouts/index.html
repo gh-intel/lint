@@ -87,7 +87,7 @@
         </div>
         <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Explicit fix safety</span></div>
       </div>
-      <div class="sk-term" role="region" aria-label="Executed v0.4.2 example">
+      <div class="sk-term" role="region" aria-label="Executed {{ hugo.Data.home_example.version }} example">
         <div class="sk-term-bar"><i></i><i></i><i></i><span class="sk-term-title">{{ hugo.Data.home_example.version }} · public example repository</span></div>
         <div class="sk-term-body">
           <span class="sk-term-line sk-term-dim"># Analyze the code-injection rule only</span>
@@ -192,11 +192,11 @@
         <article class="sk-feature"><h3>Workflow-aware analysis</h3><p>Triggers, known job conditions, permissions, checkout revisions, and expression sources affect whether an attacker can reach a dangerous operation. Supported local calls retain their caller context. Output values and unsupported script forms can remain inconclusive.</p><a href="{{ "docs/architecture/" | relURL }}">How the engine reasons →</a></article>
         <article class="sk-feature"><h3>Repository facts with provenance</h3><p>Repository visibility, action versions, and deployment settings are facts outside the YAML. Run offline with supplied answers or request available answers with <code>--online</code>. A missing answer stays visible as a condition, so reviewers know what they still need to establish.</p><a href="{{ "docs/configuration/" | relURL }}">Work with facts →</a></article>
         <article class="sk-feature"><h3>Security for AI workflows</h3><p>Review supported AI actions as part of the surrounding pipeline: untrusted prompt text, excessive tool grants, broad triggers, sandbox settings, and execution of agent-edited code. Each check addresses a particular boundary; static analysis does not predict an agent's every response.</p><a href="#category-ai-actions">Explore AI action rules →</a></article>
-        <article class="sk-feature"><h3>Edits you can inspect</h3><p>The engine edits supported YAML forms, preserves their source structure, and rechecks the selected rules. Safe fixes and changes with declared side effects are separate. Start with a diff, then inspect the workflow behavior that the change is intended to preserve.</p><a href="{{ "docs/architecture/" | relURL }}#fixes">Understand fix validation →</a></article>
+        <article class="sk-feature"><h3>Edits you can inspect</h3><p>The engine edits supported YAML forms, preserves their source structure, and rechecks the selected rules. Each fix kind declares its safety class and possible side effects; v0.4.5 classifies every fix kind as review, so only <code>--fix=review</code> applies one. Start with a diff, then inspect the workflow behavior that the change is intended to preserve.</p><a href="{{ "docs/architecture/" | relURL }}#fixes">Understand fix validation →</a></article>
         <article class="sk-feature"><h3>Reports for developers and automation</h3><p>Use line output during a review, JSON for a CI policy, or SARIF for code-scanning integrations. JSON reports distinguish security and quality findings, list skipped rules and unread inputs, and include supported call paths. Their evidence also gives coding agents concrete changes to propose.</p><a href="{{ "docs/ci-integration/" | relURL }}">Build a CI gate →</a></article>
         <article class="sk-feature"><h3>Examples that expose the boundary</h3><p>Each rule pairs its detection contract with examples, fixes, and forms the analyzer cannot decide or does not detect. Public case studies connect those rules to real disclosures while keeping the original vulnerability separate from the specific input scanned here.</p><a href="{{ "docs/coverage/" | relURL }}">Evaluate coverage →</a></article>
       </div>
-      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
+      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md">v0.4.5 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5">release notes</a>.</p>
     </div>
   </section>
 
@@ -267,10 +267,7 @@ sisakulint --root .
 <span class="sk-comment"># Write a JSON report and a SARIF file</span>
 sisakulint --root . --report report.json --sarif results.sarif
 
-<span class="sk-comment"># Preview safe fixes; no input files are changed</span>
-sisakulint --root . --fix --dry-run
-
-<span class="sk-comment"># Include review-class fixes in the preview</span>
+<span class="sk-comment"># Preview all available fixes; no input files are changed</span>
 sisakulint --root . --fix=review --dry-run</code></pre>
       <p class="sk-source-note">Continue with <a href="{{ "docs/ci-integration/" | relURL }}">CI integration and report handling</a>, <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>, or the <a href="{{ "docs/migration/" | relURL }}">v0.4 migration guide</a>.</p>
     </div>
@@ -308,8 +305,8 @@ sisakulint --root . --fix=review --dry-run</code></pre>
       <h2>Before you automate a scan.</h2>
       <div class="sk-faq">
         <details><summary>Does sisakulint need network access?</summary><p>A local run is offline by default. <code>--online</code> asks GitHub for unanswered facts and can read supported external composite actions and reusable workflows. <code>--remote</code> reads a repository through the GitHub API. The token source is the <code>GITHUB_TOKEN</code> environment variable. See <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>.</p></details>
-        <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> runs only when named. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> selects exact rule IDs.</p></details>
-        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in the documented registry, and only {{ $counts.Get "safeFixes" }} kinds are classified as safe. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
+        <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> and <code>private-key-in-secrets</code> run only when named. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> selects exact rule IDs.</p></details>
+        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in the documented registry, and {{ with $counts.Get "safeFixes" }}only {{ . }} kinds are classified as safe{{ else }}none of them is classified as safe, so <code>--fix</code> alone writes no change{{ end }}. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
         <details><summary>Will my old commands and configuration still work?</summary><p>v0.4.0 introduced the rewritten engine with breaking changes to flags, rule IDs, report formats, and exit statuses. Configuration is read only with <code>--config FILE</code>. v0.4.1 removed <code>--no-assumptions</code>, and v0.4.2 added required <code>call_paths</code> to JSON findings without changing the schema identifier. Use the <a href="{{ "docs/migration/" | relURL }}">migration guide</a>.</p></details>
         <details><summary>Does a clean report prove that a workflow is safe?</summary><p>No. Interpret the result with the rules that ran, supplied facts, attacker model, and each rule's documented undetected forms. <code>--explain all</code> and the individual rule pages expose those limits.</p></details>
       </div>

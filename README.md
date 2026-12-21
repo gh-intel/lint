@@ -15,16 +15,16 @@ The production output is `public/`. The site has no live Open Graph fetches: the
 
 ## Documentation sources
 
-- [Released source](https://github.com/gh-intel/sisakulint/tree/v0.4.2), especially `README.md`, `MIGRATION.md`, and `actions/rules/`.
+- [Released source](https://github.com/gh-intel/sisakulint/tree/v0.4.5), especially `README.md`, `MIGRATION.md`, and `actions/rules/`.
 - The official binary's `--registry=full` output is the authority for rule IDs, finding kinds, defaults, safety classes, side effects, and declared coverage limits.
-- [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), and [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2) release notes document version-specific changes. Do not carry counts or CLI behavior from an earlier release into a current page without checking it.
+- [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), and [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5) release notes document version-specific changes. Do not carry counts or CLI behavior from an earlier release into a current page without checking it.
 
 ## Content map
 
 - `layouts/index.html` renders the landing page; editing `content/_index.md` alone does not update it.
 - `content/docs/` contains getting started, CI integration, CLI, configuration, architecture, case-study, coverage, and migration guides.
 - `content/docs/rules/` contains the current rule pages and preserved legacy URLs. A legacy ID is a migration topic, not another current rule.
-- `data/rule-example-results.json` and `scripts/check-rule-examples.py` record and replay the 96 inline tutorial examples with their exact public fixture facts.
+- `data/rule-example-results.json` and `scripts/check-rule-examples.py` record and replay the 100 inline tutorial examples with their exact public fixture facts.
 - `data/rules.json` records the versioned catalog. The landing page derives its counts and links from this file.
 - `data/rule_categories.json` groups all current rules for the landing page, rule index, and sidebar. It is a reading aid, not a set of CLI selection aliases. Each rule belongs to exactly one navigation category.
 - `layouts/partials/docs/menu-filetree.html` organizes the sidebar without changing existing page URLs. It keeps the current rule's category open and puts the adoption guides before the reference catalog.
@@ -39,7 +39,7 @@ The landing page retains its Tokyo/neon identity. DEF CON 34 Demo Labs is featur
 The documentation uses its own layouts in `layouts/_default/` and `layouts/partials/docs/`, styled by `static/css/docs.css`. The pinned Hugo Book module still supplies shortcodes and rendering helpers. The site adds no frontend package build step.
 
 - Search opens with **Ctrl/Cmd + K** and loads `search.json` only when needed. Its index covers the full text of visible documentation, includes heading links, and maps old rule names to current rules. The index is loaded on demand; do not truncate rule limitations or finding/fix descriptions.
-- The rule explorer filters the 48 current rules by text and Security / Quality. The case explorer filters by project, mechanism, advisory ID, and collection, showing 12 matches at a time. Filter text, selected tab and visible case count are restored together on history navigation.
+- The rule explorer filters the 50 current rules by text and Security / Quality. The case explorer filters by project, mechanism, advisory ID, and collection, showing 12 matches at a time. Filter text, selected tab and visible case count are restored together on history navigation.
 - Rule lessons precede the complete, expandable reference. Direct links into the reference open the required disclosures. Printing expands article disclosures and restores their prior state afterward. Code-copy controls preserve the rendered example text.
 - Mobile navigation uses the same 820px breakpoint in CSS and JavaScript. Keep keyboard focus, Escape, accessible names, and the current-page indicator working when changing the shell. At widths up to 1190px, a collapsible on-page outline replaces the desktop outline; keep its IDs distinct and the target links equivalent.
 
@@ -66,9 +66,9 @@ The checker verifies the GOAT commit and the recorded input hashes before compar
 
 ## Reproduce the rule tutorials
 
-The 48 current rule pages each contain a marked lesson with a problem and comparison YAML. These 96 inputs are a separate corpus from the case studies. Some comparisons deliberately change a fixture to make the explanation useful; the displayed YAML, rather than the unmodified upstream fixture, is the input to this checker.
+The 50 current rule pages each contain a marked lesson with a problem and comparison YAML. These 100 inputs are a separate corpus from the case studies. Some comparisons deliberately change a fixture to make the explanation useful; the displayed YAML, rather than the unmodified upstream fixture, is the input to this checker.
 
-Prepare a checkout of the public `gh-intel/sisakulint` repository at the commit recorded in `data/rule-example-results.json` (currently the v0.4.2 tag), then run:
+Prepare a checkout of the public `gh-intel/sisakulint` repository at the commit recorded in `data/rule-example-results.json` (currently the v0.4.5 tag), then run:
 
 ```sh
 python3 scripts/check-rule-examples.py \
@@ -83,10 +83,34 @@ When changing a tutorial, review the mechanism as well as the output. An upstrea
 ## Updating a release
 
 1. Check the tagged source and release notes, then verify the official binary version and archive checksum.
-2. Compare `sisakulint --registry=full` with the current catalog. Check security and quality rules separately, including default selection, finding certainty, fix safety, and limitations.
-3. Update the guides, rule pages, catalog (including its reference version), landing example, and schema guidance together. Keep general headings and installation instructions release-neutral; label version-specific changes where they matter, and retain pinned source links and measured results. Update the documentation overview's verification baseline as part of the same change. Preserve old documentation URLs with migration pages or aliases.
-4. Re-run documented cases with their exact inputs and facts. A general hardening finding does not establish detection of an advisory's vulnerability; an example result does not establish repository-wide or universal coverage.
-5. Build with the pinned Hugo version and inspect internal links, desktop/mobile layouts, and long rule tables before opening a PR.
+2. Regenerate the rule reference from the release's registry. The script rewrites each rule page's generated header and reference sections and `data/rules.json`; it adds a page, with an empty lesson, for a new rule. It never changes front matter or a lesson.
+
+   ```sh
+   sisakulint --registry=full > registry.json
+   python3 scripts/render-rule-reference.py --registry registry.json \
+     --version vX.Y.Z --source /path/to/sisakulint-source --check
+   python3 scripts/render-rule-reference.py --registry registry.json \
+     --version vX.Y.Z --source /path/to/sisakulint-source --write
+   ```
+
+   `--check` prints the differences first. `data/registry-corrections.json` replaces registry text that the release's own behavior contradicts, and records the exact text it replaces. When a release changes that text, the script stops; check the correction against the new release, then update or remove it.
+3. Re-record the measured examples with the new binary, then check them again. Each `RECORDED CHANGE` line names an example whose result changed; review the explanation around it by hand. The rule checker also fails when a rule has no recorded lesson.
+
+   ```sh
+   python3 scripts/check-rule-examples.py --binary /path/to/sisakulint \
+     --source /path/to/sisakulint-source --record
+   python3 scripts/check-case-examples.py --binary /path/to/sisakulint \
+     --goat-root /path/to/github-actions-goat --record
+   ```
+
+4. Update the guides, lessons, case studies, landing example, and schema guidance. Keep general headings and installation instructions release-neutral; label version-specific changes where they matter. Update the documentation overview's verification baseline as part of the same change. Preserve old documentation URLs with migration pages or aliases. A general hardening finding does not establish detection of an advisory's vulnerability; an example result does not establish repository-wide or universal coverage.
+5. Check that every source link names the documented release and resolves at it. The script needs a clone of the public repository with its tags.
+
+   ```sh
+   python3 scripts/check-source-links.py --source /path/to/sisakulint-clone
+   ```
+
+6. Build with the pinned Hugo version and inspect internal links, desktop/mobile layouts, and long rule tables before opening a PR.
 
 ## Writing explanations
 
