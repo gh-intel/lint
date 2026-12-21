@@ -34,7 +34,7 @@ The run reports **24 confirmed quality findings** for `dependabot-github-actions
 
 The rule retains its historic name but checks both update tools. Absence of a particular Dependabot filename alone is not sufficient to describe a repository as unmaintained. A SHA-pinned action also needs an update process; pinning does not keep it current.
 
-These quality findings have no security severity and set no exit-code bit. v0.4.2 provides **no automatic fix** for this rule. Configure the intended update tool, directories and schedule manually, then rescan the complete repository so its configuration files are available.
+These quality findings have no security severity and set no exit-code bit. v0.4.5 provides **no automatic fix** for this rule. Configure the intended update tool, directories and schedule manually, then rescan the complete repository so its configuration files are available.
 
 Current rules: [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}).
 

@@ -56,7 +56,7 @@ The example is a fragment, not a complete workflow. It was **not executed as a s
 
 ## Relationship to the advisory
 
-v0.4.2 has no rule that determines the installed runner’s exposure to this Docker-encoding bug. [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}), [unpinned-images]({{< ref "docs/rules/unpinned-images.md" >}}) concern other workflow properties. A trigger or image-pinning finding is not detection of CVE-2022-39321.
+v0.4.5 has no rule that determines the installed runner’s exposure to this Docker-encoding bug. [envvar-injection]({{< ref "docs/rules/envvar-injection.md" >}}), [unpinned-images]({{< ref "docs/rules/unpinned-images.md" >}}) concern other workflow properties. A trigger or image-pinning finding is not detection of CVE-2022-39321.
 
 ## Remediation
 

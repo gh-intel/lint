@@ -21,10 +21,10 @@ Pinning still leaves two review tasks. Someone must decide that the selected com
 
 The recorded scan has **72 confirmed `commit-sha` findings**. The rule concerns remote action or reusable workflow references that are not full commit SHAs. A tag called `latest` has no special immutability guarantee and need not point to the most recent release; tags and branches are controlled by their maintainers.
 
-Pinning identifies a particular commit. It does not establish that the code is trustworthy or freeze every transitive dependency. The rule’s `pin-sha` fix is classified as safe only when the necessary ref-resolution facts are available. Preview the actual proposed diff and review the resolved commit:
+Pinning identifies a particular commit. It does not establish that the code is trustworthy or freeze every transitive dependency. The rule’s `pin-sha` fix needs the ref-resolution fact `git.ref-commit` and has **review** safety: when a tag and a branch share the name, it pins the tag’s commit, which may not be the commit the runner ran. `--fix` alone does not apply it, so preview the actual proposed diff with `--fix=review` and review the resolved commit:
 
 ```sh
-sisakulint --root github-actions-goat --online --rule commit-sha --fix --dry-run
+sisakulint --root github-actions-goat --online --rule commit-sha --fix=review --dry-run
 ```
 
 This command is an additional online operation, not the offline run summarized here. The recorded scan did not fetch ref-resolution facts or apply any fixes.

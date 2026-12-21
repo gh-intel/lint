@@ -32,7 +32,7 @@ The run reports **21 conditional `permissions` findings**. When no applicable pe
 
 `GITHUB_TOKEN` scopes and exposure of separately supplied secrets are different controls. Reducing token permissions does not remove a secret passed to a process, and an explicit permissions block is not automatically least privilege.
 
-The v0.4.2 `permissions` rule provides **no automatic fix**. Determine the scopes each job needs and write them explicitly. The earlier promise that `-fix on` would safely add `permissions: {}` was incorrect for this release.
+The v0.4.5 `permissions` rule provides **no automatic fix**. Determine the scopes each job needs and write them explicitly. The earlier promise that `-fix on` would safely add `permissions: {}` was incorrect for this release.
 
 Current rules: [permissions]({{< ref "docs/rules/permissions.md" >}}).
 

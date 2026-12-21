@@ -38,7 +38,7 @@ sisakulint --root github-actions-goat --rule missing-timeout-minutes --format js
 
 This command runs only that named rule. A missing timeout means the job uses GitHub’s default of 360 minutes; the appropriate limit depends on the job. Quality findings set no exit-code bit.
 
-v0.4.2 provides **no timeout auto-fix**. The old promise to insert `timeout-minutes: 5` is not a current feature, and five minutes is not a universal safe limit.
+v0.4.5 provides **no timeout auto-fix**. The old promise to insert `timeout-minutes: 5` is not a current feature, and five minutes is not a universal safe limit.
 
 Current rules: [missing-timeout-minutes]({{< ref "docs/rules/missing-timeout-minutes.md" >}}).
 

@@ -21,7 +21,7 @@ When reviewing your own workflow, trace three things in order: the event a contr
 
 The workflow runs on `pull_request_target`, checks out with no explicit `ref`, and sleeps. The checkout therefore does not by itself establish that pull request code was selected; the previous page incorrectly described submission of a PR as sufficient for arbitrary code execution in this example.
 
-v0.4.2 reports a **conditional** `dangerous-triggers.token-write` result. It depends on both `repo.default-token-write` and `repo.pull-request-target-allowed`. The run supplies neither fact. No `untrusted-checkout` finding is reported for this file.
+v0.4.5 reports a **conditional** `dangerous-triggers.token-write` result. It depends on both `repo.default-token-write` and `repo.pull-request-target-allowed`. The run supplies neither fact. No `untrusted-checkout` finding is reported for this file.
 
 Review what untrusted data or code the job actually consumes, which token permissions it has, and any required approvals. Explicitly grant only the permissions the job needs. Adding a label check or a checkout ref is not a universal security fix.
 

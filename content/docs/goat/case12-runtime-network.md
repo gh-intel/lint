@@ -33,7 +33,7 @@ For these GOAT demonstrations, compare the actual process, destination and polic
 
 No `secret-exfiltration` or `request-forgery` finding is reported for these target files in the recorded scan. This does not establish what traffic a job sends when it runs. The baseline does not execute package-install scripts, resolve every dependency, observe DNS or HTTP traffic, or test a runtime network policy.
 
-It is too broad to say that network exfiltration can never be detected statically. v0.4.2 has rules for supported request patterns visible in workflows, including secret-bearing requests and attacker-controlled destinations. Those rules have specific forms and fact requirements.
+It is too broad to say that network exfiltration can never be detected statically. v0.4.5 has rules for supported request patterns visible in workflows, including secret-bearing requests and attacker-controlled destinations. Those rules have specific forms and fact requirements.
 
 Review dependency code and the effective runner network policy, and use runtime evidence when judging actual egress. A YAML option named `egress-policy: block` expresses configuration intent; this static scan does not certify its enforcement.
 

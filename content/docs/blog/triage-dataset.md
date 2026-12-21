@@ -125,4 +125,4 @@ For regression work, preserve the small input that exposed the failure and a cou
 - [Original published snapshot](https://github.com/gh-intel/lint/blob/83683cd4d80d5feab5a043dc159cb8d54c056f12/content/docs/blog/triage-dataset.md)
 - Public issue and pull request discussions linked in the historical table
 - [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [v0.4.2 migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [v0.4.5 migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)

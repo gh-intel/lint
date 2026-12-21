@@ -27,13 +27,17 @@ The fixture's own “secure” comments concern its branch-lookup comparison. Th
 
 The demonstration compares `gh pr checkout` after a delay with `actions/checkout` using the event’s head SHA. These select code differently: the first can fetch a branch head changed after the label event, while the second identifies the commit recorded in that event.
 
-The recorded v0.4.2 scan reports **neither `untrusted-checkout-toctou` nor `untrusted-checkout`** for this workflow. The TOCTOU rule’s supported checkout forms do not turn the `gh pr checkout` command in this example into a reported finding. Unrelated `commit-sha` warnings concern action version references, not the reviewed pull request commit.
+The recorded v0.4.5 scan reports one **conditional** `untrusted-checkout-toctou.mutable-ref` finding, severity medium, at line 28: `gh pr checkout ${{ github.event.pull_request.number }}` in the `vulnerable-pattern` job. That job runs only on `pull_request_target` with the `labeled` activity type, so the rule reads the label as a person’s approval of the run. `gh pr checkout` fetches `refs/pull/<n>/head` when the step runs, not the head that was labeled, so a push after the label changes the commit the job checks out. The rule reports that movable checkout; it does not need a later step that runs the code, and this demonstration only prints the commit and `README.md`. The finding is conditional on `repo.pull-request-target-allowed`: the workflow runs only on `pull_request_target`, and the offline run does not know whether the repository’s Actions policies let a run start on that event. Answering that fact `false` for `toc-tou.yml` removes the finding. The `secure-pattern` job checks out `github.event.pull_request.head.sha`, which a later push cannot move, and is not reported.
+
+`untrusted-checkout` reports nothing: it leaves the checkout of a job that a label approves to `untrusted-checkout-toctou`. v0.4.2 reported neither rule here, because it listed `gh pr checkout` in a `run:` step as the undetected form `git-in-run`. The finding has no automatic fix, and `--fix=review --dry-run` proposes no change; the report’s remedy is to fetch and check out `github.event.pull_request.head.sha` of the approved event in place of `gh pr checkout`. Unrelated `commit-sha` warnings concern action version references, not the reviewed pull request commit.
 
 An event SHA does not establish that a maintainer reviewed that SHA. A push between review and labeling is the separate `sha-ref` runtime limitation described by the rule and by [GHSL-2025-077]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}). Bind approval to the exact reviewed commit and keep untrusted code away from privileged credentials.
 
 Current rules: [untrusted-checkout-toctou]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}), [untrusted-checkout]({{< ref "docs/rules/untrusted-checkout.md" >}}).
 
-No findings from the listed rule(s) were reported for these targets in the recorded run.
+| Kind | Certainty | Severity/category | Count |
+|---|---|---|---|
+| `untrusted-checkout-toctou.mutable-ref` | conditional | medium | 1 |
 
 ## Sources and reproduction
 

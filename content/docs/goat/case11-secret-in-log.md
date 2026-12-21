@@ -27,7 +27,7 @@ The direct repair is to remove the sensitive print and pass the value only to th
 
 ## Current behavior and interpretation
 
-The workflow extracts `.private_key` with `jq` from `secrets.GCP_SERVICE_ACCOUNT_KEY`, stores it in a shell variable, and prints it. v0.4.2 **does analyze this shell-derived secret**: it reports `secret-in-log.public` and `secret-in-log.private`, conditional on opposite values of `repo.public`.
+The workflow extracts `.private_key` with `jq` from `secrets.GCP_SERVICE_ACCOUNT_KEY`, stores it in a shell variable, and prints it. v0.4.5 **does analyze this shell-derived secret**: it reports `secret-in-log.public` and `secret-in-log.private`, conditional on opposite values of `repo.public`.
 
 The old claim that the linter cannot track this `jq` derivation is incorrect. The two records express alternative visibility/impact assumptions for one location, not two independently exposed secrets.
 

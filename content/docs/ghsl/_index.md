@@ -49,7 +49,7 @@ Use the diagrams and remediation sketches to understand the trust boundary, and 
 
 ## Reproducing the examples
 
-The recorded engine is the official **sisakulint v0.4.2** binary, commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
+The recorded engine is the official **sisakulint v0.4.5** binary, commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
 
 ```sh
 sisakulint --root example-root --format json

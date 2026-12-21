@@ -94,7 +94,7 @@ These have no security severity and set no exit-code bit. The empty example dire
 
 ## Relationship to the advisory
 
-[artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) examines artifact selection and subsequent use within its supported forms. A conditional `download.executed` result requires evidence about how the artifact is used. A separate advisory/version match may be possible with supplied facts.
+[artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) examines artifact selection and subsequent use within its supported forms. The example reports the `executed` kind: the later `Execute downloaded code` step runs a file of the artifact, so the result is conditional only on `repo.default-token-write` and `repo.pull-request-target-allowed`. The `download` kind, for an artifact taken into the workspace, is the one conditional on the `download.executed` fact about how the artifact is used. A separate advisory/version match may be possible with supplied facts.
 
 The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 

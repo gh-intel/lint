@@ -21,7 +21,7 @@ The distinction matters during triage. Read the action's output contract and ins
 
 ## Current behavior and interpretation
 
-All three examples insert `steps.changed-files.outputs.all_changed_files` directly into `run`. v0.4.2 reports three **inconclusive** `code-injection.step-output-remote-action` locations: it sees the source interpolation but does not establish attacker control of that remote action output.
+All three examples insert `steps.changed-files.outputs.all_changed_files` directly into `run`. v0.4.5 reports three **inconclusive** `code-injection.step-output-remote-action` locations: it sees the source interpolation but does not establish attacker control of that remote action output.
 
 This replaces the old “not detected” description without claiming a confirmed taint trace. It is also not a fundamental impossibility of all static analysis; it is a documented boundary of this rule and this input/fact set.
 
