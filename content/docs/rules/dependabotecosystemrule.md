@@ -14,6 +14,6 @@ This URL is preserved for links to the previous implementation. See the [current
 
 [`dependabot-github-actions`]({{< ref "docs/rules/dependabot-github-actions.md" >}}) is a separate quality rule about updating `uses` references in workflows and action metadata. It is not a replacement for checking every package manager’s update configuration.
 
-See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 [Browse the current rules]({{< ref "docs/rules/_index.md" >}}).

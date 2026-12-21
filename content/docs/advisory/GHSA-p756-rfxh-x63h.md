@@ -43,7 +43,7 @@ This fragment supplies context for the discussion; it is not a runnable fixture.
 
 ## Current analysis scope
 
-The example is a fragment, not a complete workflow. It was **not executed as a scanner fixture** in this update. No v0.4.2 detection result is claimed for it.
+The example is a fragment, not a complete workflow. It was **not executed as a scanner fixture** in this update. No v0.4.5 detection result is claimed for it.
 
 ## Relationship to the advisory
 
@@ -60,6 +60,6 @@ A rule appearing in a result does not imply an automatic fix is available. Consu
 ## Sources and reproducibility
 
 - [Primary advisory](https://github.com/advisories/GHSA-p756-rfxh-x63h)
-- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
-- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go)
 - [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

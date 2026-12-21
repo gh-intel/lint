@@ -1,7 +1,7 @@
 {
   "schema": "sisakulint/docs-rule-examples/v1",
-  "engine_version": "v0.4.2",
-  "engine_commit": "3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8",
+  "engine_version": "v0.4.5",
+  "engine_commit": "7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3",
   "source_repository": "https://github.com/gh-intel/sisakulint",
   "rules": [
     {
@@ -100,7 +100,7 @@
         {
           "role": "comparison",
           "input_name": "run-code.yml",
-          "workflow_sha256": "490336e7a3745ed7b44b380d13d85f30ac3cb22ea6cf06a4f4790884a67b4458",
+          "workflow_sha256": "ff3f89bfd6554e313e9da1e8c544261fc26c93461b43f3e530f58d44cdbdf9d0",
           "facts": "actions/rules/examples/true-negative/ai-action-excessive-tools/run-code.facts.json",
           "facts_sha256": "823301dffd3c087e4c1ad319cdc760ae7fe253ab1bff418969aadb25618b4f95",
           "expected": {
@@ -2559,6 +2559,110 @@
             "inputs": [
               {
                 "name": "job.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "never-true-job-if",
+      "page": "content/docs/rules/never-true-job-if.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "job.yml",
+          "facts": "actions/rules/examples/true-positive/never-true-job-if/job.facts.json",
+          "workflow_sha256": "1bc3138e8740bb80cacaeb53ccb7e3eee172e50e225a21f413fe3b2b4565f822",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "job.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "never-true-job-if.job",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "job.yml",
+          "facts": "actions/rules/examples/true-negative/never-true-job-if/job.facts.json",
+          "workflow_sha256": "9eabe00b63ec6a9107535d6f145cd7fef8e9ba940fed96cff2981a8bcc3fc90d",
+          "facts_sha256": "19892cdd6aee6a12a94a1de3151e9921c60ad28b5f431d08b637b4b4477996f9",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "job.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [],
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "rule": "private-key-in-secrets",
+      "page": "content/docs/rules/private-key-in-secrets.md",
+      "examples": [
+        {
+          "role": "problem",
+          "input_name": "ssh-key.release.yml",
+          "facts": "actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.facts.json",
+          "workflow_sha256": "dfe2a438f5ac6d311d149d59135d02762736c781d21c663a6b9127b6b1f4817f",
+          "facts_sha256": "b07f20d232e24c1e76a6b700304d11fb4cfe438cdeef43b467b6831d59506e11",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "ssh-key.release.yml",
+                "state": "read",
+                "diagnostics": []
+              }
+            ],
+            "findings": [],
+            "quality_findings": [
+              {
+                "certainty": "confirmed",
+                "kind": "private-key-in-secrets.ssh-key",
+                "count": 1
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "role": "comparison",
+          "input_name": "ssh-key.yml",
+          "facts": "actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.facts.json",
+          "workflow_sha256": "9dff04c6be0126d82c4c23669a19cbd19867eb9af449221c99ce905b2149fdad",
+          "facts_sha256": "985d8d82c92c0c4550583092af2217238d79b234fdd1591aeafddde7dd61ee61",
+          "expected": {
+            "exit_code": 0,
+            "inputs": [
+              {
+                "name": "ssh-key.yml",
                 "state": "read",
                 "diagnostics": []
               }

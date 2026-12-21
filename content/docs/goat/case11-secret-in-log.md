@@ -7,7 +7,7 @@ weight: 11
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.2**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
 
 - [secret-in-build-log.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/secret-in-build-log.yml)
 
@@ -27,7 +27,7 @@ The direct repair is to remove the sensitive print and pass the value only to th
 
 ## Current behavior and interpretation
 
-The workflow extracts `.private_key` with `jq` from `secrets.GCP_SERVICE_ACCOUNT_KEY`, stores it in a shell variable, and prints it. v0.4.2 **does analyze this shell-derived secret**: it reports `secret-in-log.public` and `secret-in-log.private`, conditional on opposite values of `repo.public`.
+The workflow extracts `.private_key` with `jq` from `secrets.GCP_SERVICE_ACCOUNT_KEY`, stores it in a shell variable, and prints it. v0.4.5 **does analyze this shell-derived secret**: it reports `secret-in-log.public` and `secret-in-log.private`, conditional on opposite values of `repo.public`.
 
 The old claim that the linter cannot track this `jq` derivation is incorrect. The two records express alternative visibility/impact assumptions for one location, not two independently exposed secrets.
 
@@ -43,6 +43,6 @@ Current rules: [secret-in-log]({{< ref "docs/rules/secret-in-log.md" >}}).
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md)
-- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretinlog.go)
+- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
+- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretinlog.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

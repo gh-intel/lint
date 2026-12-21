@@ -7,7 +7,7 @@ weight: 80
 
 A useful security evaluation asks whether a tool recognizes the vulnerable operation in a particular input, under stated attacker capabilities and facts. A large number of warnings can be useful for hardening, but it cannot by itself establish that the root cause of an advisory was detected.
 
-This page connects the [rule catalog]({{< relref "rules/_index.md" >}}) to the [case studies]({{< relref "advisory/_index.md" >}}), explains the recorded evaluation, and shows where workflow analysis fits alongside other controls. The reference implementation is the public v0.4.2 release; measured results retain their source commits and command settings.
+This page connects the [rule catalog]({{< relref "rules/_index.md" >}}) to the [case studies]({{< relref "advisory/_index.md" >}}), explains the recorded evaluation, and shows where workflow analysis fits alongside other controls. The reference implementation is the public v0.4.5 release; measured results retain their source commits and command settings.
 
 ## Read the coverage contract before counting findings
 
@@ -25,7 +25,7 @@ Every security rule has a declared expected state and finding kinds. Its declara
 
 Use the rule's tutorial to understand the mechanism, then its declaration details to understand the supported forms. An inconclusive producer is different from a missing repository setting: the first needs investigation of code or a more capable analysis, while the second has a declared fact condition that can be answered. See [architecture and certainty]({{< relref "architecture.md#certainty-and-severity-answer-different-questions" >}}).
 
-Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/report-v0.json).
+Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/report-v0.json).
 
 ## What the case library measures
 
@@ -38,7 +38,7 @@ The separate GOAT evaluation uses commit [`4da23c8602b4589bacdf7de77240113e02cdb
 | GOAT result class | Records | Interpretation |
 |---|---|---|
 | Confirmed security findings | 72 | All are `commit-sha.unpinned`: action references can move. |
-| Conditional security findings | 38 | The result depends on unanswered repository or other facts. |
+| Conditional security findings | 39 | The result depends on unanswered repository or other facts. |
 | Inconclusive findings | 3 | Remote action outputs used in shell source could not be decided. |
 | Quality findings | 24 | Maintenance findings, without security severity or exit bits. |
 
@@ -56,7 +56,7 @@ The GOAT argument is optional; when supplied, its checkout must match the record
 
 ### Rule tutorials are a separate experiment
 
-The [48 rule tutorials]({{< relref "rules/_index.md" >}}) add **96 inline YAML examples**: one problem and one comparison for each rule. They isolate the selected rule with the recorded public fixture facts. Some comparisons illustrate a missing prerequisite or a narrower analysis boundary, rather than a functionally equivalent repaired workflow; the page explains which interpretation applies.
+The [50 rule tutorials]({{< relref "rules/_index.md" >}}) add **100 inline YAML examples**: one problem and one comparison for each rule. They isolate the selected rule with the recorded public fixture facts. Some comparisons illustrate a missing prerequisite or a narrower analysis boundary, rather than a functionally equivalent repaired workflow; the page explains which interpretation applies.
 
 These examples use the YAML actually displayed in the tutorial, including editorial corrections to the upstream fixtures. The [rule-example manifest](https://github.com/gh-intel/lint/blob/main/data/rule-example-results.json) records the input and fact-file hashes, overrides, and expected results. With the official binary and a public source checkout at the recorded commit, run:
 
@@ -66,7 +66,7 @@ python3 scripts/check-rule-examples.py \
   --source /path/to/sisakulint-source
 ```
 
-This checks the tutorials' declared results; it does not add 96 independent vulnerabilities to the advisory corpus. A quality-rule problem can produce a finding and still exit with status zero. A security-rule comparison can remove the selected finding while leaving another threat for a different rule to assess.
+This checks the tutorials' declared results; it does not add 100 independent vulnerabilities to the advisory corpus. A quality-rule problem can produce a finding and still exit with status zero. A security-rule comparison can remove the selected finding while leaving another threat for a different rule to assess.
 
 ## How to evaluate your own workflows
 

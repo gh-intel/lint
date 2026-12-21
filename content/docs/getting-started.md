@@ -33,16 +33,16 @@ Check the executable you will run:
 sisakulint --version
 ```
 
-For example, the official Linux `amd64` executable for v0.4.2 prints:
+For example, the official Linux `amd64` executable for v0.4.5 prints:
 
 ```text
-sisakulint v0.4.2
-commit 3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8
+sisakulint v0.4.5
+commit 7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3
 go go1.26.11 linux/amd64
 schemas sisakulint/report/v0 sisakulint/registry/v0 sisakulint/facts/v0 sisakulint/acceptances/v0
 ```
 
-Sources: [module and Go version](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/go.mod), [release build targets](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/.goreleaser.yml), [version output](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/cli/version.go).
+Sources: [module and Go version](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/go.mod), [release build targets](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/.goreleaser.yml), [version output](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/version.go).
 
 ## Read a repository
 
@@ -62,7 +62,7 @@ sisakulint --root . --read-all .github/workflows/ci.yml
 
 Replace the path with your workflow. `--read-all` reads the whole repository and narrows the report to related findings. Since v0.4.2, that includes findings in local callees when the named file lies on one of their call paths. Passing a path without `--read-all` reads only that file; an unread local callee can make analysis inconclusive.
 
-Source: [v0.4.2 usage and input selection](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+Source: [v0.4.5 usage and input selection](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
 
 ## Read the result
 
@@ -79,7 +79,7 @@ These are different analysis outcomes. The table describes the fact-resolution b
 
 The simplest CI gate fails on any nonzero exit status. Review the [exit-status reference]({{< relref "cli.md#exit-status" >}}) before changing that policy; checking only bit 1 misses conditional findings and other incomplete results.
 
-Source: [report schema and certainty definitions](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/report-v0.json), [rule registry contract](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/lint/schema/registry-v0.json).
+Source: [report schema and certainty definitions](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/schema/report-v0.json), [rule registry contract](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/schema/registry-v0.json).
 
 ## Supply missing facts
 
@@ -93,26 +93,25 @@ Replace `OWNER/REPOSITORY`. In a workflow, use `--repo "$GITHUB_REPOSITORY"`. Th
 
 `--online` cannot answer every fact. For example, `checkout.executed` and `request.destination-trusted` require answers from a user. Reading `repo.default-token-write` requires access to the repository's Actions settings that a workflow's `GITHUB_TOKEN` does not provide. Since v0.4.1, unanswered facts stay unknown and dependent findings remain conditional. See [configuration and facts]({{< relref "configuration.md" >}}) for explicit answers and repeatable offline runs.
 
-Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
 
 ## Review and apply fixes
 
-Preview the safe fixes as a unified diff:
+Preview all available fixes as a unified diff. v0.4.5 classifies every fix kind as review, so `--fix` without `=review` finds no fix to preview or write:
 
 ```sh
-sisakulint --root . --fix --dry-run
+sisakulint --root . --fix=review --dry-run
 ```
 
-Apply safe fixes, or preview all available fixes including those requiring review:
+After reading the diff and each fix's declared side effects, write the fixes:
 
 ```sh
-sisakulint --root . --fix
-sisakulint --root . --fix=review --dry-run
+sisakulint --root . --fix=review
 ```
 
 `--fix=review` without `--dry-run` writes all available fixes. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
 
-Source: [fix options](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/README.md#usage).
+Source: [fix options](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
 
 ## Keep reports in CI
 
@@ -126,4 +125,4 @@ sisakulint --root . --fail-on high \
 
 Report files are outputs of the analysis; writing them does not turn a failing result into success. Configure any CI artifact or SARIF upload step to run after a failed analysis step when you need those files. The [CLI reference]({{< relref "cli.md" >}}) explains report formats and statuses. When replacing an older wrapper action, verify that its selected version passes the current CLI flags and preserves these statuses.
 
-Source: [output and migration](https://github.com/gh-intel/sisakulint/blob/3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8/MIGRATION.md#5-output).
+Source: [output and migration](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/MIGRATION.md#5-output).

@@ -49,7 +49,7 @@ Use the diagrams and remediation sketches to understand the trust boundary, and 
 
 ## Reproducing the examples
 
-The recorded engine is the official **sisakulint v0.4.2** binary, commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
+The recorded engine is the official **sisakulint v0.4.5** binary, commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
 
 ```sh
 sisakulint --root example-root --format json
@@ -72,8 +72,8 @@ The script checks the binary version and commit, the SHA-256 of every displayed 
 - **inconclusive**: the scanner identified a location it could not decide. This is not a confirmed detection or a clean result.
 - **quality findings**: maintenance or correctness observations, with no security severity and no exit-code bit.
 
-The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md) for exit codes and rule-selection behavior.
+The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md) for exit codes and rule-selection behavior.
 
 ### Fixes
 
-Use `sisakulint --fix --dry-run` to preview safe fixes actually offered by the scanner, or `sisakulint --fix=review --dry-run` to include fixes that need review. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.
+Use `sisakulint --fix=review --dry-run` to preview the fixes the scanner actually offers. v0.4.5 classifies no fix kind as safe, so `--fix --dry-run` previews nothing. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.

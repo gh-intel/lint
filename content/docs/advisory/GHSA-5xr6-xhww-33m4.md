@@ -60,7 +60,7 @@ jobs:
 ```
 <!-- sisakulint-case-example:end -->
 
-## Reproduced result with v0.4.2
+## Reproduced result with v0.4.5 {#reproduced-result-with-v042}
 
 This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
@@ -94,7 +94,7 @@ These have no security severity and set no exit-code bit. The empty example dire
 
 ## Relationship to the advisory
 
-[artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) examines artifact selection and subsequent use within its supported forms. A conditional `download.executed` result requires evidence about how the artifact is used. A separate advisory/version match may be possible with supplied facts.
+[artifact-poisoning]({{< ref "docs/rules/artifact-poisoning.md" >}}) examines artifact selection and subsequent use within its supported forms. The example reports the `executed` kind: the later `Execute downloaded code` step runs a file of the artifact, so the result is conditional only on `repo.default-token-write` and `repo.pull-request-target-allowed`. The `download` kind, for an artifact taken into the workspace, is the one conditional on the `download.executed` fact about how the artifact is used. A separate advisory/version match may be possible with supplied facts.
 
 The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
@@ -107,7 +107,7 @@ A rule appearing in a result does not imply an automatic fix is available. Consu
 ## Sources and reproducibility
 
 - [Primary advisory](https://github.com/advisories/GHSA-5xr6-xhww-33m4)
-- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
-- [Released artifact-poisoning implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/artifactpoisoning.go)
-- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [Released artifact-poisoning implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artifactpoisoning.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go)
 - [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

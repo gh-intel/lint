@@ -1,5 +1,5 @@
 {
-  "version": "v0.4.2",
+  "version": "v0.4.5",
   "rule": "code-injection",
   "fact": "repo.public=true",
   "before": {

@@ -1,0 +1,50 @@
+[
+  {
+    "rule": "secret-exfiltration",
+    "field": [
+      "problem"
+    ],
+    "registry": "a request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow, so the finding holds until a file of facts says that the destination is trusted with the secret",
+    "text": "A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold",
+    "reason": "the registry says the finding holds until a file of facts trusts the destination; the release leaves it conditional while request.destination-trusted is unanswered, and --fact answers it too",
+    "evidence": "fixture true-positive/secret-exfiltration/untrusted-destination.yml and false-positive/secret-exfiltration/fork-pull-request.yml run with the official v0.4.2 and v0.4.5 binaries: an unanswered fact gives a conditional finding (exit 2), true removes it (exit 0), false confirms it (exit 1); see the Verified fact behavior table on the page",
+    "upstream": "https://github.com/gh-intel/sisakulint/issues/1037"
+  },
+  {
+    "rule": "secret-exfiltration",
+    "field": [
+      "expected"
+    ],
+    "registry": "every destination that receives a secret is the service that the secret is for, and a file of facts says so for each pair of the secret and the destination (request.destination-trusted)",
+    "text": "Every destination that receives a secret is the service that the secret is for. Record trust for each secret and destination pair with request.destination-trusted, using --fact or a file passed with --facts (including configuration-file entries)",
+    "reason": "--fact and configuration-file entries answer request.destination-trusted as well as a file of facts",
+    "evidence": "fixture true-positive/secret-exfiltration/untrusted-destination.yml and false-positive/secret-exfiltration/fork-pull-request.yml run with the official v0.4.2 and v0.4.5 binaries: an unanswered fact gives a conditional finding (exit 2), true removes it (exit 0), false confirms it (exit 1); see the Verified fact behavior table on the page",
+    "upstream": "https://github.com/gh-intel/sisakulint/issues/1037"
+  },
+  {
+    "rule": "secret-exfiltration",
+    "field": [
+      "false_positive_forms",
+      "fork-pull-request",
+      "text"
+    ],
+    "registry": "a job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if such as github.event.pull_request.head.repo.fork == true or github.event.pull_request.head.repo.full_name != github.repository), in a base repository that is not a fork: the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN, unless the settings of a private repository send secrets to such workflow runs (the fact repo.fork-pr-secrets), so a request that the job sends to a host (with curl, wget or gh api) carries an empty value in the place of a secret other than GITHUB_TOKEN; the rule assumes that the settings send the secrets until a file of facts says otherwise",
+    "text": "A job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with a fork-only if condition), in a base repository that is not a fork, can send a secret other than GITHUB_TOKEN only when repository settings supply that secret to the run. The finding therefore requires both repo.fork-pr-secrets=true and request.destination-trusted=false for the secret and destination pair. If a required fact is unanswered and neither condition is disproved, the finding is conditional. Answering repo.fork-pr-secrets=false suppresses the finding for that non-GITHUB_TOKEN secret; the token of the job does not require the fork-secret condition",
+    "reason": "the registry says the rule assumes the settings send the secrets; the release leaves the finding conditional on repo.fork-pr-secrets",
+    "evidence": "fixture true-positive/secret-exfiltration/untrusted-destination.yml and false-positive/secret-exfiltration/fork-pull-request.yml run with the official v0.4.2 and v0.4.5 binaries: an unanswered fact gives a conditional finding (exit 2), true removes it (exit 0), false confirms it (exit 1); see the Verified fact behavior table on the page",
+    "upstream": "https://github.com/gh-intel/sisakulint/issues/1037"
+  },
+  {
+    "rule": "never-true-job-if",
+    "field": [
+      "finding_kinds",
+      "never-true-job-if.job",
+      "consequence"
+    ],
+    "registry": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+    "text": "GitHub skips the job in every run, so the job never runs, and its steps do not run either; a job that needs it is skipped too, unless that job's if uses a status check function such as always() to continue",
+    "reason": "the registry says the jobs that need it never run; GitHub runs a dependent job whose if continues with a status check function such as always()",
+    "evidence": "https://github.com/github/docs/blob/5815d11586b0796688963a98c889680e60d72dc4/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md ('all jobs that need it are skipped unless the jobs use a conditional expression that causes the job to continue', with an always() example)",
+    "upstream": "https://github.com/gh-intel/sisakulint/issues/1039"
+  }
+]

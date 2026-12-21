@@ -24,7 +24,7 @@ The explanatory snippets are separate from the measured snapshot. Changing rules
 ## Recorded scope
 
 - **Source commit:** [`4da23c8602b4589bacdf7de77240113e02cdb884`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- **Scanner:** sisakulint v0.4.2, commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`
+- **Scanner:** sisakulint v0.4.5, commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`
 - **Inputs:** 24 workflow files, all read successfully
 - **Mode:** default rules, offline, no supplied repository facts or acceptances
 - **Exit code:** 11 (`1 + 2 + 8`: confirmed, conditional and inconclusive results)
@@ -34,7 +34,7 @@ The explanatory snippets are separate from the measured snapshot. Changing rules
 | Result class | Records | Meaning |
 |---|---|---|
 | Confirmed security findings | 72 | Supported patterns under the available facts |
-| Conditional security findings | 38 | Require unanswered facts |
+| Conditional security findings | 39 | Require unanswered facts |
 | Inconclusive locations | 3 | Scanner could not decide the output’s attacker control |
 | Quality findings | 24 | No security severity or exit-code bit |
 
@@ -51,15 +51,16 @@ These are report records, not counts of independently exploitable vulnerabilitie
 | `secret-in-log.public` | conditional | critical | 1 |
 | `self-hosted-runner.private` | conditional | high | 7 |
 | `self-hosted-runner.public` | conditional | high | 7 |
+| `untrusted-checkout-toctou.mutable-ref` | conditional | medium | 1 |
 
-The previous unpinned March 2026 report’s 295-findings total and 83%/59% detection rates are not carried forward as v0.4.2 measurements. Runtime demonstrations, quality checks, known-version matches and supported vulnerability patterns do not form one interchangeable detection denominator.
+The previous unpinned March 2026 report’s 295-findings total and 83%/59% detection rates are not carried forward as v0.4.5 measurements. Runtime demonstrations, quality checks, known-version matches and supported vulnerability patterns do not form one interchangeable detection denominator.
 
 ## Case index
 
 | Case | What the recorded scan establishes |
 |---|---|
 | [Dangerous Triggers]({{< ref "case01-dangerous-triggers.md" >}}) | Conditional token/trigger exposure; no proof of untrusted checkout |
-| [Approval and Checkout Races]({{< ref "case02-toctou.md" >}}) | No checkout-race finding for the gh pr checkout demonstration |
+| [Approval and Checkout Races]({{< ref "case02-toctou.md" >}}) | One conditional checkout-race finding for the gh pr checkout demonstration |
 | [Known Vulnerable Actions]({{< ref "case03-vulnerable-actions.md" >}}) | Fact-dependent advisory rule skipped |
 | [Unpinned Action References]({{< ref "case04-unpinned-actions.md" >}}) | 72 confirmed action-reference findings |
 | [Token Permissions]({{< ref "case05-permissions.md" >}}) | 21 conditional permission findings |
@@ -74,7 +75,7 @@ The previous unpinned March 2026 report’s 295-findings total and 83%/59% detec
 
 ## Reproduce the scan
 
-Use the recorded source commit and official v0.4.2 binary. The commands below check out source and run static analysis; they do not run the demonstration workflows.
+Use the recorded source commit and official v0.4.5 binary. The commands below check out source and run static analysis; they do not run the demonstration workflows.
 
 ```sh
 git clone https://github.com/step-security/github-actions-goat.git

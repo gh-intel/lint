@@ -20,6 +20,6 @@ Use the current ID:
 sisakulint --root . --rule commit-sha --format json
 ```
 
-See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run) for the change of names. The linked current pages document the detection contract, known limitations, released fixtures, and automatic-fix availability.
+See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run) for the change of names. The linked current pages document the detection contract, known limitations, released fixtures, and automatic-fix availability.
 
 [Browse the current rules]({{< ref "docs/rules/_index.md" >}}).
