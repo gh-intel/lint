@@ -179,7 +179,7 @@
         <strong>Reproduced with {{ hugo.Data.home_comparison.version }}:</strong> the left workflow reports <code>code-injection.controlled</code> (exit {{ hugo.Data.home_comparison.before.exitCode }}); the right workflow produces no findings from this rule (exit {{ hugo.Data.home_comparison.after.exitCode }}).
         <p>Both runs select only <code>{{ hugo.Data.home_comparison.rule }}</code> and supply <code>{{ hugo.Data.home_comparison.fact }}</code>. This demonstrates the specific code-injection boundary. A full review also considers the other rules and the workflow's purpose.</p>
       </div>
-      <p class="sk-source-note"><a href="{{ "docs/rules/code-injection/" | relURL }}">Read the full rule, examples, and analysis limits →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go">Released implementation</a></p>
+      <p class="sk-source-note"><a href="{{ "docs/rules/code-injection/" | relURL }}">Read the full rule, examples, and analysis limits →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/codeinjection.go">Released implementation</a></p>
     </div>
   </section>
 
@@ -196,7 +196,7 @@
         <article class="sk-feature"><h3>Reports for developers and automation</h3><p>Use line output during a review, JSON for a CI policy, or SARIF for code-scanning integrations. JSON reports distinguish security and quality findings, list skipped rules and unread inputs, and include supported call paths. Their evidence also gives coding agents concrete changes to propose.</p><a href="{{ "docs/ci-integration/" | relURL }}">Build a CI gate →</a></article>
         <article class="sk-feature"><h3>Examples that expose the boundary</h3><p>Each rule pairs its detection contract with examples, fixes, and forms the analyzer cannot decide or does not detect. Public case studies connect those rules to real disclosures while keeping the original vulnerability separate from the specific input scanned here.</p><a href="{{ "docs/coverage/" | relURL }}">Evaluate coverage →</a></article>
       </div>
-      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
+      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md">v0.4.2 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2">release notes</a>.</p>
     </div>
   </section>
 
@@ -210,7 +210,7 @@
         <article><span class="sk-engine-step">02 / REASON</span><h3>Share analyses, resolve facts</h3><p>Shared analyses model supported sources, reachability, permissions, and other rule inputs. Rules declare the views and facts they need. This makes a missing fact or an unsupported value part of the report.</p></article>
         <article><span class="sk-engine-step">03 / EXPLAIN &amp; EDIT</span><h3>Connect evidence to a remedy</h3><p>Finding kinds define consequences and severity. Supported fixes declare their safety class and side effects, then pass edit and reanalysis checks. The check's scope remains tied to the selected rules and known inputs.</p></article>
       </div>
-      <p class="sk-source-note"><a href="{{ "docs/architecture/" | relURL }}">Architecture, threat model, data flow, facts, and fix design →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/ir/doc.go">Public IR design</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/apply.go">Fix application contract</a></p>
+      <p class="sk-source-note"><a href="{{ "docs/architecture/" | relURL }}">Architecture, threat model, data flow, facts, and fix design →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/ir/doc.go">Public IR design</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go">Fix application contract</a></p>
     </div>
   </section>
 

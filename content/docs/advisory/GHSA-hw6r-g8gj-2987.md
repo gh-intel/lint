@@ -52,7 +52,7 @@ jobs:
 ```
 <!-- sisakulint-case-example:end -->
 
-## Reproduced result with v0.4.2
+## Reproduced result with v0.4.5 {#reproduced-result-with-v042}
 
 This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
@@ -78,7 +78,7 @@ The affected implementation is inside an action or reusable workflow. An offline
 
 The [known-vulnerable-actions]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) rule is fact-dependent and is skipped by this default offline run. Use action/advisory facts or an online scan to evaluate version matches. A database match and a demonstrated exploit are different conclusions.
 
-The package identifier in this record is URL-shaped. See the released [URL-package limitation example](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/undetected/known-vulnerable-actions/url-package.yml); do not assume this record is covered by a version match.
+The package identifier in this record is URL-shaped. See the released [URL-package limitation example](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/undetected/known-vulnerable-actions/url-package.yml); do not assume this record is covered by a version match.
 
 ## Remediation
 
@@ -89,7 +89,7 @@ A rule appearing in a result does not imply an automatic fix is available. Consu
 ## Sources and reproducibility
 
 - [Primary advisory](https://github.com/advisories/GHSA-hw6r-g8gj-2987)
-- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
-- [Released code-injection implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/codeinjection.go)
-- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [Released code-injection implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/codeinjection.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go)
 - [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

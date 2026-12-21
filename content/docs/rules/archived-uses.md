@@ -9,7 +9,7 @@ weight: 101
 
 A uses names an action or a reusable workflow of a repository that is archived.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/archiveduses.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/archiveduses.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -62,9 +62,9 @@ Archive status can change, and a non-archived repository can also be inactive. T
 | Problem example | `archived-uses.archived-repository` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/archived-uses/archived-repository.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/archived-uses/archived-repository.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/archived-uses/archived-repository.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/archived-uses/archived-repository.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/archived-uses/archived-repository.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/archived-uses/archived-repository.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/archived-uses/archived-repository.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/archived-uses/archived-repository.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -108,7 +108,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.archived`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/archived-uses/archived-repository.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/archived-uses/archived-repository.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/archived-uses/archived-repository.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/archived-uses/archived-repository.yml).
 
 ## Automatic fixes
 
@@ -149,8 +149,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/archiveduses.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-positive/archived-uses).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-negative/archived-uses).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md).
+- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/archiveduses.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/archived-uses).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/archived-uses).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).

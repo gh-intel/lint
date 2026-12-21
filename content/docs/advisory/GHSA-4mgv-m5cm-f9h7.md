@@ -62,7 +62,7 @@ jobs:
 ```
 <!-- sisakulint-case-example:end -->
 
-## Reproduced result with v0.4.2
+## Reproduced result with v0.4.5 {#reproduced-result-with-v042}
 
 This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
@@ -104,8 +104,8 @@ A rule appearing in a result does not imply an automatic fix is available. Consu
 ## Sources and reproducibility
 
 - [Primary advisory](https://github.com/advisories/GHSA-4mgv-m5cm-f9h7)
-- [v0.4.2 README](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
-- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretinlog.go)
-- [Released unmasked-secret-exposure implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/unmaskedsecretexposure.go)
-- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/knownvulnerableactions.go)
+- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [Released secret-in-log implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretinlog.go)
+- [Released unmasked-secret-exposure implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/unmaskedsecretexposure.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go)
 - [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)

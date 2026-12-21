@@ -72,7 +72,7 @@ The script checks the binary version and commit, the SHA-256 of every displayed 
 - **inconclusive**: the scanner identified a location it could not decide. This is not a confirmed detection or a clean result.
 - **quality findings**: maintenance or correctness observations, with no security severity and no exit-code bit.
 
-The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md) for exit codes and rule-selection behavior.
+The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md) for exit codes and rule-selection behavior.
 
 ### Fixes
 

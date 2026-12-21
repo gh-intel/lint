@@ -9,7 +9,7 @@ weight: 107
 
 An action.yml of the repository, or an action of another repository that a step uses, declares an older Node.js version than node24; an env sets a setting of the Node.js version of actions; or actions/setup-node sets up a Node.js version whose support ended.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatednoderuntime.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/deprecatednoderuntime.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -62,9 +62,9 @@ Runtime support policy changes over time. The recorded example describes the tag
 | Problem example | `deprecated-node-runtime.eol-node-version` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -106,7 +106,7 @@ the action declares runs.using: {runs_using}, an older Node.js version than node
 
 **Remedy:** Change runs.using to node24, and test the action on Node.js 24.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/declared-runtime.action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/declared-runtime.action.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/declared-runtime.action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/declared-runtime.action.yml).
 
 ### `deprecated-node-runtime.eol-node-version`
 
@@ -118,7 +118,7 @@ node-version {node_version} names Node.js {major}, whose support ended on {end_o
 
 **Remedy:** Set node-version to a Node.js version that is still supported.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/eol-node-version.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/eol-node-version.yml).
 
 ### `deprecated-node-runtime.runtime-setting`
 
@@ -130,7 +130,7 @@ the env sets {name}, a setting of the Node.js version that runs actions; the set
 
 **Remedy:** Remove the setting; for an action that declares node12, node16 or node20, use a version of the action whose runs.using is node24.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/runtime-setting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/runtime-setting.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/runtime-setting.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/runtime-setting.yml).
 
 ### `deprecated-node-runtime.used-action`
 
@@ -144,7 +144,7 @@ the action {uses} declares runs.using: {runs_using}, an older Node.js version th
 
 **Facts used by this finding kind:** `action.runs-using`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime/used-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime/used-action.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime/used-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime/used-action.yml).
 
 ## Automatic fixes
 
@@ -190,8 +190,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/deprecatednoderuntime.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-positive/deprecated-node-runtime).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-negative/deprecated-node-runtime).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md).
+- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/deprecatednoderuntime.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/deprecated-node-runtime).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/deprecated-node-runtime).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).

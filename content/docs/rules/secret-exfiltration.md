@@ -9,9 +9,9 @@ weight: 32
 
 A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
-**Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.2 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
+**Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.2 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -64,11 +64,11 @@ An unanswered fact stays unknown. A true destination-trust answer suppresses the
 | Problem example | `secret-exfiltration.untrusted-destination` (1 conditional) | `2` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.2** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
 Unanswered facts in the problem example: `request.destination-trusted`. The result table keeps the uncertainty instead of assuming those answers.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -113,7 +113,7 @@ The detection condition below describes v0.4.2 behavior. It replaces the older f
 
 **Facts used by this finding kind:** `request.destination-trusted`, `repo.fork-pr-secrets`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml).
 
 ## Automatic fixes
 
@@ -191,7 +191,7 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Verified fact behavior
 
-The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.4.2 binary and only `--rule secret-exfiltration`. For its `DEPLOY_TOKEN` and destination pair, the results were:
+The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.4.2 binary and only `--rule secret-exfiltration`. For its `DEPLOY_TOKEN` and destination pair, the results were:
 
 | Destination trusted | Fork-run secrets | Result | Exit code |
 |---|---|---|---|
@@ -204,8 +204,8 @@ The fact answers in these rows were supplied with `--fact`. This table describes
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/rules/secretexfiltration.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-positive/secret-exfiltration).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.2/actions/rules/examples/true-negative/secret-exfiltration).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md).
+- [Rule declaration and implementation, v0.4.2](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).

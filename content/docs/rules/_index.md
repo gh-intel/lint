@@ -5,7 +5,7 @@ weight: 2
 
 # Rules
 
-The catalog documents the current registry of the rewritten engine introduced in v0.4.0. The [verification baseline]({{< ref "docs/_index.md" >}}#release-sources) currently contains **35 security rules and 13 quality rules**. The pages below follow the registry emitted by the released binary; rule IDs, finding kinds, default selection, fixes, examples, and limitations can change between releases. Use `sisakulint --registry=full` and `sisakulint --explain RULE` for the installed binary's exact contract. [Release source](https://github.com/gh-intel/sisakulint/tree/v0.4.2/) · [Migration from older releases](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md).
+The catalog documents the current registry of the rewritten engine introduced in v0.4.0. The [verification baseline]({{< ref "docs/_index.md" >}}#release-sources) currently contains **35 security rules and 13 quality rules**. The pages below follow the registry emitted by the released binary; rule IDs, finding kinds, default selection, fixes, examples, and limitations can change between releases. Use `sisakulint --registry=full` and `sisakulint --explain RULE` for the installed binary's exact contract. [Release source](https://github.com/gh-intel/sisakulint/tree/v0.4.5/) · [Migration from older releases](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md).
 
 ## Reading results
 
@@ -13,7 +13,7 @@ A security finding carries both a **severity** and a **certainty**. Severity com
 
 Quality findings concern reliability or maintainability. They have no security severity, CVSS, or threat declaration, appear in `quality_findings`, and set no exit-code bit. Invalid workflow structure is handled separately as a model diagnostic; the old `syntax`, `needs`, `id`, and `workflow-call` names are not selectable rules.
 
-The default attacker model and each rule’s threat declaration determine the attack being assessed. `--add-attacker` can add supported credentials individually. Neither a clean result nor a released fixture implies coverage of every attacker, input, runtime value, or dependency. A form marked `no-added-gain` means this rule’s flaw adds no gain for the stated attacker; the workflow may still be dangerous, and another rule may report it. Each rule page includes its declared undetected, inconclusive, and false-positive forms. [Public model and CLI description](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md).
+The default attacker model and each rule’s threat declaration determine the attack being assessed. `--add-attacker` can add supported credentials individually. Neither a clean result nor a released fixture implies coverage of every attacker, input, runtime value, or dependency. A form marked `no-added-gain` means this rule’s flaw adds no gain for the stated attacker; the workflow may still be dangerous, and another rule may report it. Each rule page includes its declared undetected, inconclusive, and false-positive forms. [Public model and CLI description](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
 
 ## Explore by topic
 
@@ -52,7 +52,7 @@ sisakulint --root . --rule code-injection,commit-sha --format json
 | `given-facts` | With an applicable found/absent answer supplied through `--facts` or `--fact`; `--online` alone does not select it |
 | `named` | It does not run until explicitly selected |
 
-An explicitly selected rule runs even when its required facts are unavailable; its declared uncertainty behavior still applies. [Selection contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/defaultrun.go).
+An explicitly selected rule runs even when its required facts are unavailable; its declared uncertainty behavior still applies. [Selection contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
 
 ## Security rules
 
@@ -116,7 +116,7 @@ An explicitly selected rule runs even when its required facts are unavailable; i
 
 The documented registry declares **15 fix kinds across 12 security rules**. A fix kind does not promise a fix for every finding. Only the `pin-sha` fix of `commit-sha` and the `pin-head-sha` fix of `untrusted-checkout-toctou` are classified `safe`; the other 13 fix kinds require review. Quality rules declare no automatic fixes in the documented registry.
 
-`--fix` selects safe fixes. `--fix=review` also includes review fixes, with their side effects stated in the report. Combine either with `--dry-run` to emit a diff without applying it; `--dry-run` alone is not a valid invocation. Unknown facts, unsupported edit forms, and findings in another repository can prevent a fix. The engine rechecks selected rules; this is not proof of every runtime property. [Fix contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/registry.go) · [Fix application](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/apply.go).
+`--fix` selects safe fixes. `--fix=review` also includes review fixes, with their side effects stated in the report. Combine either with `--dry-run` to emit a diff without applying it; `--dry-run` alone is not a valid invocation. Unknown facts, unsupported edit forms, and findings in another repository can prevent a fix. The engine rechecks selected rules; this is not proof of every runtime property. [Fix contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/registry.go) · [Fix application](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
 
 ## Reproduce the tutorial examples
 
@@ -132,4 +132,4 @@ The checker analyzes the displayed examples without running their commands. A co
 
 ## Older documentation URLs
 
-Previous page URLs remain available as migration pages. Severity-suffixed rule names, `reusable-workflow-taint`, `improper-access-control`, and other renamed checks must be translated to current IDs. `dependabot-ecosystem` has no current rule. See the [complete published mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Previous page URLs remain available as migration pages. Severity-suffixed rule names, `reusable-workflow-taint`, `improper-access-control`, and other renamed checks must be translated to current IDs. `dependabot-ecosystem` has no current rule. See the [complete published mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).

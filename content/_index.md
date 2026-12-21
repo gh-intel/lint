@@ -18,7 +18,7 @@ The [case-study guide](docs/case-studies/) connects the [GHSL](docs/ghsl/), [GHS
 ## Source and releases
 
 - [v0.4.2 source and README](https://github.com/gh-intel/sisakulint/tree/v0.4.2)
-- [Migration specification](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md)
+- [Migration specification](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
 - [v0.4.0 release](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0)
 - [v0.4.1 release](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1)
 - [v0.4.2 release](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2)

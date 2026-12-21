@@ -75,7 +75,7 @@ The scanner step has no `continue-on-error`, so any nonzero scanner status fails
 
 This checks the revision supplied by `actions/checkout` for the event. For `pull_request`, that normally means GitHub's test merge revision. The scanner's [remote PR mode]({{< relref "cli.md#remote-repositories-and-pull-requests" >}}) instead reads the PR head and can verify an expected head SHA. Choose the revision appropriate to the check you publish.
 
-Sources: [v0.4.2 release files and checksums](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [pinned checkout inputs and behavior](https://github.com/actions/checkout/tree/d23441a48e516b6c34aea4fa41551a30e30af803), [pinned artifact-upload inputs](https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml), [sisakulint output contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/MIGRATION.md#5-output).
+Sources: [v0.4.2 release files and checksums](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [pinned checkout inputs and behavior](https://github.com/actions/checkout/tree/d23441a48e516b6c34aea4fa41551a30e30af803), [pinned artifact-upload inputs](https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml), [sisakulint output contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#5-output).
 
 ## Decide what the gate means
 
@@ -115,7 +115,7 @@ Configuration is never discovered automatically. The exclusion above affects rep
 
 For an enforced repository policy, decide which revision supplies the configuration and acceptance files. A PR that can change its own `skip-rule`, `fail-on` or acceptance policy can change the check's meaning. Protect these policy files through review, or have the trusted CI integration supply an independently selected policy path. Do not assume that a checked-out policy file automatically comes from the base branch.
 
-Sources: [configuration precedence and policy ownership](https://github.com/gh-intel/sisakulint/blob/v0.4.2/README.md#configuration-file), [configuration key validation](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/cli/configuration.go).
+Sources: [configuration precedence and policy ownership](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md#configuration-file), [configuration key validation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/configuration.go).
 
 ## Add online facts when the review needs them
 

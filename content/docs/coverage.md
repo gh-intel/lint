@@ -25,7 +25,7 @@ Every security rule has a declared expected state and finding kinds. Its declara
 
 Use the rule's tutorial to understand the mechanism, then its declaration details to understand the supported forms. An inconclusive producer is different from a missing repository setting: the first needs investigation of code or a more capable analysis, while the second has a declared fact condition that can be answered. See [architecture and certainty]({{< relref "architecture.md#certainty-and-severity-answer-different-questions" >}}).
 
-Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.2/actions/lint/schema/report-v0.json).
+Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/report-v0.json).
 
 ## What the case library measures
 
