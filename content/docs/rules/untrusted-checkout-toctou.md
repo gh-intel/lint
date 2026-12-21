@@ -71,7 +71,7 @@ jobs:
 
 ### Read the result in context
 
-The safe pin-head-sha fix addresses the moving-ref race represented by this rule. It does not validate the human review process or arbitrary approval mechanisms. See the [Beeware case]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}) for a review-to-label gap that remains possible with an immutable checkout. Distinguish this approval-dependent race from an unapproved privileged checkout.
+The pin-head-sha fix addresses the moving-ref race represented by this rule. Its safety is `review`, not `safe`: it assumes that the approval saw the head commit that the event names, so only `--fix=review` applies it. It does not validate the human review process or arbitrary approval mechanisms. See the [Beeware case]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}) for a review-to-label gap that remains possible with an immutable checkout. Distinguish this approval-dependent race from an unapproved privileged checkout.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
