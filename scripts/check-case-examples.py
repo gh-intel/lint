@@ -3,6 +3,10 @@
 
 Only static, offline analysis is performed. Workflow commands are never run.
 The optional GOAT checkout must already exist at the recorded commit.
+
+--record runs a new release's binary instead, rewrites the recorded version,
+hashes and results, and lists each result that changed. A changed result means
+the published explanation of that case must be reviewed by hand.
 """
 
 import argparse
@@ -86,14 +90,19 @@ def scan(binary, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, type=Path,
-                        help="path to the official sisakulint v0.4.2 binary")
+                        help="path to the official sisakulint binary of the recorded release")
     parser.add_argument("--goat-root", type=Path,
                         help="also check an existing GOAT checkout at the recorded commit")
+    parser.add_argument("--record", action="store_true",
+                        help="record the results of this binary instead of checking")
     args = parser.parse_args()
     binary = args.binary.resolve()
     manifest = json.loads(MANIFEST.read_text())
     version = subprocess.run([str(binary), "--version"], check=True,
                              text=True, capture_output=True, timeout=10).stdout
+    if args.record:
+        manifest["engine_version"] = version.splitlines()[0].split()[1]
+        manifest["engine_commit"] = version.splitlines()[1].split()[1]
     if (version.splitlines()[0] != f"sisakulint {manifest['engine_version']}"
             or f"commit {manifest['engine_commit']}" not in version.splitlines()):
         parser.error("the binary version or commit differs from the recorded release")
@@ -114,6 +123,8 @@ def main():
             continue
         workflow = matches[0] + "\n"
         digest = hashlib.sha256(workflow.encode()).hexdigest()
+        if args.record:
+            case["workflow_sha256"] = digest
         if digest != case["workflow_sha256"]:
             failures.append(f"{case['id']}: example changed; recheck the published results")
             continue
@@ -124,6 +135,9 @@ def main():
                 path.parent.mkdir(parents=True)
                 path.write_text(workflow)
                 actual = scan(binary, root)
+            if args.record and actual != case.get("expected"):
+                print(f"RECORDED CHANGE: {case['id']}; review its explanation")
+                case["expected"] = actual
             if actual != case["expected"]:
                 failures.append(f"{case['id']}: report differs from published results")
             else:
@@ -144,11 +158,16 @@ def main():
                 if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                     failures.append(f"GOAT: input changed: {name}")
             actual = scan(binary, root)
+            if args.record and actual != goat["expected"]:
+                print("RECORDED CHANGE: GOAT; review its explanation")
+                goat["expected"] = actual
             if actual != goat["expected"]:
                 failures.append("GOAT: report differs from published results")
             else:
                 print(f"GOAT: {len(actual['inputs'])} inputs reproduced at {commit}")
 
+    if args.record and not failures:
+        MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     print(f"Case examples: {checked} reproduced; {fragments} fragments not run")
     for failure in failures:
         print(f"ERROR: {failure}", file=sys.stderr)
