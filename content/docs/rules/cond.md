@@ -73,7 +73,7 @@ sisakulint --root . --rule cond \
   mixed-text.yml
 ```
 
-**Related checks:** [expression]({{< ref "docs/rules/expression.md" >}}) · [unsound-contains]({{< ref "docs/rules/unsound-contains.md" >}}) · [bot-conditions]({{< ref "docs/rules/bot-conditions.md" >}}).
+**Related checks:** [expression]({{< ref "docs/rules/expression.md" >}}) · [unsound-contains]({{< ref "docs/rules/unsound-contains.md" >}}) · [bot-conditions]({{< ref "docs/rules/bot-conditions.md" >}}) · [never-true-job-if]({{< ref "docs/rules/never-true-job-if.md" >}}).
 
 <!-- sisakulint-rule-lesson:end -->
 

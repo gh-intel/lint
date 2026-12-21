@@ -13,7 +13,71 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 <!-- sisakulint-rule-lesson:start -->
 
-<!-- The lesson for never-true-job-if is still to be written. -->
+## Understand the problem
+
+GitHub evaluates a job's `if` against the payload of the event that started the run. When no event and activity type in the workflow's `on` can make the `if` true, GitHub skips the job in every run. The job's steps never run, and by default GitHub also skips the jobs that need it. The `if` still reads like a working guard, so a reviewer can miss that the job never runs.
+
+### Follow the example
+
+The workflow runs only on `push`, and the `release` job runs only when `github.event.pull_request.merged == true`. The payload of `push` has no `pull_request`, so `github.event.pull_request.merged` is null, which is not true. The condition describes a merged pull request, but the workflow never starts a run for one.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh
+```
+
+### Change the relevant boundary
+
+Add the event that the `if` reads to the workflow's `on`. The comparison is the released true-negative fixture. It also runs on `pull_request` with `types: [closed]`, and the payload of a closed pull request can have `merged` true. Push runs still skip the job. The rule requires only that one event the workflow runs on can make the `if` true.
+
+Activity types count as well as event names. The released fixture `job.synchronize.yml` runs only on `pull_request` with `types: [synchronize]` and gets the same finding. A `synchronize` event happens only on an open pull request, which is not merged. When the trigger is right and the condition is wrong, rewrite the `if`, or remove the job or its `if`.
+
+```yaml
+on:
+  push:
+  pull_request:
+    types: [closed]
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh
+```
+
+### Read the result in context
+
+This rule runs in the default selection (`default_run: always`). It is a quality rule, so its finding has no severity and sets no exit-code bit. A literal `if: false` or `if: ${{ false }}` turns a job or a step off on purpose and is not reported. A job that GitHub skips only because a job it needs is skipped is not reported either, because its own `if` can still be true. The `never-true-job-if.step` kind reports a `run:` step whose `if` is false in every run, by the values of the job's matrix or by the payload of every event. In v0.4.5, the rule does not report a `uses:` step whose `if` is false in every run.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `never-true-job-if.job` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/job.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/job.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule never-true-job-if \
+  --facts job.facts.json \
+  job.yml
+```
+
+**Related checks:** [cond]({{< ref "docs/rules/cond.md" >}}) · [expression]({{< ref "docs/rules/expression.md" >}}).
 
 <!-- sisakulint-rule-lesson:end -->
 

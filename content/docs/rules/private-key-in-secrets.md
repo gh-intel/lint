@@ -13,7 +13,73 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 <!-- sisakulint-rule-lesson:start -->
 
-<!-- The lesson for private-key-in-secrets is still to be written. -->
+## Understand the problem
+
+A private key does not expire. When the secrets of a repository or an organization hold the private key of a GitHub App or an SSH key, whoever reads the secret can use the key until someone revokes it. With the App key, they can make installation tokens with every permission of the App. With an SSH key, they can fetch from every repository that accepts the key, and push with a deploy key that can write. This rule reports a step that passes a secret to `private-key` of `actions/create-github-app-token`, `ssh-key` of `actions/checkout`, or `ssh-private-key` of `webfactory/ssh-agent`.
+
+### Follow the example
+
+The released fixture `ssh-key.release.yml` is a release job that passes three private keys from secrets: a deploy key to `actions/checkout`, an SSH key to `webfactory/ssh-agent`, and an App key to `actions/create-github-app-token`. On that fixture, the rule gives one `private-key-in-secrets.app-token` finding and two `private-key-in-secrets.ssh-key` findings. The example keeps only the checkout step, which fetches the repository with the deploy key in `secrets.DEPLOY_KEY`. The rule does not read the name of the secret. A secret named `RELEASE_BOT` in the same input gets the same finding, because the input itself takes a private key.
+
+The following YAML is an analysis example adapted from the released fixtures. Its action references, sample files, and supplied facts illustrate the rule; they are not a deployment recipe.
+
+```yaml
+on: push
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          persist-credentials: false
+```
+
+### Change the relevant boundary
+
+A job that only fetches its own repository does not need an SSH key. The comparison removes the `ssh-key` input, so `actions/checkout` fetches with the job's `GITHUB_TOKEN`, which expires when the job ends. It also grants that token `contents: read` in place of `permissions: {}`. This YAML is adapted from the released true-negative fixture `ssh-key.yml`. It keeps the fixture's `actions/checkout` step without its `ssh-key: ${{ vars.DEPLOY_KEY }}` input, and drops the two look-alike actions that test whether the rule compares the whole action name.
+
+Do not move the key into a configuration variable to clear the finding. The rule reads only a secret in the input, so `vars.DEPLOY_KEY` gives no finding, but GitHub keeps the value of a configuration variable as plain text. An installation token of a GitHub App also expires. When `actions/create-github-app-token` makes that token from a private key in secrets, the rule reports `private-key-in-secrets.app-token` instead.
+
+For the App key, the remedy moves the key out of the repository secrets, for example into a key management service that signs the App's JWT. The remedy also allows a secret in an environment with required reviewers. The rule does not read the job's `environment`, so the step still gets the finding in that case.
+
+```yaml
+on: push
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+```
+
+### Read the result in context
+
+This rule runs when explicitly selected (`default_run: named`). The [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) gives the reason: keeping the key in secrets is how the README of the action shows it, so the rule is for teams whose policy keeps the key elsewhere, such as in a key management service. It is a quality rule, so its finding has no severity and sets no exit-code bit. The rule reads only the three inputs named above. A `run` step that writes a secret to a key file and reads the file, such as `echo "$KEY" > key.pem` followed by `openssl`, is not reported. Neither is the private key input of another action, such as `key` of `shimataro/ssh-key-action`.
+
+| Input | Selected-rule result | Exit status |
+|---|---|---|
+| Problem example | `private-key-in-secrets.ssh-key` (1 quality confirmed) | `0` |
+| Comparison example | No finding from this selected rule | `0` |
+
+These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+
+To inspect the problem fixture, save its source and fact file in one directory and run:
+
+```bash
+sisakulint --root . --rule private-key-in-secrets \
+  --facts ssh-key.release.facts.json \
+  ssh-key.release.yml
+```
+
+**Related checks:** [permissions]({{< ref "docs/rules/permissions.md" >}}) · [artipacked]({{< ref "docs/rules/artipacked.md" >}}) · [credentials]({{< ref "docs/rules/credentials.md" >}}).
 
 <!-- sisakulint-rule-lesson:end -->
 
