@@ -32,7 +32,7 @@
   -}}
   {{- with index $descriptions $id -}}{{- $description = . -}}{{- end -}}
   {{- if eq .Path "/docs" -}}{{- $kind = "Start here" -}}{{- $title = "Understand your workflows." -}}{{- $description = "Learn how GitHub Actions risks arise, follow the evidence, and make a change you can explain." -}}{{- end -}}
-  {{- if eq .Path "/docs/rules" -}}{{- $kind = "Rule explorer" -}}{{- $title = "Find the boundary. Read the rule." -}}{{- $description = "Explore 35 security rules and 13 quality rules, with concrete examples, repair patterns, and explicit limits." -}}{{- end -}}
+  {{- if eq .Path "/docs/rules" -}}{{- $kind = "Rule explorer" -}}{{- $title = "Find the boundary. Read the rule." -}}{{- $description = printf "Explore %d security rules and %d quality rules, with concrete examples, repair patterns, and explicit limits." (len hugo.Data.rules.security) (len hugo.Data.rules.quality) -}}{{- end -}}
   {{- range (slice "ghsl" "advisory" "goat") -}}
     {{- $name := . -}}
     {{- with $.Site.GetPage (printf "docs/%s" .) -}}

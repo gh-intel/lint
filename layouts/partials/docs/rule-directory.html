@@ -4,7 +4,7 @@
   <h2 class="docs-visually-hidden" id="rule-explorer-heading">Rule explorer</h2>
   <div class="docs-directory-controls">
     <label class="docs-filter-field"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg><span class="docs-visually-hidden">Filter rules</span><input type="search" data-rule-filter placeholder="Filter by rule, behavior, or risk…" aria-label="Filter rules"></label>
-    <div class="docs-filter-row"><div class="docs-filter-tabs" aria-label="Rule kind"><button type="button" data-rule-kind="all" aria-pressed="true">All rules</button><button type="button" data-rule-kind="security" aria-pressed="false">Security <span>35</span></button><button type="button" data-rule-kind="quality" aria-pressed="false">Quality <span>13</span></button></div><span class="docs-directory-count" data-rule-count>48 rules</span></div>
+    <div class="docs-filter-row"><div class="docs-filter-tabs" aria-label="Rule kind"><button type="button" data-rule-kind="all" aria-pressed="true">All rules</button><button type="button" data-rule-kind="security" aria-pressed="false">Security <span>{{ len hugo.Data.rules.security }}</span></button><button type="button" data-rule-kind="quality" aria-pressed="false">Quality <span>{{ len hugo.Data.rules.quality }}</span></button></div><span class="docs-directory-count" data-rule-count>{{ add (len hugo.Data.rules.security) (len hugo.Data.rules.quality) }} rules</span></div>
   </div>
   <nav class="docs-topic-links" aria-label="Rule topics">{{ range hugo.Data.rule_categories }}<a href="#category-{{ .id }}">{{ .title }}</a>{{ end }}</nav>
   {{ range hugo.Data.rule_categories }}

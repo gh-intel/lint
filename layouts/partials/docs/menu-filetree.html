@@ -22,7 +22,7 @@
   <li class="docs-nav-section">
     <span class="docs-nav-label sk-menu-label">Rule reference</span>
     <ul>
-      <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/rules/_index.md" "current" $current "label" "Explore all 48 rules") }}</li>
+      <li>{{ partial "docs/menu-page-link.html" (dict "path" "docs/rules/_index.md" "current" $current "label" (printf "Explore all %d rules" (add (len hugo.Data.rules.security) (len hugo.Data.rules.quality)))) }}</li>
       {{ range hugo.Data.rule_categories }}
       <li><details class="docs-nav-details" {{ if in .rules $currentRule }}open{{ end }}>
         <summary>{{ .title }}</summary>
