@@ -41,7 +41,7 @@ jobs:
 
 ### Change the relevant boundary
 
-Give the task only the operations it needs. The comparison narrows Bash to `git log` and keeps the action's protected-path behavior relevant to that command. This is a test of a particular tool restriction, not a recommended permission bundle for every agent. A narrowly named command can still execute project code: for example, `npm test` reads scripts that workspace edits can change.
+Give the task only the operations it needs. The comparison narrows Bash to `git status` and keeps the action's protected-path behavior relevant to that command: Edit cannot write in `.git`, so the agent's edits add no hook or configuration that `git status` runs. This is a test of a particular tool restriction, not a recommended permission bundle for every agent. A narrowly named command can still execute project code: for example, `npm test` reads scripts that workspace edits can change. A `*` can also allow an option that writes a file: this rule reports `Bash(git log:*)`, because `git log --output=.git/config` can put a command that a later git run executes into the git configuration, and the `.git` protection covers Edit, not shell commands.
 
 ```yaml
 on:
@@ -56,7 +56,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: "*"
           prompt: "Answer issue #${{ github.event.issue.number }}"
-          claude_args: --allowedTools "Read,Edit,Bash(git log:*)"
+          claude_args: --allowedTools "Read,Edit,Bash(git status:*)"
 ```
 
 ### Read the result in context
