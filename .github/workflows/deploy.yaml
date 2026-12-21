@@ -14,11 +14,9 @@ on:
   schedule:
     - cron: "41 4 * * *"
 
-# Allow this job to clone the repo and create a page deployment
+# Only the deploy job gets the Pages and OIDC permissions; the build also runs for pull requests.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build:
@@ -52,10 +50,14 @@ jobs:
 
   # Deploy in its own job: deploy-pages lists the run's artifacts right away,
   # and in the same job the just-uploaded artifact is sometimes not listed yet.
+  # Never on pull_request; the github-pages environment only accepts main.
   deploy:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
