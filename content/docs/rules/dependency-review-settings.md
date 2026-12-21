@@ -38,7 +38,7 @@ jobs:
 
 ### Change the relevant boundary
 
-Enable the checks required by your repository's policy and configure the supported failure thresholds. The comparison uses the Boolean `true` for vulnerability checking. If license review or PR comments are also required, configure their policy and narrow token permissions explicitly; changing an unrelated input does not re-enable the vulnerability check.
+Enable the checks required by your repository's policy and configure the supported failure thresholds. The comparison uses the Boolean `true` for vulnerability checking. If license review or PR comments are also required, configure their policy, and for PR comments give the job `pull-requests: write` explicitly; changing an unrelated input does not re-enable the vulnerability check.
 
 ```yaml
 on: pull_request

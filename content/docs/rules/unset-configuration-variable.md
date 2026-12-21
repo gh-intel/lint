@@ -51,7 +51,7 @@ jobs:
 
 ### Read the result in context
 
-Repository, organization, and environment configuration can interact, and their definitions require facts beyond the expression text. Do not declare a missing variable present merely to suppress the result. The expression rule covers invalid values and types even when the variable does exist.
+Repository, organization, and environment configuration can interact, and their definitions require facts beyond the expression text. Do not declare a missing variable present merely to suppress the result. The expression rule covers a value of the wrong type even when the variable does exist, such as the string of a variable in a key that takes a number. Neither rule reads the value of a variable, so invalid JSON in a defined variable is not reported.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
