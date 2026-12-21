@@ -15,7 +15,7 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 ## Understand the problem
 
-GitHub expands `${{ }}` expressions before the runner gives a `run:` script to its shell. If an expression supplies attacker-controlled text, that text becomes part of the program being parsed. YAML quoting and a pair of shell quotes around the expression do not preserve the original boundary when the inserted value itself contains a quote or a line break.
+GitHub expands `${{ }}` expressions before the runner gives a `run:` script to its shell. If an expression supplies attacker-controlled text, that text becomes part of the program being parsed. YAML quoting and a pair of shell quotes around the expression do not preserve the original boundary: a quote or a line break in the inserted value ends the quoted text, and inside double quotes the shell still runs a `$(...)` or backtick command substitution in the value.
 
 ### Follow the example
 

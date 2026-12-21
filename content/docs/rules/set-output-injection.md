@@ -40,7 +40,7 @@ jobs:
 
 ### Change the relevant boundary
 
-Avoid interpreting untrusted logging as workflow control. Use modern output files for intentional outputs with correct framing, and suspend workflow-command processing when emitting untrusted text if needed. The comparison removes the step ID and output consumer to demonstrate the narrow condition this rule relies on; it does not preserve the release-output feature of the original example.
+Avoid interpreting untrusted logging as workflow control. Use modern output files for intentional outputs with correct framing, and suspend workflow-command processing when emitting untrusted text if needed. The comparison removes the step ID, which is the narrow condition this rule relies on, and the output consumer that reads through that ID; it does not preserve the release-output feature of the original example. A step with an ID that prints the value is reported even when no later step reads its outputs.
 
 ```yaml
 on: issues
