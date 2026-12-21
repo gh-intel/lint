@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`output-clobbering`]({{< ref "docs/rules/output-clobbering.md" >}}) — A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step.
+- [`output-clobbering`]({{< ref "docs/rules/output-clobbering.md" >}}) — A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too.
 
 Use the current ID:
 
