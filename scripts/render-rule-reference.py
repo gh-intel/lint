@@ -10,6 +10,11 @@ catalog entry. Front matter and lessons are never rewritten; a rule without a
 page gets a new page with an empty lesson. --write replaces hand edits inside
 the generated regions, so run --check first.
 
+data/registry-corrections.json replaces registry prose that the release's own
+behavior contradicts. Each correction records the exact registry text it
+replaces; when a release changes that text, the run stops until someone
+checks the correction against the new release.
+
   python3 scripts/render-rule-reference.py --registry registry.json \\
       --version v0.4.2 --source /path/to/sisakulint --check
 """
@@ -25,6 +30,7 @@ import sys
 SITE = Path(__file__).resolve().parents[1]
 PAGES = SITE / "content/docs/rules"
 CATALOG = SITE / "data/rules.json"
+CORRECTIONS = SITE / "data/registry-corrections.json"
 REPO = "https://github.com/gh-intel/sisakulint"
 LESSON_START = "<!-- sisakulint-rule-lesson:start -->"
 LESSON_END = "<!-- sisakulint-rule-lesson:end -->"
@@ -197,6 +203,22 @@ class Release:
                         if old_id != rule_id:
                             legacy.setdefault(rule_id, set()).add(old_id)
         return {k: sorted(v) for k, v in legacy.items()}, f"{MIGRATION}#{anchor}"
+
+
+def apply_corrections(registry, corrections):
+    """Replace each corrected registry text; a list element is named by its id."""
+    rules = {r["id"]: r for section in KINDS for r in registry[section]}
+    for correction in corrections:
+        where = f"{correction['rule']} {'/'.join(correction['field'])}"
+        target = rules[correction["rule"]]
+        *parents, key = correction["field"]
+        for name in parents:
+            target = target[name] if isinstance(target, dict) else next(
+                item for item in target if item["id"] == name)
+        if target.get(key) != correction["registry"]:
+            raise SystemExit(f"{where}: the registry text is not the corrected one; "
+                             "check the correction against this release")
+        target[key] = correction["text"]
 
 
 def load_rules(registry):
@@ -506,6 +528,7 @@ def main():
     unknown = unknown_fields(registry)
     if unknown:
         raise SystemExit("registry fields the template does not know:\n  " + "\n  ".join(unknown))
+    apply_corrections(registry, json.loads(CORRECTIONS.read_text()))
     release = Release(args.version, args.source)
     entries = load_rules(registry)
     kinds = {e["rule"]["id"]: e["kind"] for e in entries}
