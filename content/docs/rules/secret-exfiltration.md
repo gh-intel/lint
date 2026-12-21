@@ -86,7 +86,7 @@ The registry's message template under [Findings and remedies](#findings-and-reme
 
 ### Verified fact behavior
 
-The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.4.2 binary and only `--rule secret-exfiltration`. For its `DEPLOY_TOKEN` and destination pair, the results were:
+The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.4.5 and v0.4.2 binaries and only `--rule secret-exfiltration`. Both gave the same results for its `DEPLOY_TOKEN` and destination pair:
 
 | Destination trusted | Fork-run secrets | Result | Exit code |
 |---|---|---|---|

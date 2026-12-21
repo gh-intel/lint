@@ -97,20 +97,19 @@ Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/si
 
 ## Review and apply fixes
 
-Preview the safe fixes as a unified diff:
+Preview all available fixes as a unified diff. v0.4.5 classifies every fix kind as review, so `--fix` without `=review` finds no fix to preview or write:
 
 ```sh
-sisakulint --root . --fix --dry-run
-```
-
-Apply safe fixes, or preview all available fixes including those requiring review:
-
-```sh
-sisakulint --root . --fix
 sisakulint --root . --fix=review --dry-run
 ```
 
-`--fix=review` without `--dry-run` writes all available fixes. v0.4.5 classifies no fix kind as safe, so `--fix` without `=review` writes no change. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
+After reading the diff and each fix's declared side effects, write the fixes:
+
+```sh
+sisakulint --root . --fix=review
+```
+
+`--fix=review` without `--dry-run` writes all available fixes. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
 
 Source: [fix options](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
 

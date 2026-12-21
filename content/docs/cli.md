@@ -81,7 +81,7 @@ Sources: [v0.4.1 schema changes](https://github.com/gh-intel/sisakulint/releases
 | Command | Effect |
 |---|---|
 | `sisakulint --root . --fix --dry-run` | Preview safe fixes as a unified diff; write no source changes. |
-| `sisakulint --root . --fix` | Write safe fixes. |
+| `sisakulint --root . --fix` | Write safe fixes. v0.4.5 classifies no fix kind as safe. |
 | `sisakulint --root . --fix=review --dry-run` | Preview all available fixes, including fixes with declared side effects. |
 | `sisakulint --root . --fix=review` | Write all available fixes. |
 
@@ -154,5 +154,7 @@ sisakulint --examples --html sisakulint-examples.html
 ```
 
 The registry is the machine-readable catalog of rules, finding kinds, activation conditions, fixes, and declared limitations. `--registry=full` also includes the fact answers used by each example. `--explain` produces human-readable Markdown. The example catalog runs the embedded examples with their declared facts; it does not analyze your repository.
+
+The v0.4.5 output of `--explain terms` still says, under *confirmed finding, conditional finding*, that an unanswered fact gives a confirmed finding marked assumed unless `--no-assumptions` is given. That text predates v0.4.1. In v0.4.5, `--no-assumptions` stops with status 64, and a finding that depends on an unanswered fact is conditional and adds 2 to the exit status, as [Facts and conditional findings]({{< relref "configuration.md#facts-and-conditional-findings" >}}) describes.
 
 Source: [CLI declaration and example modes](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/cli.go).

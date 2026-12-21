@@ -93,4 +93,4 @@ The default offline run skips fact-dependent rules such as `known-vulnerable-act
 
 ### Fixes
 
-Use `sisakulint --fix --dry-run` to preview safe fixes actually offered by the scanner, or `sisakulint --fix=review --dry-run` to include fixes that need review. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.
+Use `sisakulint --fix=review --dry-run` to preview the fixes the scanner actually offers. v0.4.5 classifies no fix kind as safe, so `--fix --dry-run` previews nothing. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.
