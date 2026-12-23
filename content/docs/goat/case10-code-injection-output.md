@@ -7,7 +7,7 @@ weight: 10
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 - [changed-files-vulnerability-with-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/changed-files-vulnerability-with-hr.yml)
 - [changed-files-vulnerability-without-hr.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/changed-files-vulnerability-without-hr.yml)
@@ -21,7 +21,7 @@ The distinction matters during triage. Read the action's output contract and ins
 
 ## Current behavior and interpretation
 
-All three examples insert `steps.changed-files.outputs.all_changed_files` directly into `run`. v0.4.5 reports three **inconclusive** `code-injection.step-output-remote-action` locations: it sees the source interpolation but does not establish attacker control of that remote action output.
+All three examples insert `steps.changed-files.outputs.all_changed_files` directly into `run`. v0.5.0 reports three **inconclusive** `code-injection.step-output-remote-action` locations: it sees the source interpolation but does not establish attacker control of that remote action output.
 
 This replaces the old “not detected” description without claiming a confirmed taint trace. It is also not a fundamental impossibility of all static analysis; it is a documented boundary of this rule and this input/fact set.
 
@@ -36,6 +36,6 @@ Current rules: [code-injection]({{< ref "docs/rules/code-injection.md" >}}).
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released code-injection implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/codeinjection.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released code-injection implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/codeinjection.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

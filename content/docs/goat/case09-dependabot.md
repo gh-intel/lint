@@ -7,7 +7,7 @@ weight: 9
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
@@ -34,7 +34,7 @@ The run reports **24 confirmed quality findings** for `dependabot-github-actions
 
 The rule retains its historic name but checks both update tools. Absence of a particular Dependabot filename alone is not sufficient to describe a repository as unmaintained. A SHA-pinned action also needs an update process; pinning does not keep it current.
 
-These quality findings have no security severity and set no exit-code bit. v0.4.5 provides **no automatic fix** for this rule. Configure the intended update tool, directories and schedule manually, then rescan the complete repository so its configuration files are available.
+These quality findings have no security severity and set no exit-code bit in this run. v0.5.0 provides **no automatic fix** for this rule. Configure the intended update tool, directories and schedule manually, then rescan the complete repository so its configuration files are available.
 
 Current rules: [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}).
 
@@ -45,6 +45,6 @@ Current rules: [dependabot-github-actions]({{< ref "docs/rules/dependabot-github
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released dependabot-github-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/dependabotgithubactions.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released dependabot-github-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/dependabotgithubactions.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

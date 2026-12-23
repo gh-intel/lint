@@ -24,7 +24,7 @@ The explanatory snippets are separate from the measured snapshot. Changing rules
 ## Recorded scope
 
 - **Source commit:** [`4da23c8602b4589bacdf7de77240113e02cdb884`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- **Scanner:** sisakulint v0.4.5, commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`
+- **Scanner:** sisakulint v0.5.0, commit `00fb26fdc2bb46cf0578e6d1fe40852906cd16e5`
 - **Inputs:** 24 workflow files, all read successfully
 - **Mode:** default rules, offline, no supplied repository facts or acceptances
 - **Exit code:** 11 (`1 + 2 + 8`: confirmed, conditional and inconclusive results)
@@ -36,7 +36,7 @@ The explanatory snippets are separate from the measured snapshot. Changing rules
 | Confirmed security findings | 72 | Supported patterns under the available facts |
 | Conditional security findings | 39 | Require unanswered facts |
 | Inconclusive locations | 3 | Scanner could not decide the output’s attacker control |
-| Quality findings | 24 | No security severity or exit-code bit |
+| Quality findings | 24 | No security severity; no exit-code bit in this run |
 
 These are report records, not counts of independently exploitable vulnerabilities. Some conditional records describe mutually exclusive public/private repository settings for the same location. The baseline intentionally supplies no `repo.public` fact even though the source repository is publicly accessible.
 
@@ -53,7 +53,7 @@ These are report records, not counts of independently exploitable vulnerabilitie
 | `self-hosted-runner.public` | conditional | high | 7 |
 | `untrusted-checkout-toctou.mutable-ref` | conditional | medium | 1 |
 
-The previous unpinned March 2026 report’s 295-findings total and 83%/59% detection rates are not carried forward as v0.4.5 measurements. Runtime demonstrations, quality checks, known-version matches and supported vulnerability patterns do not form one interchangeable detection denominator.
+The previous unpinned March 2026 report’s 295-findings total and 83%/59% detection rates are not carried forward as v0.5.0 measurements. Runtime demonstrations, quality checks, known-version matches and supported vulnerability patterns do not form one interchangeable detection denominator.
 
 ## Case index
 
@@ -75,7 +75,7 @@ The previous unpinned March 2026 report’s 295-findings total and 83%/59% detec
 
 ## Reproduce the scan
 
-Use the recorded source commit and official v0.4.5 binary. The commands below check out source and run static analysis; they do not run the demonstration workflows.
+Use the recorded source commit and official v0.5.0 binary. The commands below check out source and run static analysis; they do not run the demonstration workflows.
 
 ```sh
 git clone https://github.com/step-security/github-actions-goat.git

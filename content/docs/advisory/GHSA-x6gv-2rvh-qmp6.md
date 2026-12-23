@@ -65,7 +65,7 @@ jobs:
 ```
 <!-- sisakulint-case-example:end -->
 
-## Reproduced result with v0.4.5 {#reproduced-result-with-v042}
+## Reproduced result with v0.5.0 {#reproduced-result-with-v042}
 
 This is an offline scan of the single example above, saved as `.github/workflows/example.yml` in an otherwise empty directory. No repository facts, external action files, acceptance file or network access were supplied.
 
@@ -90,7 +90,7 @@ The conditional results depend on these unanswered facts (JSON conditions from t
 |---|---|---|
 | [dependabot-github-actions]({{< ref "docs/rules/dependabot-github-actions.md" >}}) · `no-update-tool` | confirmed | 12:32 |
 
-These have no security severity and set no exit-code bit. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
+These have no security severity and set no exit-code bit in this run. The empty example directory contains no Dependabot or Renovate configuration, so update-tool findings describe that fixture, not the original project.
 
 ## Relationship to the advisory
 
@@ -107,8 +107,8 @@ A rule appearing in a result does not imply an automatic fix is available. Consu
 ## Sources and reproducibility
 
 - [Primary advisory](https://github.com/advisories/GHSA-x6gv-2rvh-qmp6)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
-- [Released artipacked implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artipacked.go)
-- [Released secrets-in-artifacts implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretsinartifacts.go)
-- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md) and [migration guide](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md)
+- [Released artipacked implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/artipacked.go)
+- [Released secrets-in-artifacts implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/secretsinartifacts.go)
+- [Released known-vulnerable-actions implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/knownvulnerableactions.go)
 - [Case-example methodology]({{< ref "docs/advisory/_index.md" >}}#reproducing-the-examples)
