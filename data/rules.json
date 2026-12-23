@@ -1,6 +1,6 @@
 {
-  "version": "v0.4.5",
-  "source": "https://github.com/gh-intel/sisakulint/tree/v0.4.5",
+  "version": "v0.5.0",
+  "source": "https://github.com/gh-intel/sisakulint/tree/v0.5.0",
   "security": [
     {
       "id": "action-list",
@@ -66,8 +66,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "runner-temp-path",
-          "safety": "review"
+          "id": "runner-temp-path"
         }
       ]
     },
@@ -79,8 +78,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "persist-credentials-false",
-          "safety": "review"
+          "id": "persist-credentials-false"
         }
       ]
     },
@@ -92,8 +90,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "author-context",
-          "safety": "review"
+          "id": "author-context"
         }
       ]
     },
@@ -105,8 +102,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "cache-mode-no-write",
-          "safety": "review"
+          "id": "cache-mode-no-write"
         }
       ]
     },
@@ -118,12 +114,10 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "env-var",
-          "safety": "review"
+          "id": "env-var"
         },
         {
-          "id": "env-var-review",
-          "safety": "review"
+          "id": "env-var-review"
         }
       ]
     },
@@ -135,8 +129,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "pin-sha",
-          "safety": "review"
+          "id": "pin-sha"
         }
       ]
     },
@@ -172,8 +165,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "env-var-review",
-          "safety": "review"
+          "id": "env-var-review"
         }
       ]
     },
@@ -193,8 +185,7 @@
       "defaultRun": "facts",
       "fixes": [
         {
-          "id": "upgrade-version",
-          "safety": "review"
+          "id": "upgrade-version"
         }
       ]
     },
@@ -206,8 +197,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "env-var-review",
-          "safety": "review"
+          "id": "env-var-review"
         }
       ]
     },
@@ -229,7 +219,7 @@
     },
     {
       "id": "secret-exfiltration",
-      "summary": "A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold",
+      "summary": "A request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow but is the fact request.destination-trusted, which --fact or a file of facts answers. While no source answers request.destination-trusted, the finding is conditional; when the answer is false, the finding is confirmed; when the answer is true, the rule reports no finding",
       "path": "docs/rules/secret-exfiltration/",
       "severity": "medium",
       "defaultRun": "always",
@@ -315,12 +305,10 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "contains-array",
-          "safety": "review"
+          "id": "contains-array"
         },
         {
-          "id": "equality",
-          "safety": "review"
+          "id": "equality"
         }
       ]
     },
@@ -332,8 +320,7 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "base-checkout",
-          "safety": "review"
+          "id": "base-checkout"
         }
       ]
     },
@@ -345,12 +332,10 @@
       "defaultRun": "always",
       "fixes": [
         {
-          "id": "pin-head-sha",
-          "safety": "review"
+          "id": "pin-head-sha"
         },
         {
-          "id": "pin-head-sha-review",
-          "safety": "review"
+          "id": "pin-head-sha-review"
         }
       ]
     }
@@ -446,7 +431,7 @@
     },
     {
       "id": "never-true-job-if",
-      "summary": "The if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event",
+      "summary": "The if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a step is false in every run, by the values of the matrix of its job or the payload of every event",
       "path": "docs/rules/never-true-job-if/",
       "severity": null,
       "defaultRun": "always",

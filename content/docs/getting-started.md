@@ -33,16 +33,16 @@ Check the executable you will run:
 sisakulint --version
 ```
 
-For example, the official Linux `amd64` executable for v0.4.5 prints:
+For example, the official Linux `amd64` executable for v0.5.0 prints:
 
 ```text
-sisakulint v0.4.5
-commit 7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3
-go go1.26.11 linux/amd64
+sisakulint v0.5.0
+commit 00fb26fdc2bb46cf0578e6d1fe40852906cd16e5
+go go1.26.12 linux/amd64
 schemas sisakulint/report/v0 sisakulint/registry/v0 sisakulint/facts/v0 sisakulint/acceptances/v0
 ```
 
-Sources: [module and Go version](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/go.mod), [release build targets](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/.goreleaser.yml), [version output](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/version.go).
+Sources: [module and Go version](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/go.mod), [release build targets](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/.goreleaser.yml), [version output](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/version.go).
 
 ## Read a repository
 
@@ -62,7 +62,7 @@ sisakulint --root . --read-all .github/workflows/ci.yml
 
 Replace the path with your workflow. `--read-all` reads the whole repository and narrows the report to related findings. Since v0.4.2, that includes findings in local callees when the named file lies on one of their call paths. Passing a path without `--read-all` reads only that file; an unread local callee can make analysis inconclusive.
 
-Source: [v0.4.5 usage and input selection](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
+Source: [v0.5.0 usage and input selection](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/MIGRATION.md#2-how-inputs-are-selected), [call paths and `--read-all`](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#usage).
 
 ## Read the result
 
@@ -73,13 +73,13 @@ Security and quality rules have different default activation conditions. A defau
 | `confirmed` | The finding holds under the rule's model and the answers available to this run. | Its consequence, evidence, and remedy. |
 | `conditional` | Whether the finding holds depends on facts that have no answer. | The condition and the missing facts. |
 | `inconclusive` | The rule examined the location but cannot decide it within its supported analysis. | The reported limitation and the relevant code. |
-| Quality finding | A quality rule reports a problem without an attacker threat model. | `quality_findings` in JSON; these findings set no exit-code bit. |
+| Quality finding | A quality rule reports a problem without an attacker threat model. | `quality_findings` in JSON; these findings set no exit-code bit unless `--fail-on-quality` names the rule. |
 
 These are different analysis outcomes. The table describes the fact-resolution behavior introduced in v0.4.1. A finding's certainty does not replace its severity. A run with no reported security findings is not a proof that every workflow behavior is safe: rule declarations also describe undetected forms, and `unread_uses` records external actions or workflows whose definitions were not requested.
 
 The simplest CI gate fails on any nonzero exit status. Review the [exit-status reference]({{< relref "cli.md#exit-status" >}}) before changing that policy; checking only bit 1 misses conditional findings and other incomplete results.
 
-Source: [report schema and certainty definitions](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/schema/report-v0.json), [rule registry contract](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/schema/registry-v0.json).
+Source: [report schema and certainty definitions](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/lint/schema/report-v0.json), [rule registry contract](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/lint/schema/registry-v0.json).
 
 ## Supply missing facts
 
@@ -93,25 +93,25 @@ Replace `OWNER/REPOSITORY`. In a workflow, use `--repo "$GITHUB_REPOSITORY"`. Th
 
 `--online` cannot answer every fact. For example, `checkout.executed` and `request.destination-trusted` require answers from a user. Reading `repo.default-token-write` requires access to the repository's Actions settings that a workflow's `GITHUB_TOKEN` does not provide. Since v0.4.1, unanswered facts stay unknown and dependent findings remain conditional. See [configuration and facts]({{< relref "configuration.md" >}}) for explicit answers and repeatable offline runs.
 
-Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
+Source: [fact resolution and GitHub API behavior](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#usage).
 
 ## Review and apply fixes
 
-Preview all available fixes as a unified diff. v0.4.5 classifies every fix kind as review, so `--fix` without `=review` finds no fix to preview or write:
+Preview all available fixes as a unified diff:
 
 ```sh
-sisakulint --root . --fix=review --dry-run
+sisakulint --root . --fix=all --dry-run
 ```
 
 After reading the diff and each fix's declared side effects, write the fixes:
 
 ```sh
-sisakulint --root . --fix=review
+sisakulint --root . --fix=all
 ```
 
-`--fix=review` without `--dry-run` writes all available fixes. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
+`--fix=all` without `--dry-run` writes all available fixes. To write only some kinds, name them, as in `--fix=commit-sha.pin-sha`; the output tags each fixable finding with its value. `--fix` without a value stops with status 64. Review their declared side effects and the resulting diff. Fix availability depends on the finding, the supported form, and the facts supplied; many findings have no automatic fix. The CLI reruns the selected rules when checking fixes. Selecting fewer rules also narrows that verification.
 
-Source: [fix options](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
+Source: [fix options](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/fix.go), [rule selection and fix verification](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#usage).
 
 ## Keep reports in CI
 
@@ -125,4 +125,4 @@ sisakulint --root . --fail-on high \
 
 Report files are outputs of the analysis; writing them does not turn a failing result into success. Configure any CI artifact or SARIF upload step to run after a failed analysis step when you need those files. The [CLI reference]({{< relref "cli.md" >}}) explains report formats and statuses. When replacing an older wrapper action, verify that its selected version passes the current CLI flags and preserves these statuses.
 
-Source: [output and migration](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/MIGRATION.md#5-output).
+Source: [output and migration](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/MIGRATION.md#5-output).

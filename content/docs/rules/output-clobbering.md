@@ -9,7 +9,7 @@ weight: 29
 
 A value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/outputclobbering.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/outputclobbering.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -70,9 +70,9 @@ Removing this record-injection path does not prove every downstream use of an ou
 | Problem example | `output-clobbering.controlled` (1 confirmed) | `1` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/output-clobbering/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/output-clobbering/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/output-clobbering/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/output-clobbering/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/output-clobbering/controlled.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/output-clobbering/controlled.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/output-clobbering/controlled.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/output-clobbering/controlled.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -119,7 +119,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`, `repo.fork-pr-app-checks`, `repo.merge-commit-app-checks`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/output-clobbering/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/output-clobbering/controlled.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/output-clobbering/controlled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/output-clobbering/controlled.yml).
 
 ### `output-clobbering.wiki`
 
@@ -135,17 +135,17 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.wiki-open`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/output-clobbering/wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/output-clobbering/wiki.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/output-clobbering/wiki.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/output-clobbering/wiki.yml).
 
 ## Automatic fixes
 
 Fix availability is decided for each finding. A declared fix can still be unavailable when the required facts or a supported edit are missing; the report then explains `no_fix`.
 
-| Fix kind | Safety | Change |
-|---|---|---|
-| `env-var-review` | `review` | For a script (code-injection): move the expressions into the env of the step and read them as "${NAME}" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random. |
+| Fix kind | Change |
+|---|---|
+| `output-clobbering.env-var-review` | For a script (code-injection): move the expressions into the env of the step and read them as "${NAME}" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random. |
 
-`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
+`--fix=output-clobbering.env-var-review` writes only the fix kind it names; separate several names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` without a value writes nothing and exits with 64. Review the side effects, and use `--dry-run` to inspect a diff before writing files.
 
 **`env-var-review` possible side effects:**
 
@@ -157,7 +157,7 @@ Fix availability is decided for each finding. A declared fix can still be unavai
 - `random-delimiter`: The random delimiter is made with od and /dev/urandom; in a container without them the step fails.
 - `value-not-read-as-script`: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, \`, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
-The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
+These declarations are the release’s fix contract. They do not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go).
 
 ## Coverage and uncertainty
 
@@ -215,14 +215,14 @@ These places are surfaced as inconclusive. Review the place; when the declared u
 
 {{< details "19 declared inconclusive results" >}}
 
-- **`step-output-run`** — The output of a step that runs a script (steps.&lt;id&gt;.outputs), which the script writes to $GITHUB_OUTPUT. Registry status: `todo`; requires `same-file`.
+- **`step-output-run`** — The output of a step that runs a script (steps.&lt;id&gt;.outputs), which the script writes to $GITHUB_OUTPUT, unless the script writes the output only as literal text and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive. Registry status: `todo`; requires `same-file`.
 - **`step-output-local-action`** — The output of a step that uses a local action (./, in the workspace of the job, which is the repository that the job checks out; $/, the repository of the action). Registry status: `todo`; requires `repo-file`.
 - **`step-output-remote-action`** — The output of a step that uses an action of another repository. Registry status: `todo`; requires `fact`.
 - **`step-output-docker`** — The output of a step that runs a Docker image (docker://), which the image writes at run time. Registry status: `limitation`; decided by `run-time`.
-- **`job-output`** — The output of another job of the workflow (needs.&lt;id&gt;.outputs). Registry status: `todo`; requires `same-file`.
+- **`job-output`** — The output of another job of the workflow (needs.&lt;id&gt;.outputs), unless the value of the output in jobs.&lt;id&gt;.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive. Registry status: `todo`; requires `same-file`.
 - **`job-output-local-call`** — The output of a job that calls a reusable workflow of the same repository. Registry status: `todo`; requires `repo-file`.
 - **`job-output-remote-call`** — The output of a job that calls a reusable workflow of another repository. Registry status: `todo`; requires `fact`.
-- **`input-dispatch`** — An input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. Registry status: `limitation`; decided by `dispatcher`.
+- **`input-dispatch`** — An input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event. Registry status: `limitation`; decided by `dispatcher`.
 - **`input-call`** — An input of a reusable workflow or a composite action (inputs), which the caller gives. Registry status: `todo`; requires `repo-file`, `fact`.
 - **`matrix`** — A value of a matrix that is not written out in the workflow, in a matrix where a ${{ }} gives values (a matrix value written out of letters, digits and -_.,:/@+= alone is no code). Registry status: `todo`; requires `same-file`.
 - **`env-unset`** — An env the workflow does not set, which a step before may set at run time ($GITHUB_ENV). Registry status: `todo`; requires `same-file`, `fact`.
@@ -275,22 +275,22 @@ sisakulint --examples=output-clobbering --html output-clobbering-examples.html
 
 The first command prints the complete rule contract. The second runs only this rule on the current repository. The third renders the release’s embedded examples using each example’s own fact answers. When a repository fact is needed, supply `--repo owner/name` together with appropriate `--facts`, `--fact`, or `--online` options.
 
-Preview the available fixes, including review fixes:
+Preview the available fixes:
 
 ```bash
-sisakulint --root . --rule output-clobbering --fix=review --dry-run
+sisakulint --root . --rule output-clobbering --fix=all --dry-run
 ```
 
 The fix check covers the selected rules. Run the full rule selection as well before relying on the change.
 
 ## Migration from older rule IDs
 
-Earlier releases used `output-clobbering-critical`, `output-clobbering-medium`, `reusable-workflow-taint` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `output-clobbering-critical`, `output-clobbering-medium`, `reusable-workflow-taint` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/outputclobbering.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/output-clobbering).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/output-clobbering).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/outputclobbering.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/output-clobbering).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/output-clobbering).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

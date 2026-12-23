@@ -9,7 +9,7 @@ weight: 19
 
 An if lets only Dependabot in by comparing the actor of the run with dependabot[bot], but the actor is whoever made the latest change: an attacker has Dependabot push to their own pull request, and the run of that push passes the if.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/botconditions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/botconditions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -68,11 +68,11 @@ Event actor, pull request author, head repository, and commit author are differe
 | Problem example | `bot-conditions.dependabot` (1 conditional) | `2` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
 Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/bot-conditions/dependabot.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/bot-conditions/dependabot.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/bot-conditions/dependabot.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/bot-conditions/dependabot.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/bot-conditions/dependabot.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/bot-conditions/dependabot.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/bot-conditions/dependabot.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/bot-conditions/dependabot.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -119,23 +119,23 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.pull-request-target-allowed`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/bot-conditions/dependabot.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/bot-conditions/dependabot.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/bot-conditions/dependabot.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/bot-conditions/dependabot.yml).
 
 ## Automatic fixes
 
 Fix availability is decided for each finding. A declared fix can still be unavailable when the required facts or a supported edit are missing; the report then explains `no_fix`.
 
-| Fix kind | Safety | Change |
-|---|---|---|
-| `author-context` | `review` | Compare the author of the pull request in place of the actor: github.event.pull_request.user.login. |
+| Fix kind | Change |
+|---|---|
+| `bot-conditions.author-context` | Compare the author of the pull request in place of the actor: github.event.pull_request.user.login. |
 
-`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
+`--fix=bot-conditions.author-context` writes only the fix kind it names; separate several names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` without a value writes nothing and exits with 64. Review the side effects, and use `--dry-run` to inspect a diff before writing files.
 
 **`author-context` possible side effects:**
 
 - `actor-not-compared`: A workflow meant to compare the actor (as for a run after a push of Dependabot) changes its meaning.
 
-The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
+These declarations are the release’s fix contract. They do not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go).
 
 ## Coverage and uncertainty
 
@@ -196,18 +196,18 @@ sisakulint --examples=bot-conditions --html bot-conditions-examples.html
 
 The first command prints the complete rule contract. The second runs only this rule on the current repository. The third renders the release’s embedded examples using each example’s own fact answers. When a repository fact is needed, supply `--repo owner/name` together with appropriate `--facts`, `--fact`, or `--online` options.
 
-Preview the available fixes, including review fixes:
+Preview the available fixes:
 
 ```bash
-sisakulint --root . --rule bot-conditions --fix=review --dry-run
+sisakulint --root . --rule bot-conditions --fix=all --dry-run
 ```
 
 The fix check covers the selected rules. Run the full rule selection as well before relying on the change.
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/botconditions.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/bot-conditions).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/bot-conditions).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/botconditions.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/bot-conditions).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/bot-conditions).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

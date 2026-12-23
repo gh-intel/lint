@@ -7,7 +7,7 @@ weight: 5
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
@@ -32,7 +32,7 @@ The run reports **21 conditional `permissions` findings**. When no applicable pe
 
 `GITHUB_TOKEN` scopes and exposure of separately supplied secrets are different controls. Reducing token permissions does not remove a secret passed to a process, and an explicit permissions block is not automatically least privilege.
 
-The v0.4.5 `permissions` rule provides **no automatic fix**. Determine the scopes each job needs and write them explicitly. The earlier promise that `-fix on` would safely add `permissions: {}` was incorrect for this release.
+The v0.5.0 `permissions` rule provides **no automatic fix**. Determine the scopes each job needs and write them explicitly. The earlier promise that `-fix on` would safely add `permissions: {}` was incorrect for this release.
 
 Current rules: [permissions]({{< ref "docs/rules/permissions.md" >}}).
 
@@ -43,6 +43,6 @@ Current rules: [permissions]({{< ref "docs/rules/permissions.md" >}}).
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released permissions implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released permissions implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/permissions.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

@@ -7,13 +7,11 @@ weight: 32
 
 **Security rule**
 
-A request of the workflow is configured to carry a secret or the job's token to a named destination. The finding depends on whether that destination is trusted with that secret. Unless another condition rules it out, an unanswered request.destination-trusted fact leaves it conditional; a true answer suppresses it. A false answer can confirm the finding when its other conditions also hold.
+A request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow but is the fact request.destination-trusted, which --fact or a file of facts answers. While no source answers request.destination-trusted, the finding is conditional; when the answer is false, the finding is confirmed; when the answer is true, the rule reports no finding.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/secretexfiltration.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
-
-**Version note:** The released rule metadata still contains older assumption wording. This page describes the [v0.4.5 resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go#L19) and [the condition the rule actually builds](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go#L75): unanswered facts remain unknown. The summary and fork-pull-request explanation below reflect those conditions.
 
 ## Understand the problem
 
@@ -64,11 +62,11 @@ An unanswered fact stays unknown. A true destination-trust answer suppresses the
 | Problem example | `secret-exfiltration.untrusted-destination` (1 conditional) | `2` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
 Unanswered facts in the problem example: `request.destination-trusted`. The result table keeps the uncertainty instead of assuming those answers.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.github.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -80,13 +78,11 @@ sisakulint --root . --rule secret-exfiltration \
 
 ### Detection condition
 
-The registry's message template under [Findings and remedies](#findings-and-remedies) keeps the older file-of-facts-only wording, which is reported upstream as [sisakulint#1037](https://github.com/gh-intel/sisakulint/issues/1037). The condition below describes v0.4.5 behavior.
-
 **Detection condition:** A modeled request carries a named secret or the job's token, and request.destination-trusted for that secret and destination equals false. For a non-GITHUB_TOKEN secret in a fork-only pull-request job, repo.fork-pr-secrets must also equal true. If no other condition rules the finding out, unanswered required facts leave this condition unresolved and the finding conditional.
 
 ### Verified fact behavior
 
-The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.4.5 and v0.4.2 binaries and only `--rule secret-exfiltration`. Both gave the same results for its `DEPLOY_TOKEN` and destination pair:
+The [released fork-pull-request fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/false-positive/secret-exfiltration/fork-pull-request.yml) was run with the official v0.5.0 and v0.4.5 binaries and only `--rule secret-exfiltration`. Both gave the same results for its `DEPLOY_TOKEN` and destination pair:
 
 | Destination trusted | Fork-run secrets | Result | Exit code |
 |---|---|---|---|
@@ -114,7 +110,7 @@ Runs in the default selection unless `--skip-rule` excludes it.
 
 Severity belongs to the finding kind. Certainty is separate: a finding can be `confirmed` or depend on an unanswered fact (`conditional`); a place that the rule cannot decide is reported as `inconclusive`. See [reading results]({{< ref "docs/rules/_index.md" >}}#reading-results).
 
-**Expected state:** Every destination that receives a secret is the service that the secret is for. Record trust for each secret and destination pair with request.destination-trusted, using --fact or a file passed with --facts (including configuration-file entries).
+**Expected state:** Every destination that receives a secret is the service that the secret is for, and --fact or a file of facts answers true to request.destination-trusted for each pair of the secret and the destination.
 
 ## Findings and remedies
 
@@ -125,7 +121,7 @@ The detection text below is the release registry’s template. Braced names stan
 **Severity:** `medium`.
 
 ```text
-{command} sends {secret} to {destination}, and no file of facts says to trust {destination} with {secret}
+{command} sends {secret} to {destination}, and {destination} is not trusted with {secret} (request.destination-trusted false)
 ```
 
 **Consequence:** Whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would.
@@ -134,7 +130,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `request.destination-trusted`, `repo.fork-pr-secrets`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/secret-exfiltration/untrusted-destination.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/secret-exfiltration/untrusted-destination.subshell-assignment.yml).
 
 ## Automatic fixes
 
@@ -192,7 +188,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 - **`branch-not-run`** — An assignment in a branch of if, after &amp;&amp; or ||, in the body of a loop, or in the body of a function called there, that bash does not run (if false; then s=$KEY; fi): the rule does not read the value of a condition, so the rule reads the assignment as one that may run, and reads the variable as one that may hold the value of the assignment. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
 - **`trusted-destination`** — A destination that is the service the secret is for, such as an API key sent to the API that issued the key. Applies to all finding kinds of this rule. Facts that can resolve this form: `request.destination-trusted` (the answer `true` removes the finding).
-- **`fork-pull-request`** — A job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with a fork-only if condition), in a base repository that is not a fork, can send a secret other than GITHUB_TOKEN only when repository settings supply that secret to the run. The finding therefore requires both repo.fork-pr-secrets=true and request.destination-trusted=false for the secret and destination pair. If a required fact is unanswered and neither condition is disproved, the finding is conditional. Answering repo.fork-pr-secrets=false suppresses the finding for that non-GITHUB_TOKEN secret; the token of the job does not require the fork-secret condition. Applies to all finding kinds of this rule. Facts that can resolve this form: `repo.fork-pr-secrets` (the answer `false` removes the finding).
+- **`fork-pull-request`** — A job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if such as github.event.pull_request.head.repo.fork == true or github.event.pull_request.head.repo.full_name != github.repository), in a base repository that is not a fork: the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN, unless the settings of a private repository send secrets to such workflow runs (the fact repo.fork-pr-secrets), so a request that the job sends to a host (with curl, wget or gh api) carries an empty value in the place of a secret other than GITHUB_TOKEN; the condition of the finding has repo.fork-pr-secrets true, and --fact, a file of facts or the GitHub API (--online) answers repo.fork-pr-secrets. While no source answers repo.fork-pr-secrets, the finding is conditional; when the answer is false, the rule reports no finding. Applies to all finding kinds of this rule. Facts that can resolve this form: `repo.fork-pr-secrets` (the answer `false` removes the finding).
 - **`job-listener`** — A destination on the runner itself or in the job's network that only the job listens on, such as a server the job starts, on a runner that is not known to be GitHub's. Applies to all finding kinds of this rule. Facts that can resolve this form: `request.destination-trusted` (the answer `true` removes the finding).
 - **`actions-not-allowed`** — A workflow whose run GitHub does not start, or a job that GitHub fails in the step "Set up job", because of the setting of allowed actions of GitHub (the fact repo.allowed-actions, which the quality rule allowed-actions reads): GitHub does not start a run of a workflow that has a uses, or that calls a reusable workflow that has a uses, that the setting does not allow, and fails a job before any step of the job runs when a step of a composite action that the job runs has a uses that the setting does not allow, or when the setting requires a full commit SHA and a step names an action by a tag or a branch. The harm that the finding reports happens only when GitHub runs the workflow or the job, and the rule does not read repo.allowed-actions. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
@@ -212,8 +208,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/secret-exfiltration).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/secret-exfiltration).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/secretexfiltration.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/secret-exfiltration).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/secret-exfiltration).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

@@ -7,7 +7,7 @@ weight: 4
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
@@ -21,10 +21,10 @@ Pinning still leaves two review tasks. Someone must decide that the selected com
 
 The recorded scan has **72 confirmed `commit-sha` findings**. The rule concerns remote action or reusable workflow references that are not full commit SHAs. A tag called `latest` has no special immutability guarantee and need not point to the most recent release; tags and branches are controlled by their maintainers.
 
-Pinning identifies a particular commit. It does not establish that the code is trustworthy or freeze every transitive dependency. The rule’s `pin-sha` fix needs the ref-resolution fact `git.ref-commit` and has **review** safety: when a tag and a branch share the name, it pins the tag’s commit, which may not be the commit the runner ran. `--fix` alone does not apply it, so preview the actual proposed diff with `--fix=review` and review the resolved commit:
+Pinning identifies a particular commit. It does not establish that the code is trustworthy or freeze every transitive dependency. The rule’s `pin-sha` fix needs the ref-resolution fact `git.ref-commit` and declares a side effect: when a tag and a branch share the name, it pins the tag’s commit, which may not be the commit the runner ran. Preview the proposed diff and review the resolved commit:
 
 ```sh
-sisakulint --root github-actions-goat --online --rule commit-sha --fix=review --dry-run
+sisakulint --root github-actions-goat --online --rule commit-sha --fix=commit-sha.pin-sha --dry-run
 ```
 
 This command is an additional online operation, not the offline run summarized here. The recorded scan did not fetch ref-resolution facts or apply any fixes.
@@ -38,6 +38,6 @@ Current rules: [commit-sha]({{< ref "docs/rules/commit-sha.md" >}}).
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released commit-sha implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/commitsha.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released commit-sha implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/commitsha.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

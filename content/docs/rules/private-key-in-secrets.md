@@ -9,7 +9,7 @@ weight: 112
 
 A step passes a secret to private-key of actions/create-github-app-token, ssh-key of actions/checkout or ssh-private-key of webfactory/ssh-agent, so a private key that does not expire is kept in the secrets of the repository or the organization.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/privatekeyinsecrets.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/privatekeyinsecrets.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -60,16 +60,16 @@ jobs:
 
 ### Read the result in context
 
-This rule runs when explicitly selected (`default_run: named`). The [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md) gives the reason: keeping the key in secrets is how the README of the action shows it, so the rule is for teams whose policy keeps the key elsewhere, such as in a key management service. It is a quality rule, so its finding has no severity and sets no exit-code bit. The rule reads only the three inputs named above. A `run` step that writes a secret to a key file and reads the file, such as `echo "$KEY" > key.pem` followed by `openssl`, is not reported. Neither is the private key input of another action, such as `key` of `shimataro/ssh-key-action`.
+This rule runs when explicitly selected (`default_run: named`). The [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md) gives the reason: keeping the key in secrets is how the README of the action shows it, so the rule is for teams whose policy keeps the key elsewhere, such as in a key management service. It is a quality rule, so its finding has no severity and sets no exit-code bit unless `--fail-on-quality private-key-in-secrets` names it. The rule reads only the three inputs named above. A `run` step that writes a secret to a key file and reads the file, such as `echo "$KEY" > key.pem` followed by `openssl`, is not reported. Neither is the private key input of another action, such as `key` of `shimataro/ssh-key-action`.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
 | Problem example | `private-key-in-secrets.ssh-key` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -91,9 +91,9 @@ sisakulint --root . --rule private-key-in-secrets \
 | Inputs | workflow files |
 | Default selection | `named` |
 
-Runs only when `--rule private-key-in-secrets` explicitly selects it.
+Runs only when explicitly selected: `--rule private-key-in-secrets` runs it alone, and `--add-rule private-key-in-secrets` runs it together with the default selection.
 
-This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and do not set an exit-code bit.
+This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and set no exit-code bit unless `--fail-on-quality private-key-in-secrets` names the rule, which adds 32 to the exit code when it reports a finding.
 
 **Expected state:** A private key is kept where a workflow does not read it whole, such as a key management service that signs the JWT of a GitHub App, or a token that expires is used in place of an SSH key.
 
@@ -111,7 +111,7 @@ a step of the job {job} passes a secret to private-key of actions/create-github-
 
 **Remedy:** Keep the private key outside the repository secrets, for example in a key management service that signs the JWT of the App, or keep the secret in an environment with required reviewers.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/app-token.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/app-token.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/private-key-in-secrets/app-token.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/private-key-in-secrets/app-token.yml).
 
 ### `private-key-in-secrets.ssh-key`
 
@@ -123,7 +123,7 @@ a step of the job {job} passes a secret to {input} of {action}
 
 **Remedy:** Keep the private key outside the repository secrets, use the GITHUB_TOKEN or an installation token of a GitHub App that expires, or keep the secret in an environment with required reviewers.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/private-key-in-secrets/ssh-key.release.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/private-key-in-secrets/ssh-key.yml).
 
 ## Automatic fixes
 
@@ -165,8 +165,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/privatekeyinsecrets.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/private-key-in-secrets).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/private-key-in-secrets).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/privatekeyinsecrets.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/private-key-in-secrets).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/private-key-in-secrets).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

@@ -9,7 +9,7 @@ weight: 113
 
 A ${{ }} of a workflow reads a configuration variable (vars.&lt;name&gt;) as a value, or gives the configuration variable to fromJSON(), and no level (repository, organization, environment) defines the name: GitHub gives the empty string for the name and reports no error, so a misspelled name shows only in what the workflow run does.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/unsetconfigurationvariable.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/unsetconfigurationvariable.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -58,9 +58,9 @@ Repository, organization, and environment configuration can interact, and their 
 | Problem example | `unset-configuration-variable.failed-from-json` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -84,7 +84,7 @@ sisakulint --root . --rule unset-configuration-variable \
 
 Runs when explicitly selected or when `--facts` / `--fact` (including configuration-file entries) supplies a found or absent answer for `repo.configuration-variables`, `repo.environment-configuration-variables`. `--online` alone does not select this rule.
 
-This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and do not set an exit-code bit.
+This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and set no exit-code bit unless `--fail-on-quality unset-configuration-variable` names the rule, which adds 32 to the exit code when it reports a finding.
 
 **Expected state:** Every name that a ${{ }} reads from vars as a value, or gives to fromJSON(), is the name of a configuration variable defined at the repository level or the organization level (repo.configuration-variables), or defined at the environment level (repo.environment-configuration-variables) of an environment whose configuration variables the place of the ${{ }} reads.
 
@@ -104,7 +104,7 @@ the expression {expression} reads the configuration variable {name} as a value, 
 
 **Facts used by this finding kind:** `repo.configuration-variables`, `repo.environment-configuration-variables`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/unset-configuration-variable/empty-value.misspelled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/unset-configuration-variable/empty-value.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/unset-configuration-variable/empty-value.misspelled.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/unset-configuration-variable/empty-value.yml).
 
 ### `unset-configuration-variable.failed-from-json`
 
@@ -118,7 +118,7 @@ the expression {expression} gives the configuration variable {name} to fromJSON(
 
 **Facts used by this finding kind:** `repo.configuration-variables`, `repo.environment-configuration-variables`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/unset-configuration-variable/failed-from-json.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/unset-configuration-variable/failed-from-json.yml).
 
 ## Automatic fixes
 
@@ -174,8 +174,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/unsetconfigurationvariable.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/unset-configuration-variable).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/unset-configuration-variable).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/unsetconfigurationvariable.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/unset-configuration-variable).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/unset-configuration-variable).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

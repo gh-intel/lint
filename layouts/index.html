@@ -2,13 +2,13 @@
 {{- $counts := newScratch -}}
 {{- $counts.Set "fixRules" 0 -}}
 {{- $counts.Set "fixKinds" 0 -}}
-{{- $counts.Set "safeFixes" 0 -}}
+{{- $counts.Set "defaultRules" 0 -}}
 {{- range (slice $catalog.security $catalog.quality) -}}
   {{- range . -}}
     {{- if .fixes -}}{{- $counts.Add "fixRules" 1 -}}{{- end -}}
+    {{- if eq .defaultRun "always" -}}{{- $counts.Add "defaultRules" 1 -}}{{- end -}}
     {{- range .fixes -}}
       {{- $counts.Add "fixKinds" 1 -}}
-      {{- if eq .safety "safe" -}}{{- $counts.Add "safeFixes" 1 -}}{{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -85,7 +85,7 @@
           <a class="sk-btn sk-btn-primary" href="{{ "docs/getting-started/" | relURL }}">Get started →</a>
           <a class="sk-btn sk-btn-ghost" href="#worked-example">Explore an example</a>
         </div>
-        <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Explicit fix safety</span></div>
+        <div class="sk-hero-meta"><span>Offline local analysis</span><span>JSON &amp; SARIF</span><span>Fixes you choose</span></div>
       </div>
       <div class="sk-term" role="region" aria-label="Executed {{ hugo.Data.home_example.version }} example">
         <div class="sk-term-bar"><i></i><i></i><i></i><span class="sk-term-title">{{ hugo.Data.home_example.version }} · public example repository</span></div>
@@ -98,7 +98,7 @@
           <span class="sk-term-line sk-term-dim"># Exit {{ hugo.Data.home_example.exitCode }}: a confirmed security finding</span>
           <span class="sk-term-line"> </span>
           <span class="sk-term-line sk-term-dim"># Preview fixes with the default rule set</span>
-          <span class="sk-term-line"><span class="sk-term-prompt">$</span> sisakulint --root . --fix=review --dry-run</span>
+          <span class="sk-term-line"><span class="sk-term-prompt">$</span> sisakulint --root . --fix=all --dry-run</span>
           <p class="sk-term-dim">Recorded from the <a href="{{ "examples/code-injection.yml" | relURL }}">example workflow</a>. The fact <code>repo.public=true</code> describes this example; supply facts that match your repository.</p>
         </div>
       </div>
@@ -149,7 +149,7 @@
       <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.security }}</div><div class="sk-stat-label">Security rules</div></div>
       <div class="sk-stat"><div class="sk-stat-num">{{ len $catalog.quality }}</div><div class="sk-stat-label">Quality rules</div></div>
       <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "fixKinds" }}</div><div class="sk-stat-label">Fix kinds across {{ $counts.Get "fixRules" }} rules</div></div>
-      <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "safeFixes" }}</div><div class="sk-stat-label">Fix kinds classified as safe</div></div>
+      <div class="sk-stat"><div class="sk-stat-num">{{ $counts.Get "defaultRules" }}</div><div class="sk-stat-label">Rules in every default run</div></div>
     </div>
   </section>
 
@@ -173,13 +173,13 @@
       <ol class="sk-explanation">
         <li><strong>Identify the source.</strong> This example uses an <code>issues: opened</code> event in a public repository, so an attacker can supply the title.</li>
         <li><strong>Identify the interpreter.</strong> The risky boundary is expression expansion into <code>run</code>. Moving the value to <code>env</code> addresses that boundary; passing it to <code>eval</code> or another code interpreter would introduce a new one.</li>
-        <li><strong>Review the change.</strong> The <code>code-injection</code> rule classifies its environment-variable rewrite as a review fix. Choose a variable name and inspect quoting and the surrounding command before applying it.</li>
+        <li><strong>Review the change.</strong> The <code>code-injection</code> rule offers an environment-variable rewrite as the fix <code>code-injection.env-var</code>. Choose a variable name and inspect quoting and the surrounding command before applying it.</li>
       </ol>
       <div class="sk-result-note">
         <strong>Reproduced with {{ hugo.Data.home_comparison.version }}:</strong> the left workflow reports <code>code-injection.controlled</code> (exit {{ hugo.Data.home_comparison.before.exitCode }}); the right workflow produces no findings from this rule (exit {{ hugo.Data.home_comparison.after.exitCode }}).
         <p>Both runs select only <code>{{ hugo.Data.home_comparison.rule }}</code> and supply <code>{{ hugo.Data.home_comparison.fact }}</code>. This demonstrates the specific code-injection boundary. A full review also considers the other rules and the workflow's purpose.</p>
       </div>
-      <p class="sk-source-note"><a href="{{ "docs/rules/code-injection/" | relURL }}">Read the full rule, examples, and analysis limits →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/codeinjection.go">Released implementation</a></p>
+      <p class="sk-source-note"><a href="{{ "docs/rules/code-injection/" | relURL }}">Read the full rule, examples, and analysis limits →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/codeinjection.go">Released implementation</a></p>
     </div>
   </section>
 
@@ -192,11 +192,11 @@
         <article class="sk-feature"><h3>Workflow-aware analysis</h3><p>Triggers, known job conditions, permissions, checkout revisions, and expression sources affect whether an attacker can reach a dangerous operation. Supported local calls retain their caller context. Output values and unsupported script forms can remain inconclusive.</p><a href="{{ "docs/architecture/" | relURL }}">How the engine reasons →</a></article>
         <article class="sk-feature"><h3>Repository facts with provenance</h3><p>Repository visibility, action versions, and deployment settings are facts outside the YAML. Run offline with supplied answers or request available answers with <code>--online</code>. A missing answer stays visible as a condition, so reviewers know what they still need to establish.</p><a href="{{ "docs/configuration/" | relURL }}">Work with facts →</a></article>
         <article class="sk-feature"><h3>Security for AI workflows</h3><p>Review supported AI actions as part of the surrounding pipeline: untrusted prompt text, excessive tool grants, broad triggers, sandbox settings, and execution of agent-edited code. Each check addresses a particular boundary; static analysis does not predict an agent's every response.</p><a href="#category-ai-actions">Explore AI action rules →</a></article>
-        <article class="sk-feature"><h3>Edits you can inspect</h3><p>The engine edits supported YAML forms, preserves their source structure, and rechecks the selected rules. Each fix kind declares its safety class and possible side effects; v0.4.5 classifies every fix kind as review, so only <code>--fix=review</code> applies one. Start with a diff, then inspect the workflow behavior that the change is intended to preserve.</p><a href="{{ "docs/architecture/" | relURL }}#fixes">Understand fix validation →</a></article>
+        <article class="sk-feature"><h3>Edits you can inspect</h3><p>The engine edits supported YAML forms, preserves their source structure, and rechecks the selected rules. Each fix kind declares its possible side effects, and <code>--fix</code> writes only the kinds you name, or every kind with <code>--fix=all</code>. Start with a diff, then inspect the workflow behavior that the change is intended to preserve.</p><a href="{{ "docs/architecture/" | relURL }}#fixes">Understand fix validation →</a></article>
         <article class="sk-feature"><h3>Reports for developers and automation</h3><p>Use line output during a review, JSON for a CI policy, or SARIF for code-scanning integrations. JSON reports distinguish security and quality findings, list skipped rules and unread inputs, and include supported call paths. Their evidence also gives coding agents concrete changes to propose.</p><a href="{{ "docs/ci-integration/" | relURL }}">Build a CI gate →</a></article>
         <article class="sk-feature"><h3>Examples that expose the boundary</h3><p>Each rule pairs its detection contract with examples, fixes, and forms the analyzer cannot decide or does not detect. Public case studies connect those rules to real disclosures while keeping the original vulnerability separate from the specific input scanned here.</p><a href="{{ "docs/coverage/" | relURL }}">Evaluate coverage →</a></article>
       </div>
-      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md">v0.4.5 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5">release notes</a>.</p>
+      <p class="sk-source-note">Sources: <a href="https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md">v0.5.0 README</a>, <a href="https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md">migration specification</a>, and <a href="https://github.com/gh-intel/sisakulint/releases/tag/v0.5.0">release notes</a>.</p>
     </div>
   </section>
 
@@ -208,9 +208,9 @@
       <div class="sk-engine-grid">
         <article><span class="sk-engine-step">01 / READ</span><h3>Keep the source and its meaning</h3><p>A concrete syntax tree retains the YAML representation. A typed workflow model gives jobs, steps, expressions, and calls meaning beyond their spelling, and reports invalid structure before rule analysis.</p></article>
         <article><span class="sk-engine-step">02 / REASON</span><h3>Share analyses, resolve facts</h3><p>Shared analyses model supported sources, reachability, permissions, and other rule inputs. Rules declare the views and facts they need. This makes a missing fact or an unsupported value part of the report.</p></article>
-        <article><span class="sk-engine-step">03 / EXPLAIN &amp; EDIT</span><h3>Connect evidence to a remedy</h3><p>Finding kinds define consequences and severity. Supported fixes declare their safety class and side effects, then pass edit and reanalysis checks. The check's scope remains tied to the selected rules and known inputs.</p></article>
+        <article><span class="sk-engine-step">03 / EXPLAIN &amp; EDIT</span><h3>Connect evidence to a remedy</h3><p>Finding kinds define consequences and severity. Supported fixes declare their side effects, then pass edit and reanalysis checks. The check's scope remains tied to the selected rules and known inputs.</p></article>
       </div>
-      <p class="sk-source-note"><a href="{{ "docs/architecture/" | relURL }}">Architecture, threat model, data flow, facts, and fix design →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/ir/doc.go">Public IR design</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go">Fix application contract</a></p>
+      <p class="sk-source-note"><a href="{{ "docs/architecture/" | relURL }}">Architecture, threat model, data flow, facts, and fix design →</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/ir/doc.go">Public IR design</a> · <a href="https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go">Fix application contract</a></p>
     </div>
   </section>
 
@@ -225,11 +225,11 @@
             <tr><td>Confirmed</td><td>The rule's threat holds under the analyzed model and supplied facts.</td><td>Review the evidence, consequence, and remediation.</td></tr>
             <tr><td>Conditional</td><td>The finding depends on facts that have no answer.</td><td>Inspect the condition and supply the missing facts. Since v0.4.1, unanswered facts are never silently replaced by worst-case assumptions.</td></tr>
             <tr><td>Inconclusive</td><td>The rule cannot decide the reported location.</td><td>Review that location manually. A reviewed acceptance can suppress its exit-code bit while keeping it in the report.</td></tr>
-            <tr><td>Quality finding</td><td>A reliability or maintainability issue with no security severity.</td><td>Review the workflow's behavior. Quality findings alone do not fail the security gate.</td></tr>
+            <tr><td>Quality finding</td><td>A reliability or maintainability issue with no security severity.</td><td>Review the workflow's behavior. Quality findings do not change the exit status unless <code>--fail-on-quality</code> names the rule.</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="sk-source-note">Exit statuses combine bits for confirmed findings, conditional findings, inconclusive analysis, and input errors. Read the <a href="{{ "docs/cli/#exit-status" | relURL }}">CLI guide</a> before building a CI gate.</p>
+      <p class="sk-source-note">Exit statuses combine bits for confirmed findings, conditional findings, inconclusive analysis, input errors, and quality rules that <code>--fail-on-quality</code> names. Read the <a href="{{ "docs/cli/#exit-status" | relURL }}">CLI guide</a> before building a CI gate.</p>
     </div>
   </section>
 
@@ -268,7 +268,7 @@ sisakulint --root .
 sisakulint --root . --report report.json --sarif results.sarif
 
 <span class="sk-comment"># Preview all available fixes; no input files are changed</span>
-sisakulint --root . --fix=review --dry-run</code></pre>
+sisakulint --root . --fix=all --dry-run</code></pre>
       <p class="sk-source-note">Continue with <a href="{{ "docs/ci-integration/" | relURL }}">CI integration and report handling</a>, <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>, or the <a href="{{ "docs/migration/" | relURL }}">v0.4 migration guide</a>.</p>
     </div>
   </section>
@@ -305,9 +305,9 @@ sisakulint --root . --fix=review --dry-run</code></pre>
       <h2>Before you automate a scan.</h2>
       <div class="sk-faq">
         <details><summary>Does sisakulint need network access?</summary><p>A local run is offline by default. <code>--online</code> asks GitHub for unanswered facts and can read supported external composite actions and reusable workflows. <code>--remote</code> reads a repository through the GitHub API. The token source is the <code>GITHUB_TOKEN</code> environment variable. See <a href="{{ "docs/configuration/" | relURL }}">configuration and facts</a>.</p></details>
-        <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> and <code>private-key-in-secrets</code> run only when named. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> selects exact rule IDs.</p></details>
-        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in the documented registry, and {{ with $counts.Get "safeFixes" }}only {{ . }} kinds are classified as safe{{ else }}none of them is classified as safe, so <code>--fix</code> alone writes no change{{ end }}. A declared fix can still require facts or apply only to a particular form. Review-class fixes declare side effects and require <code>--fix=review</code>.</p></details>
-        <details><summary>Will my old commands and configuration still work?</summary><p>v0.4.0 introduced the rewritten engine with breaking changes to flags, rule IDs, report formats, and exit statuses. Configuration is read only with <code>--config FILE</code>. v0.4.1 removed <code>--no-assumptions</code>, and v0.4.2 added required <code>call_paths</code> to JSON findings without changing the schema identifier. Since v0.4.5, <code>--fix</code> without <code>=review</code> writes no change, because no fix kind is classified as safe. Use the <a href="{{ "docs/migration/" | relURL }}">migration guide</a>.</p></details>
+        <details><summary>Does every rule run by default?</summary><p>No. Some rules need facts, and <code>missing-timeout-minutes</code> and <code>private-key-in-secrets</code> run only when <code>--rule</code> or <code>--add-rule</code> names them. The registry's <code>default_run</code> and the report's <code>skipped_rules</code> describe this explicitly. <code>--rule</code> runs only the rules it names; <code>--add-rule</code> adds them to the default selection.</p></details>
+        <details><summary>Can every finding be fixed automatically?</summary><p>No. {{ $counts.Get "fixRules" }} rules declare {{ $counts.Get "fixKinds" }} fix kinds in the documented registry. <code>--fix=commit-sha.pin-sha</code> writes one kind, and <code>--fix=all</code> writes every kind. A declared fix can still require facts or apply only to a particular form. Preview the diff with <code>--dry-run</code> and review the declared side effects.</p></details>
+        <details><summary>Will my old commands and configuration still work?</summary><p>v0.4.0 introduced the rewritten engine with breaking changes to flags, rule IDs, report formats, and exit statuses. Configuration is read only with <code>--config FILE</code>. v0.4.1 removed <code>--no-assumptions</code>, and v0.4.2 added required <code>call_paths</code> to JSON findings without changing the schema identifier. Since v0.5.0, <code>--fix</code> needs the fix kinds to write or <code>all</code>; <code>--fix=review</code> stops with status 64. Use the <a href="{{ "docs/migration/" | relURL }}">migration guide</a>.</p></details>
         <details><summary>Does a clean report prove that a workflow is safe?</summary><p>No. Interpret the result with the rules that ran, supplied facts, attacker model, and each rule's documented undetected forms. <code>--explain all</code> and the individual rule pages expose those limits.</p></details>
       </div>
     </div>

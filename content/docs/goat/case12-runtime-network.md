@@ -7,7 +7,7 @@ weight: 12
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 - [anomalous-outbound-calls.yaml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/anomalous-outbound-calls.yaml)
 - [unexpected-outbound-calls.yml](https://github.com/step-security/github-actions-goat/blob/4da23c8602b4589bacdf7de77240113e02cdb884/.github/workflows/unexpected-outbound-calls.yml)
@@ -33,7 +33,7 @@ For these GOAT demonstrations, compare the actual process, destination and polic
 
 No `secret-exfiltration` or `request-forgery` finding is reported for these target files in the recorded scan. This does not establish what traffic a job sends when it runs. The baseline does not execute package-install scripts, resolve every dependency, observe DNS or HTTP traffic, or test a runtime network policy.
 
-It is too broad to say that network exfiltration can never be detected statically. v0.4.5 has rules for supported request patterns visible in workflows, including secret-bearing requests and attacker-controlled destinations. Those rules have specific forms and fact requirements.
+It is too broad to say that network exfiltration can never be detected statically. v0.5.0 has rules for supported request patterns visible in workflows, including secret-bearing requests and attacker-controlled destinations. Those rules have specific forms and fact requirements.
 
 Review dependency code and the effective runner network policy, and use runtime evidence when judging actual egress. A YAML option named `egress-policy: block` expresses configuration intent; this static scan does not certify its enforcement.
 
@@ -44,7 +44,7 @@ No findings from the listed rule(s) were reported for these targets in the recor
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released secret-exfiltration implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/secretexfiltration.go)
-- [Released request-forgery implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/requestforgery.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released secret-exfiltration implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/secretexfiltration.go)
+- [Released request-forgery implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/requestforgery.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

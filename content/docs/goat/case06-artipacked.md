@@ -7,7 +7,7 @@ weight: 6
 
 ## Checked inputs
 
-The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.4.5**, with default offline settings and no supplied facts.
+The results below use [GOAT commit `4da23c8602b4`](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884) and sisakulint **v0.5.0**, with default offline settings and no supplied facts.
 
 Scope: all 24 workflow inputs in that fixed repository snapshot.
 
@@ -23,7 +23,7 @@ The recorded scan reports **zero `artipacked` findings**. Missing `persist-crede
 
 The old page incorrectly counted every credential-persisting checkout as artifact disclosure. It also attached CVE-2023-51664 to Artipacked; that identifier belongs to the changed-files injection advisory [GHSA-mcph-m25j-8j63]({{< ref "docs/advisory/GHSA-mcph-m25j-8j63.md" >}}).
 
-Inspect the uploaded paths, hidden-file handling and actual credential location. The rule can offer a `persist-credentials-false` fix for supported findings, but it is **review** safety: later Git operations may need authentication. No such fix is implied for this recorded run.
+Inspect the uploaded paths, hidden-file handling and actual credential location. The rule can offer a `persist-credentials-false` fix for supported findings, but review its side effect first: later Git operations may need authentication. No such fix is implied for this recorded run.
 
 Current rules: [artipacked]({{< ref "docs/rules/artipacked.md" >}}).
 
@@ -32,6 +32,6 @@ No findings from the listed rule(s) were reported for these targets in the recor
 ## Sources and reproduction
 
 - [Pinned GOAT repository](https://github.com/step-security/github-actions-goat/tree/4da23c8602b4589bacdf7de77240113e02cdb884)
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [Released artipacked implementation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artipacked.go)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [Released artipacked implementation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/artipacked.go)
 - [Full scan method and limitations]({{< ref "docs/goat/_index.md" >}}#reproduce-the-scan)

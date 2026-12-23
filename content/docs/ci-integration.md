@@ -7,7 +7,7 @@ weight: 13
 
 A useful CI integration preserves both the scanner's failure status and the evidence needed to review it. Pin the executable and policy, retain machine-readable reports after a finding, and make the distinction between an offline check and an online investigation explicit.
 
-The workflow below runs the documented v0.4.5 baseline on a GitHub-hosted Linux x64 runner. It installs a checksum-verified release archive, reads the checked-out repository without running its workflow commands, and uploads the JSON and SARIF files even when analysis fails.
+The workflow below runs the documented v0.5.0 baseline on a GitHub-hosted Linux x64 runner. It installs a checksum-verified release archive, reads the checked-out repository without running its workflow commands, and uploads the JSON and SARIF files even when analysis fails.
 
 ## Complete GitHub Actions example
 
@@ -36,8 +36,8 @@ jobs:
       - name: Install the verified scanner
         shell: bash
         env:
-          SISAKULINT_VERSION: 0.4.5
-          SISAKULINT_SHA256: ef2a3d0073c9944f3e258db61c63a0ae6bb61cd18940e046eb807be6579d028a
+          SISAKULINT_VERSION: 0.5.0
+          SISAKULINT_SHA256: 8c2aac28c08b654c876288f6215af3366891df7f36fff3b1b497e8f885b4655e
         run: |
           set -euo pipefail
           archive="sisakulint_${SISAKULINT_VERSION}_linux_amd64.tar.gz"
@@ -69,13 +69,13 @@ jobs:
           retention-days: 7
 ```
 
-The archive checksum is specific to v0.4.5 Linux `amd64`; update the version and the independently checked checksum together. The action references are immutable commits, with human-readable version comments. Review those dependencies when updating the example for your environment. `ubuntu-24.04` here is a GitHub-hosted x64 runner; a different operating system or architecture needs the corresponding release archive.
+The archive checksum is specific to v0.5.0 Linux `amd64`; update the version and the independently checked checksum together. The action references are immutable commits, with human-readable version comments. Review those dependencies when updating the example for your environment. `ubuntu-24.04` here is a GitHub-hosted x64 runner; a different operating system or architecture needs the corresponding release archive.
 
 The scanner step has no `continue-on-error`, so any nonzero scanner status fails the job. `if: always()` allows the report upload to run after that failure. The upload step warns when an installation or argument failure prevented report creation; it does not turn the preceding failed step into a successful check. SARIF is retained as an artifact here. Uploading SARIF to GitHub code scanning is a separate integration with its own availability and permission requirements.
 
 This checks the revision supplied by `actions/checkout` for the event. For `pull_request`, that normally means GitHub's test merge revision. The scanner's [remote PR mode]({{< relref "cli.md#remote-repositories-and-pull-requests" >}}) instead reads the PR head and can verify an expected head SHA. Choose the revision appropriate to the check you publish.
 
-Sources: [v0.4.5 release files and checksums](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5), [pinned checkout inputs and behavior](https://github.com/actions/checkout/tree/d23441a48e516b6c34aea4fa41551a30e30af803), [pinned artifact-upload inputs](https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml), [sisakulint output contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#5-output).
+Sources: [v0.5.0 release files and checksums](https://github.com/gh-intel/sisakulint/releases/tag/v0.5.0), [pinned checkout inputs and behavior](https://github.com/actions/checkout/tree/d23441a48e516b6c34aea4fa41551a30e30af803), [pinned artifact-upload inputs](https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml), [sisakulint output contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md#5-output).
 
 ## Decide what the gate means
 
@@ -87,7 +87,8 @@ The default check runs the rules whose activation conditions are met. It does no
 | Add `--fail-on high` | Raises the security severity threshold for confirmed, conditional and inconclusive bits; input and internal errors still fail. |
 | Add `--rule code-injection,commit-sha` | Runs only these named rules. It narrows both analysis and automatic-fix verification. |
 | Add `--accept reviewed.json` | Records the reason for matched inconclusive results and removes their exit bit. It does not accept confirmed/conditional results or prove safety. |
-| Run `--rule missing-timeout-minutes` separately | Produces that named quality check; its findings set no security exit bit. |
+| Add `--add-rule missing-timeout-minutes` | Runs that named quality rule together with the default rules; its findings set no exit bit. |
+| Also add `--fail-on-quality missing-timeout-minutes` | Adds 32 to the exit status when that rule reports a finding. The flag does not run the rule by itself. The v0.5.0 text log still prints `exit code 0`; see [exit status]({{< relref "cli.md#exit-status" >}}). |
 
 Do not test only `status & 1`: that loses conditional findings and several incomplete/error outcomes. Standalone failures such as invalid arguments (`64`) or invalid configuration (`66`) are not report bitsets. The complete [exit-status reference]({{< relref "cli.md#exit-status" >}}) is the contract for any custom gate.
 
@@ -115,7 +116,7 @@ Configuration is never discovered automatically. The exclusion above affects rep
 
 For an enforced repository policy, decide which revision supplies the configuration and acceptance files. A PR that can change its own `skip-rule`, `fail-on` or acceptance policy can change the check's meaning. Protect these policy files through review, or have the trusted CI integration supply an independently selected policy path. Do not assume that a checked-out policy file automatically comes from the base branch.
 
-Sources: [configuration precedence and policy ownership](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md#configuration-file), [configuration key validation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/configuration.go).
+Sources: [configuration precedence and policy ownership](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md#configuration-file), [configuration key validation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/cli/configuration.go).
 
 ## Add online facts when the review needs them
 
@@ -141,7 +142,7 @@ When exporting facts with `--write-facts`, choose an artifact destination approp
 
 ## Review fixes as a separate change
 
-Run `sisakulint --root . --fix=review --dry-run` to preview all available fixes; v0.4.5 classifies no fix kind as safe, so `--fix --dry-run` previews no change. Read the diff and the rule's side effects, apply the chosen changes, then run the CI check again on the resulting source.
+Run `sisakulint --root . --fix=all --dry-run` to preview all available fixes, or name one kind, as in `--fix=commit-sha.pin-sha --dry-run`. Read the diff and the rule's side effects, apply the chosen changes, then run the CI check again on the resulting source.
 
 The CLI does not open a pull request by itself. A service that creates remediation PRs must separately select the revision, apply and review changes, rerun checks, and publish the diff. The fact that the scanner offers a fix does not authorize a CI job to commit changes to an unreviewed branch. Keep the correction reviewable in the same way as any workflow change.
 

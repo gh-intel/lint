@@ -66,7 +66,7 @@ Each case first explains the failure mechanism, then identifies the exact input 
 
 ## Reproducing the examples
 
-The recorded engine is the official **sisakulint v0.4.5** binary, commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
+The recorded engine is the official **sisakulint v0.5.0** binary, commit `00fb26fdc2bb46cf0578e6d1fe40852906cd16e5`. Each complete example is saved as `.github/workflows/example.yml` in a new, otherwise empty directory and scanned with:
 
 ```sh
 sisakulint --root example-root --format json
@@ -87,10 +87,10 @@ The script checks the binary version and commit, the SHA-256 of every displayed 
 - **confirmed**: the rule found its supported pattern under the available inputs and facts. It is not proof of successful exploitation of the historical project.
 - **conditional**: the result depends on an unanswered fact, shown on the case page.
 - **inconclusive**: the scanner identified a location it could not decide. This is not a confirmed detection or a clean result.
-- **quality findings**: maintenance or correctness observations, with no security severity and no exit-code bit.
+- **quality findings**: maintenance or correctness observations, with no security severity and no exit-code bit unless `--fail-on-quality` names the rule.
 
-The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md) for exit codes and rule-selection behavior.
+The default offline run skips fact-dependent rules such as `known-vulnerable-actions`. A generic `permissions`, `commit-sha` or trigger finding does not demonstrate the advisory's root cause. Counting those as detected advisories would produce a misleading percentage. See the [CLI reference]({{< ref "docs/cli.md" >}}) and [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md) for exit codes and rule-selection behavior.
 
 ### Fixes
 
-Use `sisakulint --fix=review --dry-run` to preview the fixes the scanner actually offers. v0.4.5 classifies no fix kind as safe, so `--fix --dry-run` previews nothing. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.
+Use `sisakulint --fix=all --dry-run` to preview the fixes the scanner actually offers. There is no guarantee that a case has an automatic fix. Re-run analysis after reviewing the change and verify the complete workflow and its repository settings.

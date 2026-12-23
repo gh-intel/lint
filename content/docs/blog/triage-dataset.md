@@ -15,7 +15,7 @@ The old page combined scanner bug reports, proposed fixes, agent classifications
 
 ## Relationship to the rewritten engine
 
-The [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md) explains the replacement of the earlier implementation in v0.4.0. Rule identifiers, output, configuration, certainty and exit codes changed. Some former rules are now quality checks, some became model diagnostics, and some were removed.
+The [released migration guide](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md) explains the replacement of the earlier implementation in v0.4.0. Rule identifiers, output, configuration, certainty and exit codes changed. Some former rules are now quality checks, some became model diagnostics, and some were removed.
 
 The current CLI reports findings, conditions, inconclusive locations and offered fixes. It does not itself operate the separate issue-writing and pull-request triage service described by this historical dataset. A historical bot-authored PR is not evidence that a current CLI invocation automatically repairs the scanner or validates its own findings.
 
@@ -124,5 +124,5 @@ For regression work, preserve the small input that exposed the failure and a cou
 
 - [Original published snapshot](https://github.com/gh-intel/lint/blob/83683cd4d80d5feab5a043dc159cb8d54c056f12/content/docs/blog/triage-dataset.md)
 - Public issue and pull request discussions linked in the historical table
-- [v0.4.5 README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md)
-- [v0.4.5 migration guide](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md)
+- [v0.5.0 README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md)
+- [v0.5.0 migration guide](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md)

@@ -30,7 +30,7 @@ The model distinguishes an absent field, a present value, a dynamic expression s
 
 The parser has a GitHub-specific mode, and the workflow and action-metadata models use the respective GitHub and runner schemas recorded in the release. This is a static model of the supported syntax, with diagnostics for invalid inputs; it does not execute a runner to discover what arbitrary code does.
 
-Sources: [CST](https://github.com/gh-intel/sisakulint/blob/v0.4.5/yaml/cst/v1/doc.go), [workflow model and schema provenance](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/workflow/doc.go).
+Sources: [CST](https://github.com/gh-intel/sisakulint/blob/v0.5.0/yaml/cst/v1/doc.go), [workflow model and schema provenance](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/workflow/doc.go).
 
 ### 2. Share semantic analysis between rules
 
@@ -48,15 +48,15 @@ The intermediate representation, or **IR**, exposes these summaries through gene
 
 The declared views also make interactions between fixes visible. Pinning an action ref, for example, changes a field that other dependency rules can read. Comparing the relevant summaries before and after an edit identifies affected fields, including those read by skipped rules. The engine can therefore tell a reviewer which skipped checks did not assess a semantic change, rather than treating a successful text replacement as complete verification.
 
-Sources: [IR views and summary construction](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/ir/doc.go), [summary comparison](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/ir/diff.go), [unchecked fix effects](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/unchecked.go), [shared taint analysis](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/taint/doc.go), [shell analysis](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/shell/doc.go), [job reachability](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/job/reach.go).
+Sources: [IR views and summary construction](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/ir/doc.go), [summary comparison](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/ir/diff.go), [unchecked fix effects](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/unchecked.go), [shared taint analysis](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/taint/doc.go), [shell analysis](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/shell/doc.go), [job reachability](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/job/reach.go).
 
 ### 3. Apply a rule's declared security model
 
-A rule connects a supported pattern to a threat: who can influence the input, what must already be true, and what the attacker gains. The rule registry supplies the finding kinds, severity, remedies, fix safety, examples, and declared limitations. Severity comes from the finding-kind declaration rather than an arbitrary value emitted at a particular call site.
+A rule connects a supported pattern to a threat: who can influence the input, what must already be true, and what the attacker gains. The rule registry supplies the finding kinds, severity, remedies, fix kinds, examples, and declared limitations. Severity comes from the finding-kind declaration rather than an arbitrary value emitted at a particular call site.
 
-Security and quality rules have different contracts. A security finding describes an attacker consequence under its threat model. A quality finding can describe a malformed expression, an unnecessary condition, or maintenance debt without assigning a security severity. Quality findings remain visible in `quality_findings` and do not contribute exit-status bits.
+Security and quality rules have different contracts. A security finding describes an attacker consequence under its threat model. A quality finding can describe a malformed expression, an unnecessary condition, or maintenance debt without assigning a security severity. Quality findings remain visible in `quality_findings` and contribute an exit-status bit (32) only when `--fail-on-quality` names their rule.
 
-Sources: [engine contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/doc.go), [registry schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json), [quality rules](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/quality.go).
+Sources: [engine contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/doc.go), [registry schema](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json), [quality rules](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/quality.go).
 
 ## Follow one value: an issue title in shell source
 
@@ -90,7 +90,7 @@ A repair passes the title as data through an environment variable:
 
 Here the shell parses a fixed script and expands the quoted variable as an argument. The variable's contents are not recursively parsed as shell commands. Passing the variable to `eval`, placing it in code supplied to `bash -c`, or using another interpreter would change that analysis; merely moving a value into `env` is not a universal repair. This is one reason the released `code-injection` automatic fix requires review.
 
-Sources: [code-injection implementation and declarations](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/codeinjection.go), [shell value-versus-source handling](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/shell/doc.go).
+Sources: [code-injection implementation and declarations](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/codeinjection.go), [shell value-versus-source handling](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/shell/doc.go).
 
 ## Facts: distinguish a missing answer from a negative answer
 
@@ -100,11 +100,11 @@ The resolver distinguishes **found**, **absent**, and **unknown**. A found Boole
 
 The CLI consults explicit `--fact` answers, relevant repository files, a supplied facts file, and enabled API lookup in that order. A source that has no answer allows a later source to answer. The [facts guide]({{< relref "configuration.md#facts-and-conditional-findings" >}}) explains provenance, repository scoping, and offline replay.
 
-Sources: [fact states](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/facts/doc.go), [CLI resolver](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/facts.go).
+Sources: [fact states](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/facts/doc.go), [CLI resolver](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/cli/facts.go).
 
 There is a separate boundary when the implementation cannot construct a query for a location at all. In v0.4.2, checkout/artifact operations inside a remote called workflow, or inputs that cannot be named by a fact, could omit the execution query and proceed as though execution were possible, and an unnameable input could omit the `pull_request_target` policy query. Since v0.4.3, the condition holds a leaf `{"kind": "<fact kind>", "unasked": true}` for each such fact instead. No source can answer that leaf, so the finding is conditional rather than confirmed. Inspect the finding's actual condition and the rule's scope; absence of a fact entry is not evidence that the answer was verified.
 
-Sources: [checkout query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/untrustedcheckout.go), [artifact query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/artifactpoisoning.go), [event-policy query boundary](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/eventpolicy.go).
+Sources: [checkout query boundary](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/untrustedcheckout.go), [artifact query boundary](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/artifactpoisoning.go), [event-policy query boundary](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/eventpolicy.go).
 
 ### A reproducible three-way example
 
@@ -128,7 +128,7 @@ sisakulint --root . --rule permissions --format json --fact repo.default-token-w
 sisakulint --root . --rule permissions --format json --fact repo.default-token-write=true
 ```
 
-| Answer about the repository default | Recorded v0.4.5 result | Exit status |
+| Answer about the repository default | Recorded v0.5.0 result | Exit status |
 |---|---|---|
 | No answer | `permissions.unwritten`, high, conditional on the default allowing writes | `2` |
 | `false` | No finding from the selected rule | `0` |
@@ -136,7 +136,7 @@ sisakulint --root . --rule permissions --format json --fact repo.default-token-w
 
 These runs select only `permissions` to isolate the fact's effect. They do not assess every rule. A confirmed result establishes the declared permission exposure under the rule's prerequisites; it does not establish that the pinned checkout action is malicious. Likewise, `false` removes this finding without certifying the entire workflow. Write the scopes the job actually needs rather than supplying a convenient answer to silence a result.
 
-Source: [permission rule and its prerequisites](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/permissions.go). The table was reproduced with the official v0.4.5 binary at commit `7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3`.
+Source: [permission rule and its prerequisites](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/permissions.go). The table was reproduced with the official v0.5.0 binary at commit `00fb26fdc2bb46cf0578e6d1fe40852906cd16e5`.
 
 ## Certainty and severity answer different questions
 
@@ -149,7 +149,7 @@ Source: [permission rule and its prerequisites](https://github.com/gh-intel/sisa
 
 A critical conditional finding does not become low severity because its condition is unknown. An inconclusive result also differs from a conditional result: for example, an output from a remote action used in shell source may have an inconclusive producer category rather than a Boolean fact that can be answered. Read the kind and the reason before deciding what evidence is missing.
 
-Sources: [certainty definitions](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/terms.go), [condition evaluation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/cond.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/report-v0.json).
+Sources: [certainty definitions](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/terms.go), [condition evaluation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/cond.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/report-v0.json).
 
 ## What the attacker is assumed to control
 
@@ -157,7 +157,7 @@ The default threat model counts the additional capability that a flaw gives an a
 
 This distinction explains why a rule can treat the same expression differently across events. On a path where an attacker already controls the relevant workflow and obtains the same capability without the reported flaw, that particular flaw may add no gain. The declaration `no-added-gain` is scoped to that rule's threat. The workflow may still expose a secret or write-capable token, and another rule may report that exposure.
 
-Use `--add-attacker` when the review deliberately includes a supported additional credential. The engine analyzes each added attacker separately; it does not silently combine all added credentials into one actor. This option cannot be combined with automatic fixing. The full credential definitions and prerequisites are part of [`--explain terms`](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/terms.go), not a promise that every possible attacker or organization policy has been modeled.
+Use `--add-attacker` when the review deliberately includes a supported additional credential. The engine analyzes each added attacker separately; it does not silently combine all added credentials into one actor. This option cannot be combined with automatic fixing. The full credential definitions and prerequisites are part of [`--explain terms`](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/terms.go), not a promise that every possible attacker or organization policy has been modeled.
 
 ## Call paths and boundaries
 
@@ -167,7 +167,7 @@ Online or supplied definitions can expose remote composite actions to depth 4 an
 
 Other boundaries are explicit in the implementation. Reachability reasons over supported event, condition, dependency, and matrix information. It does not execute every possible path. A `uses` step's own `if` is not enough to suppress analysis because an action's pre step can run independently of that condition. Many `steps.*.outputs` and `needs.*.outputs` references are categorized as inconclusive by producer type. JavaScript action bodies, Docker programs, arbitrary external scripts, runtime network activity, and organization controls require the corresponding analysis or operational evidence.
 
-Sources: [caller and taint analysis](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/taint/doc.go), [reachability](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/job/reach.go), [external-definition scope](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md#inside-actions-and-reusable-workflows-of-other-repositories), [call-path release notes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2).
+Sources: [caller and taint analysis](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/taint/doc.go), [reachability](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/job/reach.go), [external-definition scope](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md#inside-actions-and-reusable-workflows-of-other-repositories), [call-path release notes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2).
 
 ## How an automatic fix is checked {#fixes}
 
@@ -184,10 +184,10 @@ flowchart TD
     D -->|No| F["Reject the proposed edit set"]
 {{< /mermaid >}}
 
-This is a bounded verification contract. Inconclusive findings are excluded from the confirmed/conditional fingerprint comparison, skipped rules do not participate, and the engine does not execute the resulting workflow to prove behavior preservation. The released catalog has 15 fix kinds across 12 rules, and v0.4.5 classifies all of them as review fixes, including the environment-variable rewrite for code injection. Action SHA pinning and the supported checkout head-SHA fix, safe through v0.4.4, now declare the possible side effects `ref-resolution-assumed` and `approved-head-assumed`.
+This is a bounded verification contract. Inconclusive findings are excluded from the confirmed/conditional fingerprint comparison, skipped rules do not participate, and the engine does not execute the resulting workflow to prove behavior preservation. The released catalog has 15 fix kinds across 12 rules, and v0.5.0 no longer sorts them into safe and review classes: a run writes the kinds that `--fix` names, or every kind with `--fix=all`. Each kind still declares its possible side effects. Action SHA pinning declares `ref-resolution-assumed`, for example, and the checkout head-SHA fix declares `approved-head-assumed`.
 
 Fix descriptions distinguish the intended change from possible side effects. Disabling persisted checkout credentials can break a later authenticated push; moving an artifact out of the workspace can break a later step's path; replacing a merge checkout with a head checkout changes the code being tested. The registry lists a fix kind's possible side effects, while an individual reported fix records the applicable side-effect identifiers. Review those alongside the diff, especially when the intended workflow behavior matters as much as removing the finding.
 
-Preview with `sisakulint --root . --fix=review --dry-run`, inspect the declared side effects, and rerun analysis after applying changes. The report and status of a fix run describe its pre-edit findings; the `fix` field records the applied changes. The [CI guide]({{< relref "ci-integration.md" >}}) shows how to preserve the reports during a failing check.
+Preview with `sisakulint --root . --fix=all --dry-run`, inspect the declared side effects, and rerun analysis after applying changes. The report and status of a fix run describe its pre-edit findings; the `fix` field records the applied changes. The [CI guide]({{< relref "ci-integration.md" >}}) shows how to preserve the reports during a failing check.
 
-Sources: [CST edit validation](https://github.com/gh-intel/sisakulint/blob/v0.4.5/yaml/cst/v1/edit/doc.go), [combined fix verification](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go), [unchecked rules](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/unchecked.go), [CLI fix reporting](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/cli/fix.go).
+Sources: [CST edit validation](https://github.com/gh-intel/sisakulint/blob/v0.5.0/yaml/cst/v1/edit/doc.go), [combined fix verification](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go), [unchecked rules](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/unchecked.go), [CLI fix reporting](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/cli/fix.go).

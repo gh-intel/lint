@@ -49,7 +49,7 @@ The [architecture guide](architecture/) explains why the engine keeps these step
 
 ## Interpret the result
 
-A security finding can be **confirmed** or **conditional** on missing facts. An **inconclusive** finding records a place the analyzer could not decide. Quality findings cover reliability and maintainability, have no security severity, and set no exit-code bit. Invalid or unreadable inputs are reported separately; they must not be treated as successful scans.
+A security finding can be **confirmed** or **conditional** on missing facts. An **inconclusive** finding records a place the analyzer could not decide. Quality findings cover reliability and maintainability, have no security severity, and set no exit-code bit unless `--fail-on-quality` names the rule. Invalid or unreadable inputs are reported separately; they must not be treated as successful scans.
 
 Since **v0.4.1**, unanswered facts remain conditions; the removed `--no-assumptions` flag is no longer needed. **v0.4.2** adds required `call_paths` arrays to JSON findings and corresponding SARIF `codeFlows`. The JSON schema identifier remains `sisakulint/report/v0`, so consumers must use the schema from the matching release.
 
@@ -66,8 +66,8 @@ The [case-study reading guide](case-studies/) groups useful starting points by t
 
 ## Release sources
 
-**Verification baseline:** the current rule catalog and general reference were checked against [v0.4.5](https://github.com/gh-intel/sisakulint/tree/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3). Individual features can differ between releases: version-specific changes are noted where relevant, source links are pinned, and reproduced examples identify the binary used. For your installed version, consult `sisakulint --version`, `--help`, `--registry=full`, and the matching release notes.
+**Verification baseline:** the current rule catalog and general reference were checked against [v0.5.0](https://github.com/gh-intel/sisakulint/tree/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5). Individual features can differ between releases: version-specific changes are noted where relevant, source links are pinned, and reproduced examples identify the binary used. For your installed version, consult `sisakulint --version`, `--help`, `--registry=full`, and the matching release notes.
 
-Reference sources include the [released README](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md), [migration specification](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md), and the registry emitted by `sisakulint --registry=full`.
+Reference sources include the [released README](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md), [migration specification](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md), and the registry emitted by `sisakulint --registry=full`.
 
-The [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), and [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5) release notes explain the changes between those versions.
+The [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5), and [v0.5.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.5.0) release notes explain the changes between those versions.

@@ -7,7 +7,7 @@ weight: 80
 
 A useful security evaluation asks whether a tool recognizes the vulnerable operation in a particular input, under stated attacker capabilities and facts. A large number of warnings can be useful for hardening, but it cannot by itself establish that the root cause of an advisory was detected.
 
-This page connects the [rule catalog]({{< relref "rules/_index.md" >}}) to the [case studies]({{< relref "advisory/_index.md" >}}), explains the recorded evaluation, and shows where workflow analysis fits alongside other controls. The reference implementation is the public v0.4.5 release; measured results retain their source commits and command settings.
+This page connects the [rule catalog]({{< relref "rules/_index.md" >}}) to the [case studies]({{< relref "advisory/_index.md" >}}), explains the recorded evaluation, and shows where workflow analysis fits alongside other controls. The reference implementation is the public v0.5.0 release; measured results retain their source commits and command settings.
 
 ## Read the coverage contract before counting findings
 
@@ -25,7 +25,7 @@ Every security rule has a declared expected state and finding kinds. Its declara
 
 Use the rule's tutorial to understand the mechanism, then its declaration details to understand the supported forms. An inconclusive producer is different from a missing repository setting: the first needs investigation of code or a more capable analysis, while the second has a declared fact condition that can be answered. See [architecture and certainty]({{< relref "architecture.md#certainty-and-severity-answer-different-questions" >}}).
 
-Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/report-v0.json).
+Sources: [registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json), [terms and dispositions](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/terms.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/report-v0.json).
 
 ## What the case library measures
 

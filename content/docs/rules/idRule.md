@@ -20,6 +20,6 @@ Run the input through the current model and inspect its diagnostics:
 sisakulint --root . --format json
 ```
 
-See the [workflow model](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/workflow/doc.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/report-v0.json), and [migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+See the [workflow model](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/workflow/doc.go), [report schema](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/report-v0.json), and [migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 [Browse the current rules]({{< ref "docs/rules/_index.md" >}}).
