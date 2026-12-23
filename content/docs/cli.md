@@ -21,18 +21,21 @@ Place flags before positional paths. `sisakulint --help` prints the full option 
 | `--stdin-name PATH` | Read one file from standard input under this repository-relative name. |
 | `--exclude PATH` | Exclude a repository path and its descendants from discovery; repeatable. `.github/workflows` cannot be excluded. |
 | `--rule ID[,ID...]` | Run **only** the named rules; repeatable. |
+| `--add-rule ID[,ID...]` | Run the named rules in addition to the default selection, or to the one that `--rule` or `--skip-rule` makes; repeatable. A rule that `--skip-rule` names still does not run. Added in v0.5.0. |
 | `--skip-rule ID[,ID...]` | Skip named rules; the other rules retain their default activation conditions. |
 | `--fail-on SEVERITY` | Lowest severity setting bits 1, 2, and 8: `info`, `low`, `medium`, `high`, or `critical`. Default: `info`. |
+| `--fail-on-quality ID[,ID...]` | Add 32 to the exit status when a named quality rule reports a finding; repeatable. It does not make the rule run. An ID that is not a quality rule stops with status 64. Added in v0.5.0. |
 
-Rule selection accepts exact rule IDs, such as `code-injection`, rather than regular expressions or finding-kind IDs such as `code-injection.controlled`. `--rule missing-timeout-minutes` runs that quality rule alone; it does not add it to the default rules. The registry's `default_run` explains which rules require supplied facts, `--online`, or explicit selection.
+Rule selection accepts exact rule IDs, such as `code-injection`, rather than regular expressions or finding-kind IDs such as `code-injection.controlled`. `--rule missing-timeout-minutes` runs that quality rule alone; `--add-rule missing-timeout-minutes` runs it together with the default rules. The registry's `default_run` explains which rules require supplied facts, `--online`, or explicit selection.
 
 ```sh
 sisakulint --root . --rule code-injection,commit-sha
 sisakulint --root . --skip-rule commit-sha
+sisakulint --root . --add-rule missing-timeout-minutes --fail-on-quality missing-timeout-minutes
 sisakulint --root . --read-all .github/workflows/ci.yml
 ```
 
-Source: [CLI argument parsing](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/cli.go), [selection semantics](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
+Source: [CLI argument parsing](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/cli.go), [selection semantics](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#usage).
 
 ## Output formats
 
@@ -60,11 +63,11 @@ sisakulint --root . --html sisakulint.html
 
 An HTML report includes workflow source. A facts export can include the contents of fetched private actions or workflows. Choose where to publish these files with their actual contents in mind.
 
-Source: [CLI output options](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/cli.go), [SARIF mapping](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/sarif.go).
+Source: [CLI output options](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/cli.go), [SARIF mapping](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/sarif.go).
 
 ### JSON consumers and call paths
 
-Security results are in `findings`; read each result's `severity` and `certainty`. Quality results are in `quality_findings`. The report also records inputs, rules that ran or were skipped, facts, internal errors, and remote revision information when applicable. Use the [report schema for the reference release](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/schema/report-v0.json) as the complete contract.
+Security results are in `findings`; read each result's `severity` and `certainty`. Quality results are in `quality_findings`. The report also records inputs, rules that ran or were skipped, facts, internal errors, and remote revision information when applicable. Use the [report schema for the reference release](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/lint/schema/report-v0.json) as the complete contract.
 
 For findings inside local composite actions and reusable workflows, `call_paths` traces each workflow caller through its `uses` calls to the reported location. It is separate from `evidence` and `related`. The field is required for both ordinary and inconclusive findings since v0.4.2 and is an empty array when no workflow in the run calls that location. At most 64 paths per location are written. Text prints `call path:` lines, and SARIF represents each path as a `codeFlows` entry.
 
@@ -72,30 +75,32 @@ For findings inside local composite actions and reusable workflows, `call_paths`
 
 `unread_uses`, added in v0.4.1, lists external action and reusable-workflow definitions that the run did not ask for. It is not a finding, sets no exit bit, and is absent from the `line` and SARIF views. Read JSON or the text report's `not read` entries to inspect this coverage limitation.
 
-The schema identifier remains `sisakulint/report/v0`, but its shape changed: v0.4.1 requires `unread_uses`, v0.4.2 requires `call_paths` in findings, v0.4.3 adds the condition leaf `{"kind": "<fact kind>", "unasked": true}` and the optional finding field `private_keys`, and v0.4.5 adds the optional finding field `workflow_disabled`. A validator that uses the v0.4.2 schema rejects a report that holds any of these. Validate with the schema shipped with the executable's release. The unchanged `v0` identifier does not guarantee compatibility with an older schema.
+The schema identifier remains `sisakulint/report/v0`, but its shape changed: v0.4.1 requires `unread_uses`, v0.4.2 requires `call_paths` in findings, v0.4.3 adds the condition leaf `{"kind": "<fact kind>", "unasked": true}` and the optional finding field `private_keys`, v0.4.5 adds the optional finding field `workflow_disabled`, and v0.5.0 removes `safety` from the top-level `fix` result, which only a run that writes fixes has. A validator that uses the v0.4.2 schema rejects a report that holds any of the added fields, and the v0.4.5 schema rejects a v0.5.0 report of a run that wrote fixes, because it requires that `safety`. Validate with the schema shipped with the executable's release. The unchanged `v0` identifier does not guarantee compatibility with an older schema.
 
-Sources: [v0.4.1 schema changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.5 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5), [call-path behavior](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#usage).
+Sources: [v0.4.1 schema changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.5 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5), [v0.5.0 changes](https://github.com/gh-intel/sisakulint/releases/tag/v0.5.0), [call-path behavior](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#usage).
 
 ## Automatic fixes
 
 | Command | Effect |
 |---|---|
-| `sisakulint --root . --fix --dry-run` | Preview safe fixes as a unified diff; write no source changes. |
-| `sisakulint --root . --fix` | Write safe fixes. v0.4.5 classifies no fix kind as safe. |
-| `sisakulint --root . --fix=review --dry-run` | Preview all available fixes, including fixes with declared side effects. |
-| `sisakulint --root . --fix=review` | Write all available fixes. |
+| `sisakulint --root . --fix=all --dry-run` | Preview all available fixes as a unified diff; write no source changes. |
+| `sisakulint --root . --fix=all` | Write all available fixes. |
+| `sisakulint --root . --fix=commit-sha.pin-sha --dry-run` | Preview only the fixes of the named fix kind. |
+| `sisakulint --root . --fix=commit-sha.pin-sha,code-injection.env-var` | Write only the fixes of the named fix kinds. |
 
-The documented registry declares **15 fix kinds across 12 security rules**. None is classified as safe: `commit-sha.pin-sha` and `untrusted-checkout-toctou.pin-head-sha`, the safe kinds through v0.4.4, are review fixes since v0.4.5, so `--fix` without `=review` produces no change. A declared fix is not available for every finding of its rule. Required facts must be known before analysis; missing facts can prevent a fix from being produced. Findings in a fetched external action or workflow have no automatic fix because that file is outside the repository being changed.
+The documented registry declares **15 fix kinds across 12 security rules**. Name a fix kind as `<rule>.<fix kind>`. Text and line output tag each finding that has a fix with the value that writes it, such as `[--fix=commit-sha.pin-sha]`. `--fix` without a value, `--fix=safe`, `--fix=review`, and an unknown name write nothing and stop with status 64. A declared fix is not available for every finding of its rule. Required facts must be known before analysis; missing facts can prevent a fix from being produced. Findings in a fetched external action or workflow have no automatic fix because that file is outside the repository being changed.
 
-Review fixes expose their possible side effects in rule declarations and the report. The CLI reruns the selected rules to check the changes. It reports changed summaries that skipped rules did not check; skipping rules therefore narrows fix verification. `--add-attacker` cannot be combined with `--fix`.
+Before v0.5.0, each fix kind had a safety class, `safe` or `review`, and `--fix=review` wrote every fix. v0.5.0 removes the class. Use `--fix=all` where you used `--fix=review`; see the [migration guide]({{< relref "migration.md#update-automatic-fixes-for-v050" >}}).
+
+Fixes expose their possible side effects in rule declarations and the report. The CLI reruns the selected rules to check the changes. It reports changed summaries that skipped rules did not check; skipping rules therefore narrows fix verification. `--add-attacker` cannot be combined with `--fix`.
 
 The report and finding bits of a fix run describe the findings before the edits; the report's `fix` field records what was applied. Run the analysis again to inspect the resulting files. A successful write does not by itself turn the original finding status into 0.
 
-Sources: [fix declarations in the rule registry](https://github.com/gh-intel/sisakulint/tree/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/rules), [fix application](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/apply.go), [CLI fix behavior](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/fix.go).
+Sources: [fix declarations in the rule registry](https://github.com/gh-intel/sisakulint/tree/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/rules), [fix application](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/lint/apply.go), [CLI fix behavior](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/fix.go).
 
 ## Exit status
 
-After producing a report and completing the requested work, sisakulint returns the sum of the applicable bits, from 0 through 31:
+After producing a report and completing the requested work, sisakulint returns the sum of the applicable bits, from 0 through 63:
 
 | Bit | Meaning |
 |---|---|
@@ -104,8 +109,11 @@ After producing a report and completing the requested work, sisakulint returns t
 | `4` | An internal error occurred. |
 | `8` | An unaccepted inconclusive finding belongs to a rule whose highest severity meets `--fail-on`. |
 | `16` | An input or a called local input is unreadable or invalid. PR analysis also uses this bit for relevant changes on the base after the merge base, or changed inputs left out by exclusion. |
+| `32` | A quality rule named by `--fail-on-quality` reported a finding. Added in v0.5.0. |
 
-For example, 3 means bits 1 and 2 are both set. Quality findings set none of these bits. An accepted inconclusive finding stays in the report with its acceptance reason but no longer contributes bit 8.
+For example, 3 means bits 1 and 2 are both set. Quality findings set none of these bits unless `--fail-on-quality` names their rule. `--fail-on` does not apply to them, because a quality rule has no severity. An accepted inconclusive finding stays in the report with its acceptance reason but no longer contributes bit 8.
+
+In v0.5.0, the text output does not show bit 32. It prints `exit code 0` and says that the exit code does not count quality findings, even when the process exits with 32. Use the exit status of the process, not the text summary.
 
 Failures outside that bitset use these standalone statuses:
 
@@ -121,7 +129,7 @@ Statuses 64, 66, and 75 write no report to stdout. Do not interpret these standa
 
 A CI command that fails on every nonzero status preserves conditional, inconclusive, and operational failures. Raising `--fail-on` affects security bits 1, 2, and 8; it does not suppress unreadable inputs or internal errors. If you intentionally accept conditional findings, define the remaining failure policy explicitly rather than checking only `status & 1`.
 
-Sources: [classification implementation](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/lint/classify.go), [standalone statuses](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/cli.go), [migration notes for CI gates](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/MIGRATION.md#4-exit-codes).
+Sources: [classification implementation](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/lint/classify.go), [standalone statuses](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/cli.go), [migration notes for CI gates](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/MIGRATION.md#4-exit-codes).
 
 ## Remote repositories and pull requests
 
@@ -138,10 +146,10 @@ A PR run reads the PR head, not the test merge commit. It reads the whole reposi
 To write the fetched files locally and fix them:
 
 ```sh
-sisakulint --remote OWNER/REPOSITORY@REF --write-snapshot fixed --fix
+sisakulint --remote OWNER/REPOSITORY@REF --write-snapshot fixed --fix=all
 ```
 
-`fixed` must not already exist. See the [upstream remote and PR documentation](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/README.md#reading-a-github-repository-and-a-pull-request) for input limits, base-branch changes, exclusions, and gate deployment considerations.
+`fixed` must not already exist. See the [upstream remote and PR documentation](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/README.md#reading-a-github-repository-and-a-pull-request) for input limits, base-branch changes, exclusions, and gate deployment considerations.
 
 ## Inspect declarations and examples
 
@@ -155,6 +163,6 @@ sisakulint --examples --html sisakulint-examples.html
 
 The registry is the machine-readable catalog of rules, finding kinds, activation conditions, fixes, and declared limitations. `--registry=full` also includes the fact answers used by each example. `--explain` produces human-readable Markdown. The example catalog runs the embedded examples with their declared facts; it does not analyze your repository.
 
-The v0.4.5 output of `--explain terms` still says, under *confirmed finding, conditional finding*, that an unanswered fact gives a confirmed finding marked assumed unless `--no-assumptions` is given. That text predates v0.4.1. In v0.4.5, `--no-assumptions` stops with status 64, and a finding that depends on an unanswered fact is conditional and adds 2 to the exit status, as [Facts and conditional findings]({{< relref "configuration.md#facts-and-conditional-findings" >}}) describes. The text is reported upstream as [sisakulint#1036](https://github.com/gh-intel/sisakulint/issues/1036).
+Since v0.5.0, the registry JSON writes a limitation that several rules share once, in the top-level array `shared_limitations`. The declaration in each rule then has `shared`, the `ref` of that entry, in place of `text`. A reader of the registry must look up the text there. `--explain` still prints every limitation of a rule.
 
-Source: [CLI declaration and example modes](https://github.com/gh-intel/sisakulint/blob/7bcc7c6732dbd58a6e7668bae15f4cbd02eaa0d3/actions/cli/cli.go).
+Source: [CLI declaration and example modes](https://github.com/gh-intel/sisakulint/blob/00fb26fdc2bb46cf0578e6d1fe40852906cd16e5/actions/cli/cli.go).

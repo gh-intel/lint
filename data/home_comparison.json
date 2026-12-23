@@ -1,12 +1,12 @@
 {
-  "version": "v0.4.5",
+  "version": "v0.5.0",
   "rule": "code-injection",
   "fact": "repo.public=true",
   "before": {
     "file": "code-injection.yml",
     "command": "sisakulint --root . --rule code-injection --fact repo.public=true --format line",
     "exitCode": 1,
-    "stdout": ".github/workflows/example.yml:11:24: critical code-injection.controlled: github.event.issue.title is written into the run script by ${{ }}, and an attacker controls it on issues [--fix=review]\n",
+    "stdout": ".github/workflows/example.yml:11:24: critical code-injection.controlled: github.event.issue.title is written into the run script by ${{ }}, and an attacker controls it on issues [--fix=code-injection.env-var]\n",
     "stderr": ""
   },
   "after": {

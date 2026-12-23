@@ -15,9 +15,9 @@ The production output is `public/`. The site has no live Open Graph fetches: pag
 
 ## Documentation sources
 
-- [Released source](https://github.com/gh-intel/sisakulint/tree/v0.4.5), especially `README.md`, `MIGRATION.md`, and `actions/rules/`.
-- The official binary's `--registry=full` output is the authority for rule IDs, finding kinds, defaults, safety classes, side effects, and declared coverage limits.
-- [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), and [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5) release notes document version-specific changes. Do not carry counts or CLI behavior from an earlier release into a current page without checking it.
+- [Released source](https://github.com/gh-intel/sisakulint/tree/v0.5.0), especially `README.md`, `MIGRATION.md`, and `actions/rules/`.
+- The official binary's `--registry=full` output is the authority for rule IDs, finding kinds, defaults, fix side effects, and declared coverage limits.
+- [v0.4.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.0), [v0.4.1](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.1), [v0.4.2](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.2), [v0.4.3](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.3), [v0.4.4](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.4), [v0.4.5](https://github.com/gh-intel/sisakulint/releases/tag/v0.4.5), and [v0.5.0](https://github.com/gh-intel/sisakulint/releases/tag/v0.5.0) release notes document version-specific changes. Do not carry counts or CLI behavior from an earlier release into a current page without checking it.
 
 ## Content map
 
@@ -68,7 +68,7 @@ The checker verifies the GOAT commit and the recorded input hashes before compar
 
 The 50 current rule pages each contain a marked lesson with a problem and comparison YAML. These 100 inputs are a separate corpus from the case studies. Some comparisons deliberately change a fixture to make the explanation useful; the displayed YAML, rather than the unmodified upstream fixture, is the input to this checker.
 
-Prepare a checkout of the public `gh-intel/sisakulint` repository at the commit recorded in `data/rule-example-results.json` (currently the v0.4.5 tag), then run:
+Prepare a checkout of the public `gh-intel/sisakulint` repository at the commit recorded in `data/rule-example-results.json` (currently the v0.5.0 tag), then run:
 
 ```sh
 python3 scripts/check-rule-examples.py \

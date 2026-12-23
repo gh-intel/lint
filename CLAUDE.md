@@ -31,9 +31,9 @@ Output goes to `public/`. Pages use ordinary links; the site makes no live Open 
 
 ## Accuracy requirements
 
-Keep the site a continuously maintained reference for the rewritten engine. Document the verification baseline declared by the site, currently **v0.4.5**, using public tagged source and the official binary. Keep generic headings release-neutral and identify version-specific results explicitly. A preserved page URL is not a guarantee that every pre-rewrite fragment URL is still present; add migration links for important historical anchors and state the comparison baseline for anchor checks. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
+Keep the site a continuously maintained reference for the rewritten engine. Document the verification baseline declared by the site, currently **v0.5.0**, using public tagged source and the official binary. Keep generic headings release-neutral and identify version-specific results explicitly. A preserved page URL is not a guarantee that every pre-rewrite fragment URL is still present; add migration links for important historical anchors and state the comparison baseline for anchor checks. Prefer the released `--registry=full` contract over an older summary when they differ. Do not publish private repository details or unshipped behavior.
 
-Each current rule page should describe its scope, default selection, finding kinds, severity where applicable, fixes with safety and side effects, declared limits, and versioned source/fixture links. Quality rules have no security severity. Legacy rule IDs need migration explanations.
+Each current rule page should describe its scope, default selection, finding kinds, severity where applicable, fix kinds with their side effects, declared limits, and versioned source/fixture links. Quality rules have no security severity. Legacy rule IDs need migration explanations.
 
 Lead rule pages with the mechanism, concrete YAML, and a reasoned repair or counterexample before the detailed reference. Explain a case study's original attack and remediation as well as its measured scan. Preserve useful technical depth; do not replace tutorials with registry summaries or restore unsupported historical claims to make a page longer.
 
