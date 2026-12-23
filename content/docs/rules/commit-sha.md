@@ -9,7 +9,7 @@ weight: 22
 
 A uses of another repository names its ref by anything but a full commit SHA (a tag, a branch, a shortened SHA); a tag or a branch can be moved to other code by whoever controls that repository.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/commitsha.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/commitsha.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -34,7 +34,7 @@ jobs:
 
 ### Change the relevant boundary
 
-Resolve and review the intended release, then write its full commit SHA. The comparison uses a tagged-source fixture's full checkout SHA. Keep a version comment and configure an update tool so that pinning does not leave the dependency permanently stale. The automatic pin fix needs a resolution fact. Its safety is `review`, so plain `--fix` does not write it and `--fix=review` does: the fix pins the commit that the fact gives for the name, which is the tag when a tag and a branch share that name.
+Resolve and review the intended release, then write its full commit SHA. The comparison uses a tagged-source fixture's full checkout SHA. Keep a version comment and configure an update tool so that pinning does not leave the dependency permanently stale. The automatic pin fix needs a resolution fact. Write it with `--fix=commit-sha.pin-sha`. Review the result, because the fix pins the commit that the fact gives for the name, which is the tag when a tag and a branch share that name.
 
 ```yaml
 on: push
@@ -54,9 +54,9 @@ An immutable reference can still name vulnerable or malicious code. Check that t
 | Problem example | `commit-sha.unpinned` (1 confirmed) | `1` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/commit-sha/unpinned.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/commit-sha/unpinned.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/commit-sha/unpinned.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/commit-sha/unpinned.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/commit-sha/unpinned.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/commit-sha/unpinned.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -101,7 +101,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Pin the uses to a full commit SHA.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/commit-sha/unpinned.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/commit-sha/unpinned.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/commit-sha/unpinned.yml).
 
 ### `commit-sha.unpinned-path-action`
 
@@ -115,17 +115,17 @@ the path of {uses} goes with .. above the root of the repository and runs {actio
 
 **Remedy:** Write a uses of the action that runs, as owner/repo/path@ref without .., and pin that uses to a full commit SHA.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/commit-sha/unpinned-path-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/commit-sha/unpinned-path-action.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/commit-sha/unpinned-path-action.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/commit-sha/unpinned-path-action.yml).
 
 ## Automatic fixes
 
 Fix availability is decided for each finding. A declared fix can still be unavailable when the required facts or a supported edit are missing; the report then explains `no_fix`.
 
-| Fix kind | Safety | Change |
-|---|---|---|
-| `pin-sha` | `review` | Pin the ref to the full SHA of the commit the runner runs for it now. |
+| Fix kind | Change |
+|---|---|
+| `commit-sha.pin-sha` | Pin the ref to the full SHA of the commit the runner runs for it now. |
 
-`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
+`--fix=commit-sha.pin-sha` writes only the fix kind it names; separate several names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` without a value writes nothing and exits with 64. Review the side effects, and use `--dry-run` to inspect a diff before writing files.
 
 **`pin-sha` required facts:** `git.ref-commit`.
 
@@ -133,7 +133,7 @@ Fix availability is decided for each finding. A declared fix can still be unavai
 
 - `ref-resolution-assumed`: The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix.
 
-The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
+These declarations are the release’s fix contract. They do not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go).
 
 ## Coverage and uncertainty
 
@@ -192,22 +192,22 @@ sisakulint --examples=commit-sha --html commit-sha-examples.html
 
 The first command prints the complete rule contract. The second runs only this rule on the current repository. The third renders the release’s embedded examples using each example’s own fact answers. When a repository fact is needed, supply `--repo owner/name` together with appropriate `--facts`, `--fact`, or `--online` options.
 
-Preview the available fixes, including review fixes:
+Preview the available fixes:
 
 ```bash
-sisakulint --root . --rule commit-sha --fix=review --dry-run
+sisakulint --root . --rule commit-sha --fix=all --dry-run
 ```
 
 The fix check covers the selected rules. Run the full rule selection as well before relying on the change.
 
 ## Migration from older rule IDs
 
-Earlier releases used `ref-confusion` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `ref-confusion` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/commitsha.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/commit-sha).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/commit-sha).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/commitsha.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/commit-sha).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/commit-sha).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

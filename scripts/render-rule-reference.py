@@ -52,7 +52,10 @@ TARGETS = {
 
 DEFAULT_RUN = {
     "always": "Runs in the default selection unless `--skip-rule` excludes it.",
-    "named": "Runs only when `--rule {id}` explicitly selects it.",
+    "named": (
+        "Runs only when explicitly selected: `--rule {id}` runs it alone, and "
+        "`--add-rule {id}` runs it together with the default selection."
+    ),
     "facts": (
         "Runs when explicitly selected, when `--online` is enabled, or when "
         "`--facts` / `--fact` supplies a found or absent answer for {facts}."
@@ -68,7 +71,8 @@ DEFAULT_RUN = {
 # checked); False: deliberately not rendered. A key in neither stops the run,
 # so a field that a new release adds is never dropped silently.
 FIELDS = {
-    "": {"schema": False, "rules": True, "quality_rules": True},
+    # resolve_shared() has copied these texts into the rules' own declarations.
+    "": {"schema": False, "rules": True, "quality_rules": True, "shared_limitations": False},
     "rule": {
         "id": True, "default_run": True, "default_run_fact_kinds": True,
         "problem": True, "expected": True, "severity": True, "targets": True,
@@ -88,8 +92,7 @@ FIELDS = {
         "notes": False, "others": False, "added_attackers": False,
     },
     "fix_kinds": {
-        "id": True, "title": True, "fact_kinds": True, "safety": True,
-        "possible_side_effects": True,
+        "id": True, "title": True, "fact_kinds": True, "possible_side_effects": True,
     },
     "possible_side_effects": {"id": True, "text": True},
     "form": {
@@ -205,6 +208,25 @@ class Release:
         return {k: sorted(v) for k, v in legacy.items()}, f"{MIGRATION}#{anchor}"
 
 
+# Registry field -> the kind of its shared limitations.
+SHARED_KIND = {
+    "undetected_forms": "undetected-form",
+    "inconclusive_kinds": "inconclusive-kind",
+    "false_positive_forms": "false-positive-form",
+}
+
+
+def resolve_shared(registry):
+    """Give each declaration that refers to a shared limitation its text."""
+    texts = {(s["kind"], s["ref"]): s["text"] for s in registry["shared_limitations"]}
+    for section in KINDS:
+        for rule in registry[section]:
+            for field, kind in SHARED_KIND.items():
+                for form in rule.get(field, []):
+                    if "shared" in form:
+                        form["text"] = texts[kind, form.pop("shared")]
+
+
 def apply_corrections(registry, corrections):
     """Replace each corrected registry text; a list element is named by its id."""
     rules = {r["id"]: r for section in KINDS for r in registry[section]}
@@ -263,8 +285,9 @@ def render_scope(rule, kind):
     else:
         out.append(
             "This is a reliability or maintainability rule. Its findings appear in "
-            "`quality_findings`. They have no security severity or CVSS, and do not set "
-            "an exit-code bit."
+            "`quality_findings`. They have no security severity or CVSS, and set no "
+            f"exit-code bit unless `--fail-on-quality {rule['id']}` names the rule, which "
+            "adds 32 to the exit code when it reports a finding."
         )
     out += ["", f"**Expected state:** {sentence(rule['expected'])}", ""]
     return out
@@ -310,15 +333,16 @@ def render_fixes(rule, release):
         "Fix availability is decided for each finding. A declared fix can still be "
         "unavailable when the required facts or a supported edit are missing; the report "
         "then explains `no_fix`.", "",
-        "| Fix kind | Safety | Change |", "|---|---|---|",
+        "| Fix kind | Change |", "|---|---|",
     ]
     for fix in fixes:
         title = sentence(fix["title"]).replace("|", "\\|")
-        out.append(f"| `{fix['id']}` | `{fix['safety']}` | {title} |")
+        out.append(f"| `{rule['id']}.{fix['id']}` | {title} |")
     out += [
-        "", "`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a "
-        "person to review the side effects. Use `--dry-run` to inspect a diff before writing "
-        "files.", "",
+        "", f"`--fix={rule['id']}.{fixes[0]['id']}` writes only the fix kind it names; separate several "
+        "names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` "
+        "without a value writes nothing and exits with 64. Review the side effects, and use "
+        "`--dry-run` to inspect a diff before writing files.", "",
     ]
     for fix in fixes:
         if fix["fact_kinds"]:
@@ -328,7 +352,7 @@ def render_fixes(rule, release):
             out += [f"- `{e['id']}`: {escape(e['text'])}" for e in fix["possible_side_effects"]]
             out.append("")
     out += [
-        "The classification is the release’s fix contract. It does not certify every "
+        "These declarations are the release’s fix contract. They do not certify every "
         "possible workflow behavior or the contents of a called dependency. See the "
         f"[fix engine]({release.blob('actions/lint/apply.go')}).", "",
     ]
@@ -424,8 +448,8 @@ def render_inspect(rule):
     ]
     if rule.get("fix_kinds"):
         out += [
-            "Preview the available fixes, including review fixes:", "", "```bash",
-            f"sisakulint --root . --rule {rule_id} --fix=review --dry-run", "```", "",
+            "Preview the available fixes:", "", "```bash",
+            f"sisakulint --root . --rule {rule_id} --fix=all --dry-run", "```", "",
             "The fix check covers the selected rules. Run the full rule selection as well "
             "before relying on the change.", "",
         ]
@@ -491,7 +515,7 @@ def render_catalog(entries, version):
             "path": f"docs/rules/{rule['id']}/",
             "severity": rule.get("severity"),
             "defaultRun": rule["default_run"],
-            "fixes": [{"id": f["id"], "safety": f["safety"]} for f in rule.get("fix_kinds", [])],
+            "fixes": [{"id": f["id"]} for f in rule.get("fix_kinds", [])],
         })
     return json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
 
@@ -527,6 +551,7 @@ def main():
     args = parser.parse_args()
 
     registry = json.loads(Path(args.registry).read_text())
+    resolve_shared(registry)
     unknown = unknown_fields(registry)
     if unknown:
         raise SystemExit("registry fields the template does not know:\n  " + "\n  ".join(unknown))

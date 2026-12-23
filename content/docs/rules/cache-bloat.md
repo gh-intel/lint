@@ -9,7 +9,7 @@ weight: 102
 
 A step saves under a new key the content of a cache that restore-keys restored from another key, so the content of the older caches stays in each new cache.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/cachebloat.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/cachebloat.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -79,9 +79,9 @@ This is a quality finding about accumulation, not proof of cache poisoning. A cl
 | Problem example | `cache-bloat.partial-restore` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/cache-bloat/partial-restore.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/cache-bloat/partial-restore.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/cache-bloat/partial-restore.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/cache-bloat/partial-restore.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/cache-bloat/partial-restore.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/cache-bloat/partial-restore.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/cache-bloat/partial-restore.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/cache-bloat/partial-restore.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -105,7 +105,7 @@ sisakulint --root . --rule cache-bloat \
 
 Runs in the default selection unless `--skip-rule` excludes it.
 
-This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and do not set an exit-code bit.
+This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and set no exit-code bit unless `--fail-on-quality cache-bloat` names the rule, which adds 32 to the exit code when it reports a finding.
 
 **Expected state:** A cache is saved only by a run in which restore-keys restored no older cache.
 
@@ -123,7 +123,7 @@ the step may save under a new key the content of an older cache that restore-key
 
 **Remedy:** Save the cache only in runs in which restore-keys restores no older cache (for example, a push run that builds without a restore), or remove restore-keys from the step.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/cache-bloat/partial-restore.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/cache-bloat/partial-restore.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/cache-bloat/partial-restore.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/cache-bloat/partial-restore.yml).
 
 ## Automatic fixes
 
@@ -171,8 +171,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/cachebloat.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/cache-bloat).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/cache-bloat).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/cachebloat.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/cache-bloat).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/cache-bloat).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

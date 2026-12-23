@@ -27,8 +27,7 @@
       {{ if .severity }}<span class="docs-badge" data-tone="{{ .severity }}" title="Maximum severity; individual finding kinds may differ">Max {{ .severity }}</span>{{ else }}<span class="docs-badge" data-tone="quality">Quality · no severity</span>{{ end }}
       <span class="docs-badge" data-tone="neutral" title="Default rule selection">Default: {{ .defaultRun }}</span>
       {{ if .fixes }}
-        {{ $safety := slice }}{{ range .fixes }}{{ $safety = $safety | append .safety }}{{ end }}
-        <span class="docs-badge" data-tone="fix">{{ if and (in $safety "safe") (in $safety "review") }}Safe + review fixes{{ else if in $safety "review" }}Review fixes{{ else }}Safe fixes{{ end }}</span>
+        <span class="docs-badge" data-tone="fix">Automatic fix</span>
       {{ else }}<span class="docs-badge" data-tone="neutral">Manual remedy</span>{{ end }}
     </div>
   {{ end }}

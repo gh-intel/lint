@@ -7,15 +7,15 @@ weight: 111
 
 **Quality rule**
 
-The if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event.
+The if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a step is false in every run, by the values of the matrix of its job or the payload of every event.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/nevertruejobif.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/nevertruejobif.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
 ## Understand the problem
 
-GitHub evaluates a job's `if` against the payload of the event that started the run. When no event and activity type in the workflow's `on` can make the `if` true, GitHub skips the job in every run. The job's steps never run. GitHub also skips a job that needs it unless that job's `if` uses a status check function such as `always()` to continue ([GitHub documentation of `needs`](https://github.com/github/docs/blob/5815d11586b0796688963a98c889680e60d72dc4/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md)); the released fixture [`job.needs.yml`](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.needs.yml) notes the skip for a dependent job with no `if` and for one with `if: failure()`. The `if` still reads like a working guard, so a reviewer can miss that the job never runs.
+GitHub evaluates a job's `if` against the payload of the event that started the run. When no event and activity type in the workflow's `on` can make the `if` true, GitHub skips the job in every run. The job's steps never run. GitHub also skips a job that needs it unless that job's `if` uses a status check function such as `always()` to continue ([GitHub documentation of `needs`](https://github.com/github/docs/blob/5815d11586b0796688963a98c889680e60d72dc4/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md)); the released fixture [`job.needs.yml`](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/never-true-job-if/job.needs.yml) notes the skip for a dependent job with no `if` and for one with `if: failure()`. The `if` still reads like a working guard, so a reviewer can miss that the job never runs.
 
 ### Follow the example
 
@@ -58,16 +58,16 @@ jobs:
 
 ### Read the result in context
 
-This rule runs in the default selection (`default_run: always`). It is a quality rule, so its finding has no severity and sets no exit-code bit. A literal `if: false` or `if: ${{ false }}` turns a job or a step off on purpose and is not reported. A job that GitHub skips only because a job it needs is skipped is not reported either, because its own `if` can still be true. The `never-true-job-if.step` kind reports a `run:` step whose `if` is false in every run, by the values of the job's matrix or by the payload of every event. In v0.4.5, the rule does not report a `uses:` step whose `if` is false in every run. The consequence that v0.4.5 prints for `never-true-job-if.job` says that the jobs that need the job do not run; the reference below states GitHub's exception for a status check function instead, as reported upstream in [sisakulint#1039](https://github.com/gh-intel/sisakulint/issues/1039).
+This rule runs in the default selection (`default_run: always`). It is a quality rule, so its finding has no severity and sets no exit-code bit unless `--fail-on-quality never-true-job-if` is given, which adds 32. A literal `if: false` or `if: ${{ false }}` turns a job or a step off on purpose and is not reported. A job that GitHub skips only because a job it needs is skipped is not reported either, because its own `if` can still be true. The `never-true-job-if.step` kind reports a `run:` or `uses:` step whose `if` is false in every run, by the values of the job's matrix or by the payload of every event. v0.4.5 reported only `run:` steps.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
 | Problem example | `never-true-job-if.job` (1 quality confirmed) | `0` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/job.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/job.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/never-true-job-if/job.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/never-true-job-if/job.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/never-true-job-if/job.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/never-true-job-if/job.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -91,7 +91,7 @@ sisakulint --root . --rule never-true-job-if \
 
 Runs in the default selection unless `--skip-rule` excludes it.
 
-This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and do not set an exit-code bit.
+This is a reliability or maintainability rule. Its findings appear in `quality_findings`. They have no security severity or CVSS, and set no exit-code bit unless `--fail-on-quality never-true-job-if` names the rule, which adds 32 to the exit code when it reports a finding.
 
 **Expected state:** The if of every job is true for the payload of at least one event that the workflow runs on.
 
@@ -105,11 +105,11 @@ The detection text below is the release registry’s template. Braced names stan
 the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}
 ```
 
-**Consequence:** GitHub skips the job in every run, so the job never runs, and its steps do not run either; a job that needs it is skipped too, unless that job's if uses a status check function such as always() to continue.
+**Consequence:** GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is.
 
 **Remedy:** Write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/job.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/never-true-job-if/job.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/never-true-job-if/job.yml).
 
 ### `never-true-job-if.step`
 
@@ -121,7 +121,7 @@ the if {condition} of a step of the job {job} is false in every run: {reason}
 
 **Remedy:** Write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/never-true-job-if/step.matrix.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/never-true-job-if/step.literal-false.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/never-true-job-if/step.uses-event.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/never-true-job-if/step.literal-false.yml).
 
 ## Automatic fixes
 
@@ -161,8 +161,8 @@ The first command prints the complete rule contract. The second runs only this r
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/nevertruejobif.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/never-true-job-if).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/never-true-job-if).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/nevertruejobif.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/never-true-job-if).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/never-true-job-if).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

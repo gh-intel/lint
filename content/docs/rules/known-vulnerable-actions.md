@@ -9,7 +9,7 @@ weight: 28
 
 A uses of another repository runs a version that an advisory of the GitHub Advisory Database says is vulnerable.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/knownvulnerableactions.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -47,16 +47,16 @@ jobs:
 
 ### Read the result in context
 
-The result depends on advisory and version-resolution facts. An empty advisory response does not certify all action internals, and a generic unpinned-reference warning is not equivalent to this version-specific finding. Keep the advisory data fresh and distinguish a version match from proof that a particular workflow exercised the vulnerable path.
+The result depends on advisory and version-resolution facts. An empty advisory response does not certify all action internals, and a generic unpinned-reference warning is not equivalent to this version-specific finding. Write the action's name in the case that GitHub uses: `samsung/credsweeper` runs the same action as `Samsung/CredSweeper`, but with `--online` GitHub returns no advisory for that spelling, and the rule reports nothing (the undetected form `package-case`). An advisory that a facts file gives for either spelling still applies. Keep the advisory data fresh and distinguish a version match from proof that a particular workflow exercised the vulnerable path.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
 | Problem example | `known-vulnerable-actions.advisory-high` (1 confirmed) | `1` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -101,7 +101,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-critical.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-critical.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-critical.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-critical.yml).
 
 ### `known-vulnerable-actions.advisory-high`
 
@@ -115,7 +115,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-high.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-high.yml).
 
 ### `known-vulnerable-actions.advisory-medium`
 
@@ -129,7 +129,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-medium.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-medium.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-medium.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-medium.yml).
 
 ### `known-vulnerable-actions.advisory-low`
 
@@ -143,7 +143,7 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-low.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-low.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-low.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-low.yml).
 
 ### `known-vulnerable-actions.advisory-unknown`
 
@@ -157,17 +157,17 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Remedy:** Upgrade to a version the advisory says is fixed, or stop using the action.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-unknown.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-unknown.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions/advisory-unknown.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions/advisory-unknown.yml).
 
 ## Automatic fixes
 
 Fix availability is decided for each finding. A declared fix can still be unavailable when the required facts or a supported edit are missing; the report then explains `no_fix`.
 
-| Fix kind | Safety | Change |
-|---|---|---|
-| `upgrade-version` | `review` | Pin a uses pinned to a full SHA to the commit of the first version that fixes every advisory found and is in the range of no advisory of the package, and name the version of the commit in the comment at the end of the line of the uses. |
+| Fix kind | Change |
+|---|---|
+| `known-vulnerable-actions.upgrade-version` | Pin a uses pinned to a full SHA to the commit of the first version that fixes every advisory found and is in the range of no advisory of the package, and name the version of the commit in the comment at the end of the line of the uses. |
 
-`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
+`--fix=known-vulnerable-actions.upgrade-version` writes only the fix kind it names; separate several names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` without a value writes nothing and exits with 64. Review the side effects, and use `--dry-run` to inspect a diff before writing files.
 
 **`upgrade-version` required facts:** `git.ref-commit`.
 
@@ -175,7 +175,7 @@ Fix availability is decided for each finding. A declared fix can still be unavai
 
 - `version-changed`: The action or the reusable workflow runs another version, whose inputs, outputs and behavior may differ.
 
-The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
+These declarations are the release’s fix contract. They do not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go).
 
 ## Coverage and uncertainty
 
@@ -185,10 +185,11 @@ These declarations are part of the rule, not exceptions to ignore. An undetected
 
 The registry explains why each form does not produce the finding kinds listed. `no-added-gain` concerns this rule’s threat; it is not a general safe-workflow verdict. Forms marked `todo` or `limitation` can still have the reported consequence.
 
-{{< details "5 declared undetected forms" >}}
+{{< details "6 declared undetected forms" >}}
 
 - **`url-package`** — An advisory whose package is named by a URL (https://github.com/owner/repo/path) rather than owner/repo: GitHub does not give it for affects=owner/repo, and the rule does not ask by URL. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 - **`remote-composite`** — A vulnerable action that a composite action of another repository uses, when action.definition has no answer for the composite action (a run without --online and without the answer in --facts): the rule reads the steps of a composite action of another repository only from the answer. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`package-case`** — A uses whose owner/repo differs in case from the name of the package in the advisory (samsung/credsweeper for Samsung/CredSweeper): the runner runs the same action, but GitHub compares the name with case when the question has a version, so GitHub gives no advisory for the version, and the rule asks with the name as the uses writes the name. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 - **`docker`** — A uses of a Docker image (docker://): the actions ecosystem of the GitHub Advisory Database names packages by repository, not by image. Applies to all finding kinds of this rule. Registry status: `no-added-gain`.
 - **`installed-version`** — An action whose code installs a tool at the version that an input of the step gives, not at the version that the version tag of the action gives, where the version of the tool is in the range of an advisory and the version tag of the action is not (tmatens/compose-lint from v0.18.0 installs the version of the compose-lint package that the input whose name is version gives): the rule compares the ranges of the advisories with the version tag of the action, and does not read the code of the action, though the code of the action decides the version of the tool that the step installs. Applies to all finding kinds of this rule. Registry status: `limitation`; decided by `run-time`.
 - **`remote-callee`** — A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
@@ -236,18 +237,18 @@ sisakulint --examples=known-vulnerable-actions --html known-vulnerable-actions-e
 
 The first command prints the complete rule contract. The second runs only this rule on the current repository. The third renders the release’s embedded examples using each example’s own fact answers. When a repository fact is needed, supply `--repo owner/name` together with appropriate `--facts`, `--fact`, or `--online` options.
 
-Preview the available fixes, including review fixes:
+Preview the available fixes:
 
 ```bash
-sisakulint --root . --rule known-vulnerable-actions --fix=review --dry-run
+sisakulint --root . --rule known-vulnerable-actions --fix=all --dry-run
 ```
 
 The fix check covers the selected rules. Run the full rule selection as well before relying on the change.
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/knownvulnerableactions.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/known-vulnerable-actions).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/known-vulnerable-actions).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/knownvulnerableactions.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/known-vulnerable-actions).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/known-vulnerable-actions).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).

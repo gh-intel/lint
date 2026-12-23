@@ -21,7 +21,7 @@
             <a class="docs-rule-card" href="{{ .path | relURL }}" data-rule-card data-rule-kind="{{ $category.kind }}" data-rule-search="{{ printf "%s %s %s %s %s" .id $title .summary $category.title (default "quality" .severity) | lower }}">
               <div class="docs-rule-card-top"><span class="docs-rule-card-kind">{{ if eq $category.kind "security" }}Security{{ else }}Quality{{ end }}</span><span class="docs-card-arrow" aria-hidden="true">→</span></div>
               <h4>{{ $title }}</h4><code class="docs-rule-card-id">{{ .id }}</code><p>{{ .summary | truncate 170 }}</p>
-              <div class="docs-rule-card-meta">{{ if .severity }}<span class="docs-badge" data-tone="{{ .severity }}">Max {{ .severity }}</span>{{ else }}<span class="docs-badge" data-tone="quality">No severity</span>{{ end }}<span>{{ if .fixes }}{{ $safety := slice }}{{ range .fixes }}{{ $safety = $safety | append .safety }}{{ end }}{{ if and (in $safety "safe") (in $safety "review") }}Safe + review fixes{{ else if in $safety "review" }}Review fixes{{ else }}Safe fixes{{ end }}{{ else }}Manual remedy{{ end }}</span></div>
+              <div class="docs-rule-card-meta">{{ if .severity }}<span class="docs-badge" data-tone="{{ .severity }}">Max {{ .severity }}</span>{{ else }}<span class="docs-badge" data-tone="quality">No severity</span>{{ end }}<span>{{ if .fixes }}Automatic fix{{ else }}Manual remedy{{ end }}</span></div>
             </a>
           {{- end -}}
         {{ end }}

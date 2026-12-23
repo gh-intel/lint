@@ -9,7 +9,7 @@ weight: 44
 
 A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved.
 
-This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/untrustedcheckouttoctou.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
+This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/untrustedcheckouttoctou.go) and its released registry. [All current rules and reference version]({{< ref "docs/rules/_index.md" >}}).
 
 <!-- sisakulint-rule-lesson:start -->
 
@@ -71,18 +71,18 @@ jobs:
 
 ### Read the result in context
 
-The pin-head-sha fix addresses the moving-ref race represented by this rule. Its safety is `review`, not `safe`: it assumes that the approval saw the head commit that the event names, so only `--fix=review` applies it. It does not validate the human review process or arbitrary approval mechanisms. See the [Beeware case]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}) for a review-to-label gap that remains possible with an immutable checkout. Distinguish this approval-dependent race from an unapproved privileged checkout.
+The pin-head-sha fix addresses the moving-ref race represented by this rule. Write it with `--fix=untrusted-checkout-toctou.pin-head-sha`. It assumes that the approval saw the head commit that the event names. It does not validate the human review process or arbitrary approval mechanisms. See the [Beeware case]({{< ref "docs/ghsl/GHSL-2025-077.md" >}}) for a review-to-label gap that remains possible with an immutable checkout. Distinguish this approval-dependent race from an unapproved privileged checkout.
 
 | Input | Selected-rule result | Exit status |
 |---|---|---|
 | Problem example | `untrusted-checkout-toctou.mutable-ref` (1 conditional) | `2` |
 | Comparison example | No finding from this selected rule | `0` |
 
-These results were reproduced with the official **v0.4.5** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
+These results were reproduced with the official **v0.5.0** binary, selecting only this rule and using the corresponding fixture facts. No workflow command was executed. A zero result for the comparison is scoped to this rule and these facts; other rules can still report findings. Quality findings do not set security exit bits.
 
 Unanswered facts in the problem example: `repo.pull-request-target-allowed`. The result table keeps the uncertainty instead of assuming those answers.
 
-[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
+[Problem source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.yml) · [Problem facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.facts.json) · [Comparison source](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.yml) · [Comparison facts](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.facts.json). The sources retain the fixture authors’ situation and expected-behavior notes. The displayed comparisons include focused editorial changes where a test counterexample alone would not provide a useful remedy.
 
 To inspect the problem fixture, save its source and fact file in one directory and run:
 
@@ -129,18 +129,18 @@ The detection text below is the release registry’s template. Braced names stan
 
 **Facts used by this finding kind:** `repo.environment-protected`, `git.commit-contains`, `repo.pull-request-target-allowed`.
 
-[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.yml).
+[Finding fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-positive/untrusted-checkout-toctou/mutable-ref.yml) · [Counterexample fixture](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/examples/true-negative/untrusted-checkout-toctou/mutable-ref.yml).
 
 ## Automatic fixes
 
 Fix availability is decided for each finding. A declared fix can still be unavailable when the required facts or a supported edit are missing; the report then explains `no_fix`.
 
-| Fix kind | Safety | Change |
-|---|---|---|
-| `pin-head-sha` | `review` | Check out the commit the approval saw: github.event.pull_request.head.sha in place of a branch or refs/pull/&lt;n&gt;/head. |
-| `pin-head-sha-review` | `review` | Check out the head the approval saw in place of refs/pull/&lt;n&gt;/merge. |
+| Fix kind | Change |
+|---|---|
+| `untrusted-checkout-toctou.pin-head-sha` | Check out the commit the approval saw: github.event.pull_request.head.sha in place of a branch or refs/pull/&lt;n&gt;/head. |
+| `untrusted-checkout-toctou.pin-head-sha-review` | Check out the head the approval saw in place of refs/pull/&lt;n&gt;/merge. |
 
-`--fix` selects only `safe` fixes. `--fix=review` includes fixes that require a person to review the side effects. Use `--dry-run` to inspect a diff before writing files.
+`--fix=untrusted-checkout-toctou.pin-head-sha` writes only the fix kind it names; separate several names with commas. `--fix=all` writes every fix kind of the selected rules. `--fix` without a value writes nothing and exits with 64. Review the side effects, and use `--dry-run` to inspect a diff before writing files.
 
 **`pin-head-sha` required facts:** `repo.environment-protected`.
 
@@ -155,7 +155,7 @@ Fix availability is decided for each finding. A declared fix can still be unavai
 - `merge-commit-replaced`: The job checks out the head commit, not the merge commit with the base, so the code it gets differs.
 - `approved-head-assumed`: The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran.
 
-The classification is the release’s fix contract. It does not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/apply.go).
+These declarations are the release’s fix contract. They do not certify every possible workflow behavior or the contents of a called dependency. See the [fix engine](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/apply.go).
 
 ## Coverage and uncertainty
 
@@ -228,22 +228,22 @@ sisakulint --examples=untrusted-checkout-toctou --html untrusted-checkout-toctou
 
 The first command prints the complete rule contract. The second runs only this rule on the current repository. The third renders the release’s embedded examples using each example’s own fact answers. When a repository fact is needed, supply `--repo owner/name` together with appropriate `--facts`, `--fact`, or `--online` options.
 
-Preview the available fixes, including review fixes:
+Preview the available fixes:
 
 ```bash
-sisakulint --root . --rule untrusted-checkout-toctou --fix=review --dry-run
+sisakulint --root . --rule untrusted-checkout-toctou --fix=all --dry-run
 ```
 
 The fix check covers the selected rules. Run the full rule selection as well before relying on the change.
 
 ## Migration from older rule IDs
 
-Earlier releases used `improper-access-control`, `untrusted-checkout-toctou/critical`, `untrusted-checkout-toctou/high` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.4.5/MIGRATION.md#6-rule-names-and-the-rules-that-run).
+Earlier releases used `improper-access-control`, `untrusted-checkout-toctou/critical`, `untrusted-checkout-toctou/high` for checks now covered wholly or partly by this rule. Those legacy IDs are not selectable in the documented registry. See the [published migration mapping](https://github.com/gh-intel/sisakulint/blob/v0.5.0/MIGRATION.md#6-rule-names-and-the-rules-that-run).
 
 ## Sources
 
-- [Rule declaration and implementation, v0.4.5](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/rules/untrustedcheckouttoctou.go).
-- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-positive/untrusted-checkout-toctou).
-- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.4.5/actions/rules/examples/true-negative/untrusted-checkout-toctou).
-- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.4.5/actions/lint/defaultrun.go).
-- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.4.5/README.md).
+- [Rule declaration and implementation, v0.5.0](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/rules/untrustedcheckouttoctou.go).
+- [Released finding fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-positive/untrusted-checkout-toctou).
+- [Released counterexample fixtures](https://github.com/gh-intel/sisakulint/tree/v0.5.0/actions/rules/examples/true-negative/untrusted-checkout-toctou).
+- [Registry contract](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/schema/registry-v0.json) and [rule selection](https://github.com/gh-intel/sisakulint/blob/v0.5.0/actions/lint/defaultrun.go).
+- [CLI and report behavior](https://github.com/gh-intel/sisakulint/blob/v0.5.0/README.md).
