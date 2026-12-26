@@ -20,7 +20,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 15
     steps:
       - name: Timeline
         uses: Kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546 # v4.0.0
@@ -30,6 +31,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Hugo loads the theme as a Go module. The output goes to production, so no cache is restored.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@c8e12c4f2ae08c3c739efeab645e90c910f83660 # v3.3.0
         with:
@@ -56,7 +63,8 @@ jobs:
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
