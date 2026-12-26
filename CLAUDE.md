@@ -43,6 +43,8 @@ Run CLI examples against the documented binary. Keep full version information an
 
 The GitHub Actions workflow builds PRs and pushes to `main`, and rebuilds `main` once a day to take in new release videos. A separate job deploys only `main` to GitHub Pages. The build fetches the release videos (`scripts/fetch-videos.sh`, three attempts; a failed fetch fails the build and leaves the deployed site as it was), then runs `hugo --minify`.
 
+Both jobs run on `gh-intel-4vcpu-ubuntu-2404-arm-public`, the arm64 runner class of gh-intel for public repositories. It has no Go, so the build installs Go to load the theme.
+
 ## Theme updates
 
 The theme is pinned in `go.mod` and `go.sum`. A theme upgrade is a separate compatibility change; when needed, use `hugo mod get -u github.com/alex-shpak/hugo-book` and `hugo mod tidy`, then inspect the rendered documentation.
