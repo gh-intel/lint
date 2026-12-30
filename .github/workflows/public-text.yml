@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write # converts the pull request to a draft
+      issues: write # lists the text of a pull request that was merged first
       pull-requests: write
     steps:
       - run: sleep 100 # test only: lets the pull request merge first
