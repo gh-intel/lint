@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`dangerous-triggers`]({{< ref "docs/rules/dangerous-triggers.md" >}}) — A job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN that may write or the repository's secrets: a flaw that runs the attacker's code there gives them all of it.
+- [`dangerous-triggers`]({{< ref "docs/rules/dangerous-triggers.md" >}}): A job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN that may write or the repository's secrets: a flaw that runs the attacker's code there gives them all of it.
 
 The older severity-suffixed IDs are merged. Select the current rule ID and read severity and certainty from the individual finding; a trigger name alone does not determine a fixed severity.
 

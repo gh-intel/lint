@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`untrusted-checkout`]({{< ref "docs/rules/untrusted-checkout.md" >}}) — A privileged job that no one approves checks out the code of a pull request, which a step after it may run with the job's secrets and token.
+- [`untrusted-checkout`]({{< ref "docs/rules/untrusted-checkout.md" >}}): A privileged job that no one approves checks out the code of a pull request, which a step after it may run with the job's secrets and token.
 
 The old `cache-poisoning-poisonable-step` ID maps to `untrusted-checkout`. Cache persistence is handled separately by `cache-poisoning`.
 

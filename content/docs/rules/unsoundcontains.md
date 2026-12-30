@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`unsound-contains`]({{< ref "docs/rules/unsound-contains.md" >}}) — An if compares a reference with a string by contains, startsWith or endsWith, which is true for a part of a value: with the string first, a value the attacker chooses, such as the attacker's login, passes when the value is only a part of a name in the string; with the reference first, a value of the attacker's that has the string as a part passes.
+- [`unsound-contains`]({{< ref "docs/rules/unsound-contains.md" >}}): An if compares a reference with a string by contains, startsWith or endsWith, which is true for a part of a value: with the string first, a value the attacker chooses, such as the attacker's login, passes when the value is only a part of a name in the string; with the reference first, a value of the attacker's that has the string as a part passes.
 
 Use the current ID:
 

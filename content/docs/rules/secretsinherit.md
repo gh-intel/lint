@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`secrets-inherit`]({{< ref "docs/rules/secrets-inherit.md" >}}) — A job lets the reusable workflow that it calls reference every secret that the job has, of the organization and the repository, not only the secrets that the workflow needs.
+- [`secrets-inherit`]({{< ref "docs/rules/secrets-inherit.md" >}}): A job lets the reusable workflow that it calls reference every secret that the job has, of the organization and the repository, not only the secrets that the workflow needs.
 
 Use the current ID:
 

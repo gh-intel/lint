@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`uses-path`]({{< ref "docs/rules/uses-path.md" >}}) — Quality rule. A step's uses writes its owner, repository or path with parts that GitHub drops or resolves (empty parts such as // or a / before @, a part that is . or .., or, in a uses of another repository, a backslash, which GitHub reads as /), or with .. that goes above the root of the repository or of the workspace, so that the uses as written does not name the action that runs.
+- [`uses-path`]({{< ref "docs/rules/uses-path.md" >}}): Quality rule. A step's uses writes its owner, repository or path with parts that GitHub drops or resolves (empty parts such as // or a / before @, a part that is . or .., or, in a uses of another repository, a backslash, which GitHub reads as /), or with .. that goes above the root of the repository or of the workspace, so that the uses as written does not name the action that runs.
 
 The `uses` path part of the old `obfuscation` rule maps to the quality rule `uses-path`. It has no security severity and sets no exit-code bit unless `--fail-on-quality uses-path` is given.
 

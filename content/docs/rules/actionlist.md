@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`action-list`]({{< ref "docs/rules/action-list.md" >}}) — A uses names an action, a reusable workflow or a Docker image, or a job names the image of its container or of a service, that the repository's list of allowed uses (the fact repo.action-list) does not allow, so that code of someone the repository did not list as trusted can run in the job, or in a service container beside the job.
+- [`action-list`]({{< ref "docs/rules/action-list.md" >}}): A uses names an action, a reusable workflow or a Docker image, or a job names the image of its container or of a service, that the repository's list of allowed uses (the fact repo.action-list) does not allow, so that code of someone the repository did not list as trusted can run in the job, or in a service container beside the job.
 
 Use the current ID:
 

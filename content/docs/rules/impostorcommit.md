@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`impostor-commit`]({{< ref "docs/rules/impostor-commit.md" >}}) — A step's uses is pinned to a full SHA that no branch and no tag of the repository it names has, such as a commit only in a fork.
+- [`impostor-commit`]({{< ref "docs/rules/impostor-commit.md" >}}): A step's uses is pinned to a full SHA that no branch and no tag of the repository it names has, such as a commit only in a fork.
 
 The current rule asks whether a SHA is contained in any branch or tag of the named repository, using `git.commit-ref`. It does not impose the old page’s default-branch-only reachability condition, and it declares no automatic fix.
 

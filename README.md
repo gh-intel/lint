@@ -1,6 +1,6 @@
 # sisakulint documentation
 
-Source for <https://gh-intel.github.io/lint/>. This is the continuously maintained documentation for the rewritten sisakulint engine introduced in v0.4.0. The current reference baseline is recorded in `data/rules.json`; its initial snapshot is v0.4.2 at upstream commit `3e8edc7b3716ce532a42f67b4d05ed3aafcab5e8`.
+Source for <https://gh-intel.github.io/lint/>. This is the continuously maintained documentation for the rewritten sisakulint engine introduced in v0.4.0. The current reference baseline is recorded in `data/rules.json`.
 
 ## Build and preview
 

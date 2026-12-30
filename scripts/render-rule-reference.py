@@ -360,7 +360,7 @@ def render_fixes(rule, release):
 
 
 def render_form(form, kind_ids):
-    line = f"- **`{form['id']}`** — {sentence(form['text'])}"
+    line = f"- **`{form['id']}`**: {sentence(form['text'])}"
     if "finding_kinds" in form:
         if sorted(form["finding_kinds"]) == sorted(kind_ids):
             line += " Applies to all finding kinds of this rule."

@@ -119,10 +119,10 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 {{< details "4 declared undetected forms" >}}
 
-- **`reusable-workflow`** — A job's uses (a reusable workflow): GitHub refuses one whose commit no branch or tag of the repository has, so the run never starts. Applies to all finding kinds of this rule. Registry status: `no-added-gain`.
-- **`sha256`** — A ref of 64 hexadecimal digits (a SHA-256 repository): commit-sha reports it as not pinned. Applies to all finding kinds of this rule. Registry status: `other-rule`.
-- **`not-sha`** — A ref that is not a full SHA (a tag, a branch, a shortened SHA): commit-sha reports it. Applies to all finding kinds of this rule. Registry status: `other-rule`.
-- **`remote-callee`** — A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`reusable-workflow`**: A job's uses (a reusable workflow): GitHub refuses one whose commit no branch or tag of the repository has, so the run never starts. Applies to all finding kinds of this rule. Registry status: `no-added-gain`.
+- **`sha256`**: A ref of 64 hexadecimal digits (a SHA-256 repository): commit-sha reports it as not pinned. Applies to all finding kinds of this rule. Registry status: `other-rule`.
+- **`not-sha`**: A ref that is not a full SHA (a tag, a branch, a shortened SHA): commit-sha reports it. Applies to all finding kinds of this rule. Registry status: `other-rule`.
+- **`remote-callee`**: A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -132,7 +132,7 @@ These places are surfaced as inconclusive. Review the place; when the declared u
 
 {{< details "1 declared inconclusive results" >}}
 
-- **`remote-callee-unknown`** — A job that calls a reusable workflow of another repository, when the linter asked the fact workflow.definition for the reusable workflow and got no answer (the token that the linter uses cannot read the file, the file is larger than the limit, or the linter has used up the requests it may send to the GitHub API), or when the call is deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact: the rule does not read the jobs and the steps of the reusable workflow. Registry status: `todo`; requires `fact`.
+- **`remote-callee-unknown`**: A job that calls a reusable workflow of another repository, when the linter asked the fact workflow.definition for the reusable workflow and got no answer (the token that the linter uses cannot read the file, the file is larger than the limit, or the linter has used up the requests it may send to the GitHub API), or when the call is deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact: the rule does not read the jobs and the steps of the reusable workflow. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -142,7 +142,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 {{< details "1 declared known false-positive forms" >}}
 
-- **`actions-not-allowed`** — A workflow whose run GitHub does not start, or a job that GitHub fails in the step "Set up job", because of the setting of allowed actions of GitHub (the fact repo.allowed-actions, which the quality rule allowed-actions reads): GitHub does not start a run of a workflow that has a uses, or that calls a reusable workflow that has a uses, that the setting does not allow, and fails a job before any step of the job runs when a step of a composite action that the job runs has a uses that the setting does not allow, or when the setting requires a full commit SHA and a step names an action by a tag or a branch. The harm that the finding reports happens only when GitHub runs the workflow or the job, and the rule does not read repo.allowed-actions. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`actions-not-allowed`**: A workflow whose run GitHub does not start, or a job that GitHub fails in the step "Set up job", because of the setting of allowed actions of GitHub (the fact repo.allowed-actions, which the quality rule allowed-actions reads): GitHub does not start a run of a workflow that has a uses, or that calls a reusable workflow that has a uses, that the setting does not allow, and fails a job before any step of the job runs when a step of a composite action that the job runs has a uses that the setting does not allow, or when the setting requires a full commit SHA and a step names an action by a tag or a branch. The harm that the finding reports happens only when GitHub runs the workflow or the job, and the rule does not read repo.allowed-actions. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 

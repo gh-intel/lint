@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`cache-bloat`]({{< ref "docs/rules/cache-bloat.md" >}}) — Quality rule. A step saves under a new key the content of a cache that restore-keys restored from another key, so the content of the older caches stays in each new cache.
+- [`cache-bloat`]({{< ref "docs/rules/cache-bloat.md" >}}): Quality rule. A step saves under a new key the content of a cache that restore-keys restored from another key, so the content of the older caches stays in each new cache.
 
 Quality findings have no security severity or CVSS and set no exit-code bit unless `--fail-on-quality` names the rule. The current pages describe when the rules run and their detection limits.
 

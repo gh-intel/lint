@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`bot-conditions`]({{< ref "docs/rules/bot-conditions.md" >}}) — An if lets only Dependabot in by comparing the actor of the run with dependabot[bot], but the actor is whoever made the latest change: an attacker has Dependabot push to their own pull request, and the run of that push passes the if.
+- [`bot-conditions`]({{< ref "docs/rules/bot-conditions.md" >}}): An if lets only Dependabot in by comparing the actor of the run with dependabot[bot], but the actor is whoever made the latest change: an attacker has Dependabot push to their own pull request, and the run of that push passes the if.
 
 Use the current ID:
 

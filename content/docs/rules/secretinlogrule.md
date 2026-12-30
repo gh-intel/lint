@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`secret-in-log`]({{< ref "docs/rules/secret-in-log.md" >}}) — A value the shell made from a secret is printed to the log of the run; the runner masks only what it registers (derived-unmasked).
+- [`secret-in-log`]({{< ref "docs/rules/secret-in-log.md" >}}): A value the shell made from a secret is printed to the log of the run; the runner masks only what it registers (derived-unmasked).
 
 Use the current ID:
 

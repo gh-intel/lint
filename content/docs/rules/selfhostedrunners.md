@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`self-hosted-runner`]({{< ref "docs/rules/self-hosted-runner.md" >}}) — A repository has a self-hosted runner, which the code of a pull request from a fork reaches, of anyone in a public repository, of whoever may read it in a private or internal one that runs the workflows of such pull requests, and whose state persists for the jobs after it.
+- [`self-hosted-runner`]({{< ref "docs/rules/self-hosted-runner.md" >}}): A repository has a self-hosted runner, which the code of a pull request from a fork reaches, of anyone in a public repository, of whoever may read it in a private or internal one that runs the workflows of such pull requests, and whose state persists for the jobs after it.
 
 Use the current ID:
 

@@ -14,7 +14,7 @@ The old example has been replaced by the current rule tutorial. See [Follow the 
 
 ## Current rule
 
-- [`code-injection`]({{< ref "docs/rules/code-injection.md" >}}) — A value an attacker controls is written by ${{ }} into a run script or the script of actions/github-script, where it runs as code; or the script of a run of bash passes such a value, through a variable of env, to a command or a place that reads the value as code.
+- [`code-injection`]({{< ref "docs/rules/code-injection.md" >}}): A value an attacker controls is written by ${{ }} into a run script or the script of actions/github-script, where it runs as code; or the script of a run of bash passes such a value, through a variable of env, to a command or a place that reads the value as code.
 
 The older severity-suffixed IDs are merged. Select the current rule ID and read severity and certainty from the individual finding; a trigger name alone does not determine a fixed severity.
 

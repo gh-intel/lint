@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`envpath-injection`]({{< ref "docs/rules/envpath-injection.md" >}}) — A value an attacker controls is written to $GITHUB_PATH, whose lines are directories put before the PATH of the steps after it.
+- [`envpath-injection`]({{< ref "docs/rules/envpath-injection.md" >}}): A value an attacker controls is written to $GITHUB_PATH, whose lines are directories put before the PATH of the steps after it.
 
 The older severity-suffixed IDs are merged. Select the current rule ID and read severity and certainty from the individual finding; a trigger name alone does not determine a fixed severity.
 

@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`envvar-injection`]({{< ref "docs/rules/envvar-injection.md" >}}) — A value an attacker writes with line breaks is written to $GITHUB_ENV, where each line break starts another variable of the steps after it.
+- [`envvar-injection`]({{< ref "docs/rules/envvar-injection.md" >}}): A value an attacker writes with line breaks is written to $GITHUB_ENV, where each line break starts another variable of the steps after it.
 
 Use the current ID:
 

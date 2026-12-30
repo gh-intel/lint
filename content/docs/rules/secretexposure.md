@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`secret-exposure`]({{< ref "docs/rules/secret-exposure.md" >}}) — A ${{ }} reads the secrets without naming a secret, and GitHub then sends the job every secret of the repository, including the secrets that no expression of the job names, and also every secret of the environment of the job when the job references an environment (the key environment of the job).
+- [`secret-exposure`]({{< ref "docs/rules/secret-exposure.md" >}}): A ${{ }} reads the secrets without naming a secret, and GitHub then sends the job every secret of the repository, including the secrets that no expression of the job names, and also every secret of the environment of the job when the job references an environment (the key environment of the job).
 
 Use the current ID:
 

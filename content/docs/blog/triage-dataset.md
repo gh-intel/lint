@@ -25,7 +25,7 @@ For current behavior, use the [rule catalog]({{< ref "docs/rules/_index.md" >}})
 
 The classifications and statuses below are those recorded in the March 2026 snapshot, not a fresh adjudication or a statement of present PR status. Rule names are historical labels. Follow the linked public record for its discussion and current state. “FP” means the earlier triage considered the reported issue a false positive; “Bug” includes scanner or infrastructure failures.
 
-### Week 1 (2026-01-06 – 2026-01-11) — 12 items
+### Week 1 (2026-01-06 – 2026-01-11): 12 items {#week-1-2026-01-06--2026-01-11--12-items}
 
 | # | Issue/PR | Type | Classification | Rule | Target Repo | Rationale |
 |---|---------|------|----------------|------|-------------|-----------|
@@ -42,7 +42,7 @@ The classifications and statuses below are those recorded in the March 2026 snap
 | 11 | [#251](https://github.com/gh-intel/sisakulint/issues/251) | Issue | FP | artifact-poisoning | — | The historical report concerned a download to `/tmp`, outside the workspace path involved in that report |
 | 12 | [#252](https://github.com/gh-intel/sisakulint/pull/252) | PR | Recorded as merged | artifact-poisoning | — | Fix for #251 |
 
-### Week 3–4 (2026-01-24 – 2026-02-01) — 6 items
+### Week 3–4 (2026-01-24 – 2026-02-01): 6 items {#week-34-2026-01-24--2026-02-01--6-items}
 
 | # | Issue/PR | Type | Classification | Rule | Target Repo | Rationale |
 |---|---------|------|----------------|------|-------------|-----------|
@@ -55,7 +55,7 @@ The classifications and statuses below are those recorded in the March 2026 snap
 
 *Note: #308 was fixed by [#315](https://github.com/gh-intel/sisakulint/pull/315) (by ultra-supara, introducing `JobTriggerAnalyzer`). Not a bot PR, not counted in 45.*
 
-### Week 5–6 (2026-02-04 – 2026-02-17) — 9 items
+### Week 5–6 (2026-02-04 – 2026-02-17): 9 items {#week-56-2026-02-04--2026-02-17--9-items}
 
 | # | Issue/PR | Type | Classification | Rule | Target Repo | Rationale |
 |---|---------|------|----------------|------|-------------|-----------|
@@ -69,7 +69,7 @@ The classifications and statuses below are those recorded in the March 2026 snap
 | 26 | [#337](https://github.com/gh-intel/sisakulint/issues/337) | Issue | FP | parser | — | `dependabot.yml` validated as workflow file, reporting missing `on:`/`jobs:` |
 | 27 | [#338](https://github.com/gh-intel/sisakulint/pull/338) | PR | Recorded as merged | parser | — | Fix for #337 |
 
-### Week 6–7 (2026-02-18 – 2026-02-27) — 10 items
+### Week 6–7 (2026-02-18 – 2026-02-27): 10 items {#week-67-2026-02-18--2026-02-27--10-items}
 
 | # | Issue/PR | Type | Classification | Rule | Target Repo | Rationale |
 |---|---------|------|----------------|------|-------------|-----------|
@@ -84,7 +84,7 @@ The classifications and statuses below are those recorded in the March 2026 snap
 | 36 | [#349](https://github.com/gh-intel/sisakulint/issues/349) | Issue | FP | impostor-commit | — | API rate-limiting causes `getTags()` to return empty; all fallback checks fail, falling through to `isImpostor: true` |
 | 37 | [#350](https://github.com/gh-intel/sisakulint/pull/350) | PR | Recorded as merged | impostor-commit | — | Fix for #349: fail-open on API errors |
 
-### Week 8–9 (2026-03-01 – 2026-03-03) — 8 items
+### Week 8–9 (2026-03-01 – 2026-03-03): 8 items {#week-89-2026-03-01--2026-03-03--8-items}
 
 | # | Issue/PR | Type | Classification | Rule | Target Repo | Rationale |
 |---|---------|------|----------------|------|-------------|-----------|
