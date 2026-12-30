@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`secrets-in-artifacts`]({{< ref "docs/rules/secrets-in-artifacts.md" >}}) — A step leaves a credential in a file of the workspace, and actions/upload-artifact after it puts the file in an artifact, which anyone who can read the repository downloads.
+- [`secrets-in-artifacts`]({{< ref "docs/rules/secrets-in-artifacts.md" >}}): A step leaves a credential in a file of the workspace, and actions/upload-artifact after it puts the file in an artifact, which anyone who can read the repository downloads.
 
 Use the current ID:
 

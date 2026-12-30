@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`dependency-review-settings`]({{< ref "docs/rules/dependency-review-settings.md" >}}) — Quality rule. A step of actions/dependency-review-action turns off a check of the action, or asks for a pull request comment that the GITHUB_TOKEN of the job cannot write.
+- [`dependency-review-settings`]({{< ref "docs/rules/dependency-review-settings.md" >}}): Quality rule. A step of actions/dependency-review-action turns off a check of the action, or asks for a pull request comment that the GITHUB_TOKEN of the job cannot write.
 
 Quality findings have no security severity or CVSS and set no exit-code bit unless `--fail-on-quality` names the rule. The current pages describe when the rules run and their detection limits.
 

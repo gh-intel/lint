@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`cond`]({{< ref "docs/rules/cond.md" >}}) — Quality rule. An if has text outside its ${{ }} (white space counts as text in an action.yml, not in a workflow), or more than one ${{ }}, and GitHub reads such an if as a string, which is true whatever the expressions in the if give.
+- [`cond`]({{< ref "docs/rules/cond.md" >}}): Quality rule. An if has text outside its ${{ }} (white space counts as text in an action.yml, not in a workflow), or more than one ${{ }}, and GitHub reads such an if as a string, which is true whatever the expressions in the if give.
 
 Quality findings have no security severity or CVSS and set no exit-code bit unless `--fail-on-quality` names the rule. The current pages describe when the rules run and their detection limits.
 

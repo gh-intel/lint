@@ -15,7 +15,7 @@ This page follows the [Rule declaration](https://github.com/gh-intel/sisakulint/
 
 ## Understand the problem
 
-Cache keys determine not just reuse, but how old files are carried forward. Restoring an older cache by prefix and then saving its contents under a new per-run key can preserve every stale entry while adding more. Over time this can increase storage, transfer time, and cache eviction pressure.
+Cache keys determine both reuse and how old files are carried forward. Restoring an older cache by prefix and then saving its contents under a new per-run key can preserve every stale entry while adding more. Over time this can increase storage, transfer time, and cache eviction pressure.
 
 ### Follow the example
 
@@ -139,11 +139,11 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 {{< details "5 declared undetected forms" >}}
 
-- **`expression-restore-keys`** — Restore-keys written only as ${{ }}, whose value may be empty when the workflow runs; with an empty value, the step restores no cache of another key. Applies to all finding kinds of this rule. Registry status: `limitation`; decided by `run-time`.
-- **`key-prefix`** — A restore without restore-keys whose key is a prefix of the key that a later step saves; GitHub restores a cache whose key starts with the prefix. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
-- **`other-action`** — A cache of another action, such as the cache input of actions/setup-node; or, in a composite action of another repository, an actions/cache/restore and a later save, or actions/cache when action.definition has no answer for the composite action (a run without --online and without the answer in --facts). Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
-- **`path-spelling`** — A restore and a save that name one directory in two spellings, such as ~/.npm and /home/runner/.npm; the rule compares the lines of path as text. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
-- **`remote-callee`** — A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`expression-restore-keys`**: Restore-keys written only as ${{ }}, whose value may be empty when the workflow runs; with an empty value, the step restores no cache of another key. Applies to all finding kinds of this rule. Registry status: `limitation`; decided by `run-time`.
+- **`key-prefix`**: A restore without restore-keys whose key is a prefix of the key that a later step saves; GitHub restores a cache whose key starts with the prefix. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
+- **`other-action`**: A cache of another action, such as the cache input of actions/setup-node; or, in a composite action of another repository, an actions/cache/restore and a later save, or actions/cache when action.definition has no answer for the composite action (a run without --online and without the answer in --facts). Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`path-spelling`**: A restore and a save that name one directory in two spellings, such as ~/.npm and /home/runner/.npm; the rule compares the lines of path as text. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
+- **`remote-callee`**: A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -153,7 +153,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 {{< details "1 declared known false-positive forms" >}}
 
-- **`pruned-path`** — A path whose content the build or the tool prunes on each run, so that the content of the older caches does not stay in the new cache. Applies to all finding kinds of this rule. Registry status: `limitation`; decided by `run-time`.
+- **`pruned-path`**: A path whose content the build or the tool prunes on each run, so that the content of the older caches does not stay in the new cache. Applies to all finding kinds of this rule. Registry status: `limitation`; decided by `run-time`.
 
 {{< /details >}}
 

@@ -163,9 +163,9 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 {{< details "3 declared undetected forms" >}}
 
-- **`action-input`** — A credential written in the with of a step, such as the password of docker/login-action: which inputs of an action are credentials is not known. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
-- **`run-command`** — A password written in a run: docker login -p. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
-- **`remote-callee`** — A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`action-input`**: A credential written in the with of a step, such as the password of docker/login-action: which inputs of an action are credentials is not known. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`run-command`**: A password written in a run: docker login -p. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
+- **`remote-callee`**: A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -175,8 +175,8 @@ These places are surfaced as inconclusive. Review the place; when the declared u
 
 {{< details "2 declared inconclusive results" >}}
 
-- **`password-expr`** — A password read from a context other than secrets and vars: env, inputs, matrix; a password that reads vars only to decide which value is the password, as in vars.USE_A == 'true' &amp;&amp; secrets.A || secrets.B, where the rule does not follow which values the expression gives; also a container, or the services, written as a whole ${{ }}, whose credentials the rule does not see. Registry status: `todo`; requires `same-file`.
-- **`remote-callee-unknown`** — A job that calls a reusable workflow of another repository, when the linter asked the fact workflow.definition for the reusable workflow and got no answer (the token that the linter uses cannot read the file, the file is larger than the limit, or the linter has used up the requests it may send to the GitHub API), or when the call is deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact: the rule does not read the jobs and the steps of the reusable workflow. Registry status: `todo`; requires `fact`.
+- **`password-expr`**: A password read from a context other than secrets and vars: env, inputs, matrix; a password that reads vars only to decide which value is the password, as in vars.USE_A == 'true' &amp;&amp; secrets.A || secrets.B, where the rule does not follow which values the expression gives; also a container, or the services, written as a whole ${{ }}, whose credentials the rule does not see. Registry status: `todo`; requires `same-file`.
+- **`remote-callee-unknown`**: A job that calls a reusable workflow of another repository, when the linter asked the fact workflow.definition for the reusable workflow and got no answer (the token that the linter uses cannot read the file, the file is larger than the limit, or the linter has used up the requests it may send to the GitHub API), or when the call is deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact: the rule does not read the jobs and the steps of the reusable workflow. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -186,7 +186,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 {{< details "1 declared known false-positive forms" >}}
 
-- **`private-repository`** — A private or internal repository, where the password is credentials.private: whoever may read the repository reads it. Applies to: `credentials.public`. Facts that can resolve this form: `repo.public` (the answer `false` removes the finding).
+- **`private-repository`**: A private or internal repository, where the password is credentials.private: whoever may read the repository reads it. Applies to: `credentials.public`. Facts that can resolve this form: `repo.public` (the answer `false` removes the finding).
 
 {{< /details >}}
 

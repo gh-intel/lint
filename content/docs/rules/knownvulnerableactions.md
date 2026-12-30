@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`known-vulnerable-actions`]({{< ref "docs/rules/known-vulnerable-actions.md" >}}) — A uses of another repository runs a version that an advisory of the GitHub Advisory Database says is vulnerable.
+- [`known-vulnerable-actions`]({{< ref "docs/rules/known-vulnerable-actions.md" >}}): A uses of another repository runs a version that an advisory of the GitHub Advisory Database says is vulnerable.
 
 Use the current ID:
 

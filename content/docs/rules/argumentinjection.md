@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`argument-injection`]({{< ref "docs/rules/argument-injection.md" >}}) — An attacker's value is passed to a command so that a word the command gets starts with the attacker's value; the command reads a word that starts with - as an option, and some options make the command run a program or code that is written after the name of the option.
+- [`argument-injection`]({{< ref "docs/rules/argument-injection.md" >}}): An attacker's value is passed to a command so that a word the command gets starts with the attacker's value; the command reads a word that starts with - as an option, and some options make the command run a program or code that is written after the name of the option.
 
 Use the current ID:
 

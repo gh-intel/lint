@@ -10,8 +10,8 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rules
 
-- [`untrusted-checkout`]({{< ref "docs/rules/untrusted-checkout.md" >}}) — A privileged job that no one approves checks out the code of a pull request, which a step after it may run with the job's secrets and token.
-- [`untrusted-checkout-toctou`]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}) — A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved.
+- [`untrusted-checkout`]({{< ref "docs/rules/untrusted-checkout.md" >}}): A privileged job that no one approves checks out the code of a pull request, which a step after it may run with the job's secrets and token.
+- [`untrusted-checkout-toctou`]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}): A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved.
 
 The old `improper-access-control` ID maps to the checkout rules below. Whether approval occurs and whether the checked-out ref can move are separate conditions.
 

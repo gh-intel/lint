@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`ai-action-unrestricted-trigger`]({{< ref "docs/rules/ai-action-unrestricted-trigger.md" >}}) — A step of an action that runs an AI agent (claude-code-action, codex-action, claude-code's base-action, run-gemini-cli, ai-inference) lets an outsider who opens an issue, comments or reviews start the agent: an input opens the action's check of the actor, or the action has none.
+- [`ai-action-unrestricted-trigger`]({{< ref "docs/rules/ai-action-unrestricted-trigger.md" >}}): A step of an action that runs an AI agent (claude-code-action, codex-action, claude-code's base-action, run-gemini-cli, ai-inference) lets an outsider who opens an issue, comments or reviews start the agent: an input opens the action's check of the actor, or the action has none.
 
 Use the current ID:
 

@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`commit-sha`]({{< ref "docs/rules/commit-sha.md" >}}) — A uses of another repository names its ref by anything but a full commit SHA (a tag, a branch, a shortened SHA); a tag or a branch can be moved to other code by whoever controls that repository.
+- [`commit-sha`]({{< ref "docs/rules/commit-sha.md" >}}): A uses of another repository names its ref by anything but a full commit SHA (a tag, a branch, a shortened SHA); a tag or a branch can be moved to other code by whoever controls that repository.
 
 Use the current ID:
 

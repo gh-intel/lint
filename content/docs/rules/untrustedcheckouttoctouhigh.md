@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`untrusted-checkout-toctou`]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}) — A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved.
+- [`untrusted-checkout-toctou`]({{< ref "docs/rules/untrusted-checkout-toctou.md" >}}): A privileged job that a person approves checks out the code of a pull request by what its author can move, so a push after the approval runs code no one approved.
 
 The current rule ID is `untrusted-checkout-toctou`, and its declared finding severity is `medium`. The older critical/high split is not used in the rewritten model.
 

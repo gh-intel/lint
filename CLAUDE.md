@@ -39,6 +39,17 @@ Lead rule pages with the mechanism, concrete YAML, and a reasoned repair or coun
 
 Run CLI examples against the documented binary. Keep full version information and exact inputs/facts for measured results. Do not present a generic finding as proof of detecting the advisory's original vulnerability. Do not infer universal coverage or fix safety from a limited example run.
 
+## Public text check
+
+`tools/public-text/` judges text for AI-sounding wording; `.github/actions/public-text` runs it on pull requests of the repositories that hold public text. `rules.ts` lists the wordings, `check.ts` judges files, and `gate.ts` holds the pull request: it becomes a draft, a comment lists each sentence with the reason and a proposal, and the check fails until a person presses "Ready for review". Agents fix the text and never press that button on a held pull request.
+
+```sh
+bun test tools/public-text
+bun tools/public-text/check.ts content/docs/getting-started.md
+```
+
+Callers pin the action by commit SHA because it runs with a token that can write to pull requests. Add a wording to `rules.ts` together with a test that has a real sentence and one with a near miss that must pass.
+
 ## Deployment
 
 The GitHub Actions workflow builds PRs and pushes to `main`, and rebuilds `main` once a day to take in new release videos. A separate job deploys only `main` to GitHub Pages. The build fetches the release videos (`scripts/fetch-videos.sh`, three attempts; a failed fetch fails the build and leaves the deployed site as it was), then runs `hugo --minify`.

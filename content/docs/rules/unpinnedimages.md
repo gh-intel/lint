@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`unpinned-images`]({{< ref "docs/rules/unpinned-images.md" >}}) — An image to run (a job's container or service, a step's docker://, an action's runs.image) is named by a tag or by nothing, which whoever can push to the image's repository moves to another image.
+- [`unpinned-images`]({{< ref "docs/rules/unpinned-images.md" >}}): An image to run (a job's container or service, a step's docker://, an action's runs.image) is named by a tag or by nothing, which whoever can push to the image's repository moves to another image.
 
 Use the current ID:
 

@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`artifact-poisoning`]({{< ref "docs/rules/artifact-poisoning.md" >}}) — A job that no one approves, and that has the repository's secrets or a token that may write, downloads the artifact of a run that a pull request from a fork drives, either into the workspace of the job or to a directory from which a step after the download runs the files of the artifact.
+- [`artifact-poisoning`]({{< ref "docs/rules/artifact-poisoning.md" >}}): A job that no one approves, and that has the repository's secrets or a token that may write, downloads the artifact of a run that a pull request from a fork drives, either into the workspace of the job or to a directory from which a step after the download runs the files of the artifact.
 
 The older severity-suffixed IDs are merged. Select the current rule ID and read severity and certainty from the individual finding; a trigger name alone does not determine a fixed severity.
 

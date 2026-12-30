@@ -10,8 +10,8 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rules
 
-- [`deprecated-commands`]({{< ref "docs/rules/deprecated-commands.md" >}}) — Quality rule. The run script of a step prints to the log of the step, as ::name at the head of a line or ##[name anywhere in a line (such as ##[set-output name=x;]v), a workflow command that GitHub deprecated (set-output, save-state) or disabled (set-env, add-path).
-- [`unsecure-commands`]({{< ref "docs/rules/unsecure-commands.md" >}}) — A value an attacker controls is printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true, and the runner reads a set-env or add-path command in the log.
+- [`deprecated-commands`]({{< ref "docs/rules/deprecated-commands.md" >}}): Quality rule. The run script of a step prints to the log of the step, as ::name at the head of a line or ##[name anywhere in a line (such as ##[set-output name=x;]v), a workflow command that GitHub deprecated (set-output, save-state) or disabled (set-env, add-path).
+- [`unsecure-commands`]({{< ref "docs/rules/unsecure-commands.md" >}}): A value an attacker controls is printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true, and the runner reads a set-env or add-path command in the log.
 
 Deprecated command use is a quality finding. Attacker-controlled `set-env` / `add-path` command injection is covered by `unsecure-commands`. [`set-output-injection`]({{< ref "docs/rules/set-output-injection.md" >}}) separately covers attacker-controlled output commands.
 

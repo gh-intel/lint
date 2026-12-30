@@ -160,10 +160,10 @@ The registry explains why each form does not produce the finding kinds listed. `
 
 {{< details "4 declared undetected forms" >}}
 
-- **`config-file`** — A setting written in the file that config-file names; the with of the step overrides the file, and the rule does not read the file. Applies to all finding kinds of this rule. Registry status: `todo`; requires `repo-file`, `fact`.
-- **`expression-value`** — A value of the with written as a ${{ }}, whose result is known only when the workflow runs. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
-- **`fork-pull-request`** — A comment asked for with pull-requests: write, in the run of a pull request from a fork; GitHub can give such a run a GITHUB_TOKEN that only reads, and then the step cannot write the comment. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
-- **`remote-callee`** — A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`config-file`**: A setting written in the file that config-file names; the with of the step overrides the file, and the rule does not read the file. Applies to all finding kinds of this rule. Registry status: `todo`; requires `repo-file`, `fact`.
+- **`expression-value`**: A value of the with written as a ${{ }}, whose result is known only when the workflow runs. Applies to all finding kinds of this rule. Registry status: `todo`; requires `same-file`.
+- **`fork-pull-request`**: A comment asked for with pull-requests: write, in the run of a pull request from a fork; GitHub can give such a run a GITHUB_TOKEN that only reads, and then the step cannot write the comment. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`remote-callee`**: A job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file&gt;@&lt;ref&gt;) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 
@@ -173,7 +173,7 @@ A fact listed for a form can remove that finding when the answer rules out its c
 
 {{< details "1 declared known false-positive forms" >}}
 
-- **`old-version`** — A version of the action that does not read the input: warn-only before v4.1.0, comment-summary-in-pr before v3.0.4, vulnerability-check and license-check before v3.0.0. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
+- **`old-version`**: A version of the action that does not read the input: warn-only before v4.1.0, comment-summary-in-pr before v3.0.4, vulnerability-check and license-check before v3.0.0. Applies to all finding kinds of this rule. Registry status: `todo`; requires `fact`.
 
 {{< /details >}}
 

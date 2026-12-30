@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`ai-action-prompt-injection`]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}) — A value an attacker writes reaches an AI agent as text: a ${{ }} in an input the action writes into the agent's prompt, or a ${{ }} in the env of the step, in the env of the job or in the env of the workflow, which the agent reads, on a run that gets past the action's check of the actor.
+- [`ai-action-prompt-injection`]({{< ref "docs/rules/ai-action-prompt-injection.md" >}}): A value an attacker writes reaches an AI agent as text: a ${{ }} in an input the action writes into the agent's prompt, or a ${{ }} in the env of the step, in the env of the job or in the env of the workflow, which the agent reads, on a run that gets past the action's check of the actor.
 
 Use the current ID:
 

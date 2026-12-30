@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`archived-uses`]({{< ref "docs/rules/archived-uses.md" >}}) — Quality rule. A uses names an action or a reusable workflow of a repository that is archived.
+- [`archived-uses`]({{< ref "docs/rules/archived-uses.md" >}}): Quality rule. A uses names an action or a reusable workflow of a repository that is archived.
 
 Quality findings have no security severity or CVSS and set no exit-code bit unless `--fail-on-quality` names the rule. The current pages describe when the rules run and their detection limits.
 

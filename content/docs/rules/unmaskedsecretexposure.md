@@ -10,7 +10,7 @@ This URL is preserved for links to the previous implementation. See the [current
 
 ## Current rule
 
-- [`unmasked-secret-exposure`]({{< ref "docs/rules/unmasked-secret-exposure.md" >}}) — A value taken out of a secret by fromJSON is written where the runner prints it, and the runner masks only whole secrets.
+- [`unmasked-secret-exposure`]({{< ref "docs/rules/unmasked-secret-exposure.md" >}}): A value taken out of a secret by fromJSON is written where the runner prints it, and the runner masks only whole secrets.
 
 Use the current ID:
 
