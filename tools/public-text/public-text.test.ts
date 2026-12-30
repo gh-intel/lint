@@ -73,4 +73,8 @@ test("the comment shows the sentence, the reason and a proposal, and carries the
 	expect(body).toContain("修正案: **確認方法:**");
 	expect(body).not.toContain("@someone");
 	expect(readState(body)).toEqual(state);
+	expect(body).toContain("Ready for review");
+	const late = comment(true, found, state, 12);
+	expect(late).toContain("#12 は確認の前に取り込まれました。");
+	expect(late).not.toContain("Ready for review");
 });

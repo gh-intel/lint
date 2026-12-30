@@ -41,7 +41,7 @@ Run CLI examples against the documented binary. Keep full version information an
 
 ## Public text check
 
-`tools/public-text/` judges text for AI-sounding wording; `.github/actions/public-text` runs it on pull requests of the repositories that hold public text. `rules.ts` lists the wordings, `check.ts` judges files, and `gate.ts` holds the pull request: it becomes a draft, a comment lists each sentence with the reason and a proposal, and the check fails until a person presses "Ready for review". Agents fix the text and never press that button on a held pull request.
+`tools/public-text/` judges text for AI-sounding wording; `.github/actions/public-text` runs it on pull requests of the repositories that hold public text. `rules.ts` lists the wordings, `check.ts` judges files, and `gate.ts` holds the pull request: it becomes a draft, a comment lists each sentence with the reason and a proposal, and the check fails until a person presses "Ready for review". Agents open a pull request that changes public text as a draft and mark it ready after the check passes; they fix listed sentences and never press the button while one remains. A pull request that was merged before the check ended gets an issue with the same list.
 
 ```sh
 bun test tools/public-text
