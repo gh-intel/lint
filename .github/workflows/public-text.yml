@@ -20,7 +20,7 @@ jobs:
       contents: write # converts the pull request to a draft
       pull-requests: write
     steps:
-      - uses: gh-intel/lint/.github/actions/public-text@8a4570c08e237d58a31edd7cdb4ddc4d9e8304f8
+      - uses: gh-intel/lint/.github/actions/public-text@d83e8e7825e820b167469b10f0e8671d684fd774
         with:
           files: |
             content/**
