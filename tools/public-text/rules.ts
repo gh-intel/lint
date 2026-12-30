@@ -63,21 +63,21 @@ export const RULES: Rule[] = [
 	{
 		id: "en-vocabulary", lang: "en", weight: 2,
 		pattern: /\b(?:delv(?:e|es|ing)|seamless(?:ly)?|leverag(?:e|es|ing)|cutting-edge|game-chang\w+|effortless(?:ly)?|supercharg\w+|revolutioni[sz]\w+|unleash\w*|state-of-the-art|tapestry|empower(?:s|ing)?)\b/i,
-		why: "stock promotional word", hint: "say what it does with a plain verb",
+		why: "AIがよく使う宣伝の英単語", hint: "何をするかを普通の動詞で書く",
 	},
 	{
 		id: "en-filler", lang: "en", weight: 2,
 		pattern: /\b(?:it(?:'|’)?s (?:worth|important to) not(?:e|ing)|in today(?:'|’)s|in conclusion|let(?:'|’)s dive|dive deep(?:er)?|look no further|whether you(?:'|’)re an?|at its core|say goodbye to)\b/i,
-		why: "filler phrase", hint: "delete it and start with the content",
+		why: "中身に入る前の決まり文句(英語)", hint: "消して、内容から書く",
 	},
 	{
 		id: "en-contrast", lang: "en", weight: 2,
 		pattern: /\b(?:not (?:just|only|merely|simply)\b[^.;]{2,80}?(?:,|;|\bbut)\s*(?:but|it(?:'|’)s|also)|isn(?:'|’)t just)\b/i,
-		why: "\"not just X but Y\" pattern", hint: "state Y",
+		why: "「not just X but Y」の型", hint: "Yだけを書く",
 	},
 	{
 		id: "en-dash", lang: "en", weight: 1, pattern: /\S\s*—\s*\S/,
-		why: "em dash joining two clauses", hint: "use a colon, a comma or two sentences",
+		why: "英語の文をダッシュでつないでいる", hint: "コロンかカンマにするか、2文に分ける",
 		fix: (s) => s.replace(/\s*—\s*/g, ": "),
 	},
 ];
