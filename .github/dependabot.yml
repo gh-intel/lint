@@ -1,0 +1,13 @@
+# Action は commit SHA で固定する（組織の設定で必須）。固定が古いまま残らないように、更新を PR で受け取る。
+# 公開から 14 日未満の版は提案しない（cooldown）。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      github-actions:
+        patterns: ["*"]
